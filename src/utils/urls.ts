@@ -91,3 +91,29 @@ export function extensionByCode(c: string): string {
       return 'jpg';
   }
 }
+
+/**
+ * Extracts the initial page number indicated by the current browser URL
+ * (hash like `#20` / `#page=20`, query like `?page=20`, or reader path like `/g/123/20`).
+ * @param {number} [totalPages] - Optional maximum valid page number.
+ * @returns {number | undefined} The detected 1-based page number, or `undefined` if not found/out of range.
+ */
+export function getBrowserPage(totalPages?: number): number | undefined {
+  const validate = (raw: string | null | undefined): number | undefined => {
+    if (!raw) return undefined;
+    const num = parseInt(raw, 10);
+    if (!Number.isFinite(num) || num < 1) return undefined;
+    if (totalPages && num > totalPages) return undefined;
+    return num;
+  };
+  const hashMatch = /^#(?:page[=\-_]?|p[=\-_]?)?(\d+)$/i.exec(window.location.hash.trim());
+  const fromHash = validate(hashMatch?.[1]);
+  if (fromHash !== undefined) return fromHash;
+  const params = new URLSearchParams(window.location.search);
+  const fromQuery = validate(params.get('page') ?? params.get('p'));
+  if (fromQuery !== undefined) return fromQuery;
+  const pathMatch = /\/(?:page|(?:g|view|d|comic|reader)\/[^/]+)\/(\d+)\/?$/i.exec(
+    window.location.pathname,
+  );
+  return validate(pathMatch?.[1]);
+}

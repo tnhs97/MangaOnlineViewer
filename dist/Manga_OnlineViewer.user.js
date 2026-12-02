@@ -6,7 +6,7 @@
 // @supportURL    https://github.com/TagoDR/MangaOnlineViewer/issues
 // @namespace     https://github.com/TagoDR
 // @description   Shows all pages at once in online view for these sites: Asura Scans, Batoto, BilibiliComics, Comick, Comix.to, DemonicScans, Dynasty-Scans, Flame Comics, Ikigai Mangas - EltaNews, Ikigai Mangas - Ajaco, Kagane, KuManga, LeerCapitulo, LectorXD, LHTranslation, Local Files, M440, MangaBuddy, MangaDex, MangaFox, MangaHere, Mangago, MangaHub, MangaKakalot, NeloManga, MangaNato, NatoManga, MangaBats, MangaBall, MangaOni, MangaPark, MangaReader, MangaToons, MangaTown, ManhwaWeb, MangaGeko.com, MangaGeko.cc, NineAnime, Olympus, Qi Manga, QiManhwa, ReadComicsOnline, ReaperScans, ReiManga, TuMangaOnline, WebNovel, WebToons, WeebCentral, WeebDex, Vortex Scans, ZeroScans, MangaStream WordPress Plugin, Realm Oasis, Voids-Scans, Luminous Scans, Shimada Scans, Night Scans, Manhwa-Freak, OzulScansEn, CypherScans, MangaGalaxy, LuaScans, Drake Scans, Rizzfables, NovatoScans, TresDaos, Lectormiau, NTRGod, Threedaos, FoOlSlide, Kireicake, Madara WordPress Plugin, MangaHaus, Isekai Scan, Comic Kiba, Zinmanga, mangatx, Toonily, Mngazuki, JaiminisBox, DisasterScans, ManhuaPlus, TopManhua, NovelMic, Reset-Scans, LeviatanScans, Dragon Tea, SetsuScans, ToonGod, Hades Scans
-// @version       2026.10.17.build-2343
+// @version       2026.12.02.build-1342
 // @license       MIT
 // @icon          https://cdn-icons-png.flaticon.com/32/2281/2281832.png
 // @run-at        document-end
@@ -10982,30 +10982,31 @@
 		await waitForFunc(() => getAppStateValue("manga") !== void 0);
 		const manga = getAppStateValue("manga");
 		const begin = manga.begin ?? 1;
+		const startPage = Math.max(begin, Math.min(manga.pages, manga.startPage ?? begin));
 		pool = new WorkerPool(getSettingsValue("loadSpeed"), manga.timer);
 		logScriptVerbose("Loading Images");
 		logScriptVerbose(`Speed: ${getSettingsValue("loadSpeed")}`);
-		logScriptVerbose(`Lazy: ${manga.lazy ?? getSettingsValue("lazyLoadImages")}, Starting from: ${getSettingsValue("lazyStart")}`);
+		logScriptVerbose(`Lazy: ${manga.lazy ?? getSettingsValue("lazyLoadImages")}, Starting from: ${getSettingsValue("lazyStart")}, Start Page: ${startPage}`);
 		applyZoom();
 		if (isImagesManga(manga)) {
 			logScriptVerbose("Method: Images:", manga.listImages);
-			loadMangaImages(begin, manga);
+			loadMangaImages(startPage, manga);
 		} else if (isPagesManga(manga)) {
 			logScriptVerbose("Method: Pages:", manga.listPages);
-			loadMangaPages(begin, manga);
+			loadMangaPages(startPage, manga);
 		} else if (isBruteforceManga(manga)) {
 			logScriptVerbose("Method: Brute Force");
 			manga.bruteForce({
-				begin,
+				begin: startPage,
 				addImg,
 				loadImages(list) {
-					loadMangaImages(begin, {
+					loadMangaImages(startPage, {
 						...manga,
 						listImages: list
 					});
 				},
 				loadPages(list, img, lazyAttr) {
-					loadMangaPages(begin, {
+					loadMangaPages(startPage, {
 						...manga,
 						listPages: list,
 						img,
@@ -11016,10 +11017,14 @@
 			});
 		} else logScript("No Loading Method Found");
 		appState.listen((value, oldValue, changedKey) => {
-			if (changedKey === "currentPage" && value.currentPage > oldValue.currentPage) for (let i = value.currentPage; i < Math.min(value.currentPage + 5, manga.pages + 1); i++) {
-				if (value.images?.[i]?.src !== void 0 || value.images?.[i]?.status === "loading") continue;
-				if (isImagesManga(manga)) addImg(manga, i, manga.listImages[i - 1]);
-				else if (isPagesManga(manga)) addPage(manga, i, manga.listPages[i - 1]);
+			if (changedKey === "currentPage" && value.currentPage >= begin) {
+				const from = value.currentPage < oldValue.currentPage ? Math.max(begin, value.currentPage - 2) : value.currentPage;
+				const to = Math.min(value.currentPage + 5, manga.pages + 1);
+				for (let i = from; i < to; i++) {
+					if (value.images?.[i]?.src !== void 0 || value.images?.[i]?.status === "loading") continue;
+					if (isImagesManga(manga)) addImg(manga, i, manga.listImages[i - 1]);
+					else if (isPagesManga(manga)) addPage(manga, i, manga.listPages[i - 1]);
+				}
 			}
 		});
 	}
@@ -11139,6 +11144,27 @@
 	function isObjectURL(url) {
 		return objectURLRegex.test(url);
 	}
+	/**
+	* Extracts the initial page number indicated by the current browser URL
+	* (hash like `#20` / `#page=20`, query like `?page=20`, or reader path like `/g/123/20`).
+	* @param {number} [totalPages] - Optional maximum valid page number.
+	* @returns {number | undefined} The detected 1-based page number, or `undefined` if not found/out of range.
+	*/
+	function getBrowserPage(totalPages) {
+		const validate = (raw) => {
+			if (!raw) return void 0;
+			const num = parseInt(raw, 10);
+			if (!Number.isFinite(num) || num < 1) return void 0;
+			if (totalPages && num > totalPages) return void 0;
+			return num;
+		};
+		const fromHash = validate(/^#(?:page[=\-_]?|p[=\-_]?)?(\d+)$/i.exec(window.location.hash.trim())?.[1]);
+		if (fromHash !== void 0) return fromHash;
+		const params = new URLSearchParams(window.location.search);
+		const fromQuery = validate(params.get("page") ?? params.get("p"));
+		if (fromQuery !== void 0) return fromQuery;
+		return validate(/\/(?:page|(?:g|view|d|comic|reader)\/[^/]+)\/(\d+)\/?$/i.exec(window.location.pathname)?.[1]);
+	}
 	//#endregion
 	//#region src/ui/events/individual.ts
 	/**
@@ -11217,11 +11243,12 @@
 		}));
 		const manga = getAppStateValue("manga");
 		const images = getAppStateValue("images") || {};
+		const progressStart = manga?.startPage ?? manga?.begin ?? 1;
 		const loaded = _.keys(images).filter((key) => {
 			const idx = parseInt(key, 10);
-			return idx >= (manga?.begin ?? 1) && idx <= (manga?.pages ?? 1) && images[idx]?.status === "loaded";
+			return idx >= progressStart && idx <= (manga?.pages ?? 1) && images[idx]?.status === "loaded";
 		}).length;
-		const total = (manga?.pages ?? 1) - ((manga?.begin ?? 1) - 1);
+		const total = (manga?.pages ?? 1) - (progressStart - 1);
 		const percentage = Math.floor(loaded / total * 100);
 		document.title = `(${percentage}%) ${getAppStateValue("manga")?.title}`;
 		NProgress.configure({ showSpinner: false }).set(loaded / total);
@@ -11657,6 +11684,7 @@
 			} }));
 		}
 		handleButtonCLick() {
+			this.beginPage = getBrowserPage(this.mangaPages) ?? this.begin;
 			this.status = "late-start-prompt";
 		}
 		handleDialogClose(e) {
@@ -11845,12 +11873,24 @@
 					cleanUpElement(document.documentElement, document.head, document.body);
 					document.documentElement.setAttribute("mov", "");
 				}
-				window.scrollTo(0, 0);
+				const effectiveBegin = begin ?? this.manga.begin ?? 1;
+				const effectiveEnd = end ?? this.manga.pages;
+				const browserPage = begin === void 0 ? getBrowserPage(effectiveEnd) ?? this.manga.startPage : void 0;
+				const startPage = browserPage && browserPage >= effectiveBegin && browserPage <= effectiveEnd ? browserPage : effectiveBegin;
+				if (startPage > effectiveBegin) setAppStateValue("currentPage", startPage);
+				else window.scrollTo(0, 0);
 				setAppStateValue("manga", {
 					...this.manga,
-					begin: begin ?? this.manga.begin,
-					pages: end ?? this.manga.pages
+					begin: effectiveBegin,
+					pages: effectiveEnd,
+					startPage
 				});
+				if (startPage > effectiveBegin) {
+					await this.updateComplete;
+					requestAnimationFrame(() => {
+						setAppStateValue("scrollToPage", startPage);
+					});
+				}
 			}
 		}
 		/**
@@ -11950,7 +11990,10 @@
 	async function preparePage([site, manga]) {
 		logScript(`Found Pages: ${manga.pages} in ${site?.name}`);
 		if (!manga.title) manga.title = document.querySelector("title")?.textContent?.trim();
-		manga.begin = isBookmarked() ?? manga.begin ?? 1;
+		const bookmarkedPage = isBookmarked();
+		const browserPage = getBrowserPage(manga.pages);
+		manga.begin = bookmarkedPage ?? manga.begin ?? 1;
+		if (!bookmarkedPage && browserPage && browserPage > manga.begin) manga.startPage = browserPage;
 		if (manga.before !== void 0) {
 			logScriptVerbose(`Executing Preparation`);
 			await manga.before(manga.begin ?? 0);

@@ -142,30 +142,31 @@ export default async function loadImages() {
   await waitForFunc(() => getAppStateValue('manga') !== undefined);
   const manga = getAppStateValue('manga') as IManga;
   const begin = manga.begin ?? 1;
+  const startPage = Math.max(begin, Math.min(manga.pages, manga.startPage ?? begin));
   pool = new WorkerPool(getSettingsValue('loadSpeed'), manga.timer);
   logScriptVerbose('Loading Images');
   logScriptVerbose(`Speed: ${getSettingsValue('loadSpeed')}`);
   logScriptVerbose(
-    `Lazy: ${manga.lazy ?? getSettingsValue('lazyLoadImages')}, Starting from: ${getSettingsValue('lazyStart')}`,
+    `Lazy: ${manga.lazy ?? getSettingsValue('lazyLoadImages')}, Starting from: ${getSettingsValue('lazyStart')}, Start Page: ${startPage}`,
   );
   applyZoom();
 
   if (isImagesManga(manga)) {
     logScriptVerbose('Method: Images:', manga.listImages);
-    loadMangaImages(begin, manga);
+    loadMangaImages(startPage, manga);
   } else if (isPagesManga(manga)) {
     logScriptVerbose('Method: Pages:', manga.listPages);
-    loadMangaPages(begin, manga);
+    loadMangaPages(startPage, manga);
   } else if (isBruteforceManga(manga)) {
     logScriptVerbose('Method: Brute Force');
     manga.bruteForce({
-      begin,
+      begin: startPage,
       addImg,
       loadImages(list: string[]) {
-        loadMangaImages(begin, { ...manga, listImages: list });
+        loadMangaImages(startPage, { ...manga, listImages: list });
       },
       loadPages(list: string[], img: string, lazyAttr: string | undefined) {
-        loadMangaPages(begin, {
+        loadMangaPages(startPage, {
           ...manga,
           listPages: list,
           img,
@@ -180,8 +181,13 @@ export default async function loadImages() {
 
   // Lazy load images as the user scrolls
   appState.listen((value, oldValue, changedKey) => {
-    if (changedKey === 'currentPage' && value.currentPage > oldValue.currentPage) {
-      for (let i = value.currentPage; i < Math.min(value.currentPage + 5, manga.pages + 1); i++) {
+    if (changedKey === 'currentPage' && value.currentPage >= begin) {
+      const from =
+        value.currentPage < oldValue.currentPage
+          ? Math.max(begin, value.currentPage - 2)
+          : value.currentPage;
+      const to = Math.min(value.currentPage + 5, manga.pages + 1);
+      for (let i = from; i < to; i++) {
         if (value.images?.[i]?.src !== undefined || value.images?.[i]?.status === 'loading') {
           continue;
         }

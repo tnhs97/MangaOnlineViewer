@@ -13,6 +13,7 @@ import '../ui/index.ts';
 import type App from '../ui/App.ts';
 import externalCSS from '../ui/styles/externalStyle.ts';
 import { wrapStyle } from '../utils/css.ts';
+import { getBrowserPage } from '../utils/urls.ts';
 import { waitWithTimeout } from '../utils/waitFor.ts';
 
 /**
@@ -28,7 +29,12 @@ export async function preparePage([site, manga]: [ISite | undefined, IManga]): P
   if (!manga.title) {
     manga.title = document.querySelector('title')?.textContent?.trim();
   }
-  manga.begin = isBookmarked() ?? manga.begin ?? 1;
+  const bookmarkedPage = isBookmarked();
+  const browserPage = getBrowserPage(manga.pages);
+  manga.begin = bookmarkedPage ?? manga.begin ?? 1;
+  if (!bookmarkedPage && browserPage && browserPage > manga.begin) {
+    manga.startPage = browserPage;
+  }
   if (manga.before !== undefined) {
     logScriptVerbose(`Executing Preparation`);
     await manga.before(manga.begin ?? 0);

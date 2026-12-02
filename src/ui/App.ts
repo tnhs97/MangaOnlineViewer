@@ -21,6 +21,7 @@ import { themesCSS } from './themes.ts';
 import './Startup.ts';
 import type { IManga, LoadMode } from '../types/index.ts';
 import { cleanUpElement } from '../utils/cleanup.ts';
+import { getBrowserPage } from '../utils/urls.ts';
 
 /**
  * The root component for the MangaOnlineViewer application, rendered as `<manga-online-viewer>`.
@@ -45,12 +46,31 @@ export default class App extends LitElement {
         cleanUpElement(document.documentElement, document.head, document.body);
         document.documentElement.setAttribute('mov', '');
       }
-      window.scrollTo(0, 0);
+      const effectiveBegin = begin ?? this.manga.begin ?? 1;
+      const effectiveEnd = end ?? this.manga.pages;
+      const browserPage =
+        begin === undefined ? (getBrowserPage(effectiveEnd) ?? this.manga.startPage) : undefined;
+      const startPage =
+        browserPage && browserPage >= effectiveBegin && browserPage <= effectiveEnd
+          ? browserPage
+          : effectiveBegin;
+      if (startPage > effectiveBegin) {
+        setAppStateValue('currentPage', startPage);
+      } else {
+        window.scrollTo(0, 0);
+      }
       setAppStateValue('manga', {
         ...this.manga,
-        begin: begin ?? this.manga.begin,
-        pages: end ?? this.manga.pages,
+        begin: effectiveBegin,
+        pages: effectiveEnd,
+        startPage,
       });
+      if (startPage > effectiveBegin) {
+        await this.updateComplete;
+        requestAnimationFrame(() => {
+          setAppStateValue('scrollToPage', startPage);
+        });
+      }
     }
   }
 

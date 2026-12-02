@@ -99,13 +99,12 @@ export function imageLoaded(event: Event): void {
 
   const manga = getAppStateValue('manga');
   const images = getAppStateValue('images') || {};
+  const progressStart = manga?.startPage ?? manga?.begin ?? 1;
   const loaded = _.keys(images).filter(key => {
     const idx = parseInt(key, 10);
-    return (
-      idx >= (manga?.begin ?? 1) && idx <= (manga?.pages ?? 1) && images[idx]?.status === 'loaded'
-    );
+    return idx >= progressStart && idx <= (manga?.pages ?? 1) && images[idx]?.status === 'loaded';
   }).length;
-  const total = (manga?.pages ?? 1) - ((manga?.begin ?? 1) - 1);
+  const total = (manga?.pages ?? 1) - (progressStart - 1);
   const percentage = Math.floor((loaded / total) * 100);
   document.title = `(${percentage}%) ${getAppStateValue('manga')?.title}`;
   NProgress.configure({
