@@ -103,6 +103,37 @@
   justify-content: center;
 }
 
+#GoToPageControl {
+  order: 3;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+}
+
+#GoToPageInput {
+  width: 56px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--theme-border-color);
+  background-color: var(--theme-hightlight-color);
+  color: var(--theme-text-color);
+  font-size: 14px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+#GoToPageInput:focus {
+  outline: 2px solid var(--mov-color-fill-loud);
+  outline-offset: 1px;
+}
+
+#GoToPageTotal {
+  font-size: 14px;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+
 #ZoomControl {
   order: 3;
   display: flex;

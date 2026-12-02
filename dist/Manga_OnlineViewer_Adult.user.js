@@ -6,7 +6,7 @@
 // @supportURL    https://github.com/TagoDR/MangaOnlineViewer/issues
 // @namespace     https://github.com/TagoDR
 // @description   Shows all pages at once in online view for these sites: AkumaMoe, BestPornComix, DoujinMoeNM, Dragon Translation, 8Muses.com, 8Muses.io, ExHentai, e-Hentai, FSIComics, FreeAdultComix, GNTAI.net, HDoujin, Hentai2Read, HentaiEra, HentaiForce, HentaiFox, HentaiHand, nHentai.com, HentaIHere, HentaiNexus, HenTalk, Hitomi, Imhentai, KingComix, Chochox, Comics18, Luscious, MultPorn, MyHentaiGallery, nHentai.net, nHentai.to, nHentai.xxx, 9Hentai, PornComicsHD, Pururin, SchaleNetwork, Simply-Hentai, TMOHentai, 3Hentai, HentaiVox, Tsumino, vermangasporno, vercomicsporno, wnacg, XlecxOne, xyzcomics, Yabai, Madara WordPress Plugin, AllPornComic, Manytoon, Manga District
-// @version       2026.12.02.build-1342
+// @version       2026.12.02.build-1441
 // @license       MIT
 // @icon          https://cdn-icons-png.flaticon.com/32/9824/9824312.png
 // @run-at        document-end
@@ -4776,7 +4776,8 @@
 			SCROLL_START: ["space"],
 			INCREASE_SPEED: ["."],
 			DECREASE_SPEED: [","],
-			TOGGLE_CONTROLS: ["L"]
+			TOGGLE_CONTROLS: ["L"],
+			GO_TO_PAGE: ["P"]
 		}
 	};
 	/**
@@ -8245,6 +8246,19 @@
 	function clickThumbnail(target) {
 		setAppStateValue("scrollToPage", target);
 	}
+	/**
+	* Navigates directly to a specific page number, clamped to the loaded chapter range.
+	* Updates `currentPage` so unloaded pages around the target are queued immediately.
+	* @param {number} target - The 1-based page number to jump to.
+	*/
+	function goToPage(target) {
+		const manga = getAppStateValue("manga");
+		if (!manga || !Number.isFinite(target)) return;
+		const begin = manga.begin ?? 1;
+		const page = Math.max(begin, Math.min(manga.pages, Math.trunc(target)));
+		setAppStateValue("currentPage", page);
+		setAppStateValue("scrollToPage", page);
+	}
 	//#endregion
 	//#region src/ui/events/autoscroll.ts
 	/**
@@ -9113,6 +9127,9 @@
 		},
 		TOGGLE_CONTROLS() {
 			changeSettingsValue("hidePageControls", (b) => !b);
+		},
+		GO_TO_PAGE() {
+			window.dispatchEvent(new CustomEvent("mov-focus-goto-page"));
 		}
 	};
 	/**
@@ -9131,6 +9148,11 @@
 		_.keys(getSettingsValue("keybinds")).forEach((key) => {
 			hotkeys(getSettingsValue("keybinds")[key]?.join(",") ?? "", _.throttle((event) => {
 				if (getAppStateValue("panel") === "keybindingsEditor") return;
+				if (event.composedPath().some((el) => el instanceof HTMLElement && [
+					"INPUT",
+					"TEXTAREA",
+					"SELECT"
+				].includes(el.tagName))) return;
 				event.preventDefault();
 				event.stopImmediatePropagation();
 				event.stopPropagation();
@@ -10298,6 +10320,7 @@
 		}
 		isAnyDropdownOpen() {
 			if (!this.host.shadowRoot) return false;
+			if (this.host.shadowRoot.activeElement?.tagName === "INPUT") return true;
 			const allDropdowns = this.host.shadowRoot.querySelectorAll("mov-dropdown");
 			for (const dropdown of allDropdowns) if (dropdown.open) return true;
 			return false;
@@ -10463,7 +10486,7 @@
 	}
 	//#endregion
 	//#region src/ui/styles/header.css?inline
-	var header_default = "#Header {\r\n  display: flex;\r\n  justify-content: space-around;\r\n  align-items: center;\r\n  flex-flow: row nowrap;\r\n  gap: 10px;\r\n  padding: 0 20px;\r\n  transition: transform 0.3s ease-in;\r\n  position: sticky;\r\n  top: 0;\r\n  left: 0;\r\n  right: 0;\r\n  background-color: var(--theme-background-color);\r\n  box-shadow: 0 0 25px rgba(0, 0, 0, 0.5);\r\n  z-index: 900;\r\n}\r\n\r\n#Header.click {\r\n  padding-left: 60px;\r\n}\r\n\r\n@keyframes headroom {\r\n  from {\r\n    transform: translateY(-100%);\r\n  }\r\n  to {\r\n    transform: translateY(0%);\r\n  }\r\n}\r\n\r\n#Header:not(.visible, .headroom-top, .fixed, .simple) {\r\n  animation: headroom 0.3s ease-in reverse;\r\n  transform: translateY(-100%);\r\n  position: sticky;\r\n  top: 0;\r\n}\r\n\r\n#Header.scroll.headroom-hide:not(.visible) {\r\n  animation: none;\r\n  transform: translateY(-100%);\r\n  position: sticky;\r\n  top: 0;\r\n}\r\n\r\n#Header.scroll.headroom-show,\r\n#Header.headroom-end,\r\n#Header.visible {\r\n  animation: headroom 0.3s ease-in;\r\n  transform: translateY(0%);\r\n  position: sticky;\r\n  top: 0;\r\n}\r\n\r\n#Header.headroom-top {\r\n  animation: none;\r\n}\r\n\r\n#Header.fixed {\r\n  position: sticky;\r\n  animation: none;\r\n  top: 0;\r\n  transform: translateY(0%);\r\n}\r\n\r\n#Header.simple {\r\n  position: static;\r\n  animation: none;\r\n  top: 0;\r\n  transform: translateY(0%);\r\n}\r\n\r\n#menu {\r\n  position: fixed;\r\n  z-index: 1;\r\n  color: var(--theme-body-text-color);\r\n  height: 40px;\r\n  width: 40px;\r\n}\r\n\r\n#menu:not(.click),\r\n#menu.hide {\r\n  display: none;\r\n}\r\n\r\n#menu.click {\r\n  z-index: 901;\r\n  top: 25px;\r\n  left: 5px;\r\n  opacity: 0.8;\r\n}\r\n\r\n#Toolbar {\r\n  order: 1;\r\n}\r\n\r\n#GlobalFunctions {\r\n  order: 4;\r\n}\r\n\r\n#ViewerTitle {\r\n  order: 2;\r\n  display: flex;\r\n  justify-content: center;\r\n}\r\n\r\n#ZoomControl {\r\n  order: 3;\r\n  display: flex;\r\n  align-items: center;\r\n  flex-direction: column;\r\n  gap: 3px;\r\n  padding: 10px 5px;\r\n  min-width: 100px;\r\n}\r\n\r\n#MangaTitle {\r\n  padding: 2px;\r\n  margin: 0;\r\n  font-size: 19px;\r\n  font-weight: 400;\r\n  word-wrap: anywhere;\r\n  white-space: nowrap;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n  min-width: 200px;\r\n  max-width: 40vw;\r\n}\r\n";
+	var header_default = "#Header {\r\n  display: flex;\r\n  justify-content: space-around;\r\n  align-items: center;\r\n  flex-flow: row nowrap;\r\n  gap: 10px;\r\n  padding: 0 20px;\r\n  transition: transform 0.3s ease-in;\r\n  position: sticky;\r\n  top: 0;\r\n  left: 0;\r\n  right: 0;\r\n  background-color: var(--theme-background-color);\r\n  box-shadow: 0 0 25px rgba(0, 0, 0, 0.5);\r\n  z-index: 900;\r\n}\r\n\r\n#Header.click {\r\n  padding-left: 60px;\r\n}\r\n\r\n@keyframes headroom {\r\n  from {\r\n    transform: translateY(-100%);\r\n  }\r\n  to {\r\n    transform: translateY(0%);\r\n  }\r\n}\r\n\r\n#Header:not(.visible, .headroom-top, .fixed, .simple) {\r\n  animation: headroom 0.3s ease-in reverse;\r\n  transform: translateY(-100%);\r\n  position: sticky;\r\n  top: 0;\r\n}\r\n\r\n#Header.scroll.headroom-hide:not(.visible) {\r\n  animation: none;\r\n  transform: translateY(-100%);\r\n  position: sticky;\r\n  top: 0;\r\n}\r\n\r\n#Header.scroll.headroom-show,\r\n#Header.headroom-end,\r\n#Header.visible {\r\n  animation: headroom 0.3s ease-in;\r\n  transform: translateY(0%);\r\n  position: sticky;\r\n  top: 0;\r\n}\r\n\r\n#Header.headroom-top {\r\n  animation: none;\r\n}\r\n\r\n#Header.fixed {\r\n  position: sticky;\r\n  animation: none;\r\n  top: 0;\r\n  transform: translateY(0%);\r\n}\r\n\r\n#Header.simple {\r\n  position: static;\r\n  animation: none;\r\n  top: 0;\r\n  transform: translateY(0%);\r\n}\r\n\r\n#menu {\r\n  position: fixed;\r\n  z-index: 1;\r\n  color: var(--theme-body-text-color);\r\n  height: 40px;\r\n  width: 40px;\r\n}\r\n\r\n#menu:not(.click),\r\n#menu.hide {\r\n  display: none;\r\n}\r\n\r\n#menu.click {\r\n  z-index: 901;\r\n  top: 25px;\r\n  left: 5px;\r\n  opacity: 0.8;\r\n}\r\n\r\n#Toolbar {\r\n  order: 1;\r\n}\r\n\r\n#GlobalFunctions {\r\n  order: 4;\r\n}\r\n\r\n#ViewerTitle {\r\n  order: 2;\r\n  display: flex;\r\n  justify-content: center;\r\n}\r\n\r\n#GoToPageControl {\r\n  order: 3;\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 4px;\r\n  padding: 4px 6px;\r\n}\r\n\r\n#GoToPageInput {\r\n  width: 56px;\r\n  padding: 4px 6px;\r\n  border-radius: 4px;\r\n  border: 1px solid var(--theme-border-color);\r\n  background-color: var(--theme-hightlight-color);\r\n  color: var(--theme-text-color);\r\n  font-size: 14px;\r\n  text-align: center;\r\n  box-sizing: border-box;\r\n}\r\n\r\n#GoToPageInput:focus {\r\n  outline: 2px solid var(--mov-color-fill-loud);\r\n  outline-offset: 1px;\r\n}\r\n\r\n#GoToPageTotal {\r\n  font-size: 14px;\r\n  white-space: nowrap;\r\n  opacity: 0.85;\r\n}\r\n\r\n#ZoomControl {\r\n  order: 3;\r\n  display: flex;\r\n  align-items: center;\r\n  flex-direction: column;\r\n  gap: 3px;\r\n  padding: 10px 5px;\r\n  min-width: 100px;\r\n}\r\n\r\n#MangaTitle {\r\n  padding: 2px;\r\n  margin: 0;\r\n  font-size: 19px;\r\n  font-weight: 400;\r\n  word-wrap: anywhere;\r\n  white-space: nowrap;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n  min-width: 200px;\r\n  max-width: 40vw;\r\n}\r\n";
 	//#endregion
 	//#region src/ui/styles/media.css?inline
 	var media_default = "#Header.mobile,\r\n#Header.tablet {\r\n  display: flex;\r\n  flex-direction: row;\r\n  flex-wrap: wrap;\r\n  gap: 0;\r\n  justify-content: center;\r\n}\r\n\r\n.mobile #ViewerTitle,\r\n.tablet #ViewerTitle {\r\n  order: 4;\r\n  min-height: auto;\r\n}\r\n\r\n.mobile #GlobalFunctions,\r\n.tablet #GlobalFunctions {\r\n  order: 2;\r\n}\r\n\r\n.mobile #Toolbar,\r\n.tablet #Toolbar {\r\n  order: 1;\r\n}\r\n\r\n#Header.mobile {\r\n  flex-direction: row;\r\n  flex-wrap: wrap;\r\n  justify-content: center;\r\n  align-items: center;\r\n}\r\n\r\n#Header.mobile.click + #Chapter:not(.webcomic, .vertical) {\r\n  position: sticky;\r\n}\r\n\r\n.tablet #MangaTitle,\r\n.mobile #MangaTitle {\r\n  max-width: 90vw;\r\n}\r\n\r\n.mobile #ViewerTitle {\r\n  order: 3;\r\n  margin-top: 0;\r\n  height: auto;\r\n  padding: 0;\r\n}\r\n\r\n.mobile #GlobalFunctions,\r\n.tablet #GlobalFunctions {\r\n  order: 2;\r\n}\r\n\r\n.mobile .PageFunctions {\r\n  padding: 0;\r\n}\r\n\r\n.mobile .PageFunctions .PageButton.Bookmark {\r\n  opacity: 1;\r\n}\r\n\r\n.mobile #GlobalFunctions #ZoomSlider,\r\n.tablet #GlobalFunctions #ZoomSlider,\r\n.mobile .PageFunctions .PageButton:not(.Bookmark),\r\n.tablet #Counters,\r\n.mobile #ZoomControl,\r\n.mobile #ZoomDropdown,\r\n.mobile #ViewDropdown,\r\n.mobile #FileDropdown :where(:nth-child(3), :nth-child(4)),\r\n.mobile #BookMode,\r\n.mobile #MangaMode,\r\n.tablet #BookMode,\r\n.tablet #MangaMode {\r\n  display: none;\r\n}\r\n";
@@ -10480,8 +10503,53 @@
 		}
 		constructor() {
 			super();
+			this.pageInputValue = null;
+			this.handleFocusGoToPage = () => {
+				this.headroomController.headerVisible = true;
+				this.requestUpdate();
+				this.updateComplete.then(() => {
+					if (this.goToPageInput) {
+						this.goToPageInput.focus();
+						this.goToPageInput.select();
+					}
+				});
+			};
 			this.headroomController = new HeadroomController(this);
 			this.titleController = new TitleController(this);
+		}
+		connectedCallback() {
+			super.connectedCallback();
+			window.addEventListener("mov-focus-goto-page", this.handleFocusGoToPage);
+		}
+		disconnectedCallback() {
+			super.disconnectedCallback();
+			window.removeEventListener("mov-focus-goto-page", this.handleFocusGoToPage);
+		}
+		handlePageInputFocus(event) {
+			const input = event.currentTarget;
+			this.pageInputValue = input.value;
+			input.select();
+		}
+		handlePageInput(event) {
+			this.pageInputValue = event.currentTarget.value;
+		}
+		handlePageInputBlur() {
+			this.pageInputValue = null;
+		}
+		handlePageKeydown(event) {
+			event.stopPropagation();
+			if (event.key === "Escape") {
+				this.pageInputValue = null;
+				event.currentTarget.blur();
+			}
+		}
+		submitGoToPage(event) {
+			event?.preventDefault();
+			const raw = this.pageInputValue ?? this.goToPageInput?.value ?? "";
+			const parsed = parseInt(raw, 10);
+			if (Number.isFinite(parsed)) goToPage(parsed);
+			this.pageInputValue = null;
+			this.goToPageInput?.blur();
 		}
 		updated(changedProperties) {
 			super.updated(changedProperties);
@@ -10806,6 +10874,39 @@
             ${this.titleController.value ?? this.manga.title}
           </h1>
         </div>
+        <form
+          id="GoToPageControl"
+          @submit=${this.submitGoToPage}
+        >
+          <input
+            id="GoToPageInput"
+            type="number"
+            inputmode="numeric"
+            min="${this.manga.begin ?? 1}"
+            max="${this.manga.pages}"
+            .value=${this.pageInputValue ?? String(getAppStateValue("currentPage") || (this.manga.begin ?? 1))}
+            title="${getLocaleString("GO_TO_PAGE")}${keybinds.GO_TO_PAGE?.length ? ` (${keybinds.GO_TO_PAGE.join(" / ")})` : ""}"
+            aria-label="${getLocaleString("GO_TO_PAGE")}"
+            @focus=${this.handlePageInputFocus}
+            @input=${this.handlePageInput}
+            @blur=${this.handlePageInputBlur}
+            @keydown=${this.handlePageKeydown}
+          />
+          <span id="GoToPageTotal">/ ${this.manga.pages}</span>
+          <mov-button
+            id="GoToPageButton"
+            type="button"
+            size="small"
+            title="${getLocaleString("GO_TO_PAGE")}"
+            @mousedown=${(e) => e.preventDefault()}
+            @click=${this.submitGoToPage}
+          >
+            <mov-icon
+              name="IconArrowBigRight"
+              size="14px"
+            ></mov-icon>
+          </mov-button>
+        </form>
         <div id="ZoomControl">
           <output id="ZoomVal">
             Zoom:
@@ -10826,7 +10927,9 @@
 		}
 	};
 	__decorate([e$2("#MangaTitle")], Header.prototype, "mangaTitleElement", void 0);
+	__decorate([e$2("#GoToPageInput")], Header.prototype, "goToPageInput", void 0);
 	__decorate([n$1({ type: Object })], Header.prototype, "manga", void 0);
+	__decorate([r$1()], Header.prototype, "pageInputValue", void 0);
 	Header = __decorate([t$1("reader-header"), (0, import_lib.useStores)(settings, locale, appState)], Header);
 	//#endregion
 	//#region src/ui/styles/bookmarks.css?inline

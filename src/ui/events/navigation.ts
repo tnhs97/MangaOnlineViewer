@@ -69,3 +69,17 @@ export function selectGoToPage(event: CustomEvent) {
 export function clickThumbnail(target: number) {
   setAppStateValue('scrollToPage', target);
 }
+
+/**
+ * Navigates directly to a specific page number, clamped to the loaded chapter range.
+ * Updates `currentPage` so unloaded pages around the target are queued immediately.
+ * @param {number} target - The 1-based page number to jump to.
+ */
+export function goToPage(target: number) {
+  const manga = getAppStateValue('manga');
+  if (!manga || !Number.isFinite(target)) return;
+  const begin = manga.begin ?? 1;
+  const page = Math.max(begin, Math.min(manga.pages, Math.trunc(target)));
+  setAppStateValue('currentPage', page);
+  setAppStateValue('scrollToPage', page);
+}

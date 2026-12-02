@@ -37,6 +37,9 @@ export class HeadroomController implements ReactiveController {
 
   private isAnyDropdownOpen(): boolean {
     if (!this.host.shadowRoot) return false;
+    if (this.host.shadowRoot.activeElement?.tagName === 'INPUT') {
+      return true;
+    }
     const allDropdowns = this.host.shadowRoot.querySelectorAll<MovDropdown>('mov-dropdown');
     // eslint-disable-next-line no-restricted-syntax
     for (const dropdown of allDropdowns) {

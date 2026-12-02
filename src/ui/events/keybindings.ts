@@ -196,6 +196,9 @@ const actions: Record<string, () => void> = {
   TOGGLE_CONTROLS() {
     changeSettingsValue('hidePageControls', b => !b);
   },
+  GO_TO_PAGE() {
+    window.dispatchEvent(new CustomEvent('mov-focus-goto-page'));
+  },
 };
 
 /**
@@ -216,6 +219,16 @@ function keybindings() {
       getSettingsValue('keybinds')[key]?.join(',') ?? '',
       _.throttle(event => {
         if (getAppStateValue('panel') === 'keybindingsEditor') return;
+        if (
+          event
+            .composedPath()
+            .some(
+              el =>
+                el instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName),
+            )
+        ) {
+          return;
+        }
         event.preventDefault();
         event.stopImmediatePropagation();
         event.stopPropagation();

@@ -82,6 +82,7 @@ export const defaultSettings: ISettings = {
     INCREASE_SPEED: ['.'],
     DECREASE_SPEED: [','],
     TOGGLE_CONTROLS: ['L'],
+    GO_TO_PAGE: ['P'],
   },
 };
 
