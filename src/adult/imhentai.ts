@@ -1,6 +1,6 @@
 // == Imhentai =====================================================================================
 import { Category, type IManga, type ISite, Language } from '../types/index.ts';
-import { extensionByCode } from '../utils/urls.ts';
+import { extensionByCode, parsePageNumber } from '../utils/urls.ts';
 import { waitForVar } from '../utils/waitFor.ts';
 
 const imhentai: ISite = {
@@ -10,6 +10,9 @@ const imhentai: ISite = {
   language: [Language.ENGLISH],
   category: Category.HENTAI,
   waitVar: 'g_th',
+  getStartPage() {
+    return parsePageNumber(/\/view\/[^/]+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+  },
   async run(): Promise<IManga> {
     const galleryId = document.querySelector('#gallery_id')?.getAttribute('value');
     const imageDir = document.querySelector('#image_dir')?.getAttribute('value');

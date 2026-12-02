@@ -1,5 +1,6 @@
 // == Tsumino ======================================================================================
 import { Category, type IManga, type ISite, Language } from '../types/index.ts';
+import { parsePageNumber } from '../utils/urls.ts';
 
 const tsumino: ISite = {
   name: 'Tsumino',
@@ -7,6 +8,9 @@ const tsumino: ISite = {
   homepage: 'https://tsumino.com/',
   language: [Language.ENGLISH],
   category: Category.HENTAI,
+  getStartPage() {
+    return parsePageNumber(new URLSearchParams(window.location.search).get('page'));
+  },
   async run(): Promise<IManga> {
     const dataopt = document.querySelector('#image-container')?.getAttribute('data-opt');
     const datacdn = document.querySelector('#image-container')?.getAttribute('data-cdn') ?? '';

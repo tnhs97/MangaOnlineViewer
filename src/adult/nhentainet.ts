@@ -1,5 +1,6 @@
 // == nHentai.net ==================================================================================
 import { Category, type IManga, type ISite, Language } from '../types/index.ts';
+import { parsePageNumber } from '../utils/urls.ts';
 
 const extMap: Record<string, string> = {
   j: 'jpg',
@@ -15,6 +16,9 @@ const nhentainet: ISite = {
   language: [Language.ENGLISH],
   category: Category.HENTAI,
   waitEle: '#image-container img',
+  getStartPage() {
+    return parsePageNumber(/\/g\/\d+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+  },
   async run(): Promise<IManga> {
     const galleryId = window.location.pathname.split('/')[2];
     const series =

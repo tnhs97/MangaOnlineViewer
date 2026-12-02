@@ -1,5 +1,6 @@
 // == Pururin ======================================================================================
 import { Category, type IManga, type ISite, Language } from '../types/index.ts';
+import { parsePageNumber } from '../utils/urls.ts';
 
 const pururin: ISite = {
   name: 'Pururin',
@@ -8,6 +9,9 @@ const pururin: ISite = {
   language: [Language.ENGLISH],
   category: Category.HENTAI,
   waitAttr: ['.img-viewer img', 'src'],
+  getStartPage() {
+    return parsePageNumber(/\/(?:view|read)\/[^/]+\/(\d+)\//i.exec(window.location.pathname)?.[1]);
+  },
   run(): IManga {
     const src = document.querySelector('.img-viewer img')?.getAttribute('src') ?? '';
     const num = [...document.querySelectorAll('.img-select option')];

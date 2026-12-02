@@ -1,5 +1,6 @@
 // == Hitomi =======================================================================================
 import { Category, type IManga, type ISite, Language } from '../types/index.ts';
+import { parsePageNumber } from '../utils/urls.ts';
 
 const hitomi: ISite = {
   name: 'Hitomi',
@@ -9,6 +10,9 @@ const hitomi: ISite = {
   category: Category.HENTAI,
   waitAttr: ['#comicImages img', 'src'],
   waitVar: 'galleryinfo',
+  getStartPage() {
+    return parsePageNumber(/^#(\d+)$/.exec(window.location.hash.trim())?.[1]);
+  },
   run(): IManga {
     return {
       title: document.querySelector('title')?.textContent?.replace('| Hitomi.la', '').trim(),

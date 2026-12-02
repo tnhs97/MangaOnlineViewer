@@ -6,7 +6,7 @@
 // @supportURL    https://github.com/TagoDR/MangaOnlineViewer/issues
 // @namespace     https://github.com/TagoDR
 // @description   Shows all pages at once in online view for these sites: AkumaMoe, BestPornComix, DoujinMoeNM, Dragon Translation, 8Muses.com, 8Muses.io, ExHentai, e-Hentai, FSIComics, FreeAdultComix, GNTAI.net, HDoujin, Hentai2Read, HentaiEra, HentaiForce, HentaiFox, HentaiHand, nHentai.com, HentaIHere, HentaiNexus, HenTalk, Hitomi, Imhentai, KingComix, Chochox, Comics18, Luscious, MultPorn, MyHentaiGallery, nHentai.net, nHentai.to, nHentai.xxx, 9Hentai, PornComicsHD, Pururin, SchaleNetwork, Simply-Hentai, TMOHentai, 3Hentai, HentaiVox, Tsumino, vermangasporno, vercomicsporno, wnacg, XlecxOne, xyzcomics, Yabai, Madara WordPress Plugin, AllPornComic, Manytoon, Manga District
-// @version       2026.12.02.build-1441
+// @version       2026.12.02.build-1523
 // @license       MIT
 // @icon          https://cdn-icons-png.flaticon.com/32/9824/9824312.png
 // @run-at        document-end
@@ -190,6 +190,56 @@
 		return key in obj;
 	}
 	//#endregion
+	//#region src/utils/urls.ts
+	/**
+	* Regular expression to match an object URL (blob URL).
+	* @type {RegExp}
+	*/
+	var objectURLRegex = /^blob:(.+?)\/(.+)$/;
+	/**
+	* Checks if a given URL is a Base64 image data URL.
+	* @param {string} imageUrl - The URL to check.
+	* @returns {boolean} `true` if the URL is a Base64 image, `false` otherwise.
+	*/
+	function isBase64ImageUrl(imageUrl) {
+		return /^data:image\/(png|jpg|jpeg|gif|svg)/.test(imageUrl);
+	}
+	/**
+	* Checks if a given URL is an object URL (blob URL).
+	* @param {string} url - The URL to check.
+	* @returns {boolean} `true` if the URL is an object URL, `false` otherwise.
+	*/
+	function isObjectURL(url) {
+		return objectURLRegex.test(url);
+	}
+	/**
+	* Determines the file extension from a single character code.
+	* @param {string} c - The character code (e.g., 'p' for png).
+	* @returns {string} The corresponding file extension.
+	*/
+	function extensionByCode(c) {
+		switch (c) {
+			case "p": return "png";
+			case "b": return "bmp";
+			case "g": return "gif";
+			case "w": return "webp";
+			default: return "jpg";
+		}
+	}
+	/**
+	* Parses and validates a 1-based page number extracted from a site's URL or DOM.
+	* @param {string | number | null | undefined} raw - Raw page value.
+	* @param {number} [totalPages] - Optional maximum valid page number.
+	* @returns {number | undefined} Validated 1-based page number, or `undefined` if invalid/out of range.
+	*/
+	function parsePageNumber(raw, totalPages) {
+		if (raw === null || raw === void 0 || raw === "") return void 0;
+		const num = typeof raw === "number" ? Math.trunc(raw) : parseInt(raw, 10);
+		if (!Number.isFinite(num) || num < 1) return void 0;
+		if (totalPages && num > totalPages) return void 0;
+		return num;
+	}
+	//#endregion
 	//#region src/adult/3hentai.ts
 	var threehentai = {
 		name: ["3Hentai", "HentaiVox"],
@@ -198,6 +248,9 @@
 		language: [Language.ENGLISH],
 		category: Category.HENTAI,
 		waitVar: "readerPages",
+		getStartPage() {
+			return parsePageNumber(/\/(?:d|view)\/[^/]+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+		},
 		run() {
 			return {
 				title: unsafeWindow.readerPages.title.replace(/- Page.+/, "").trim(),
@@ -592,6 +645,9 @@
 		language: [Language.ENGLISH],
 		category: Category.HENTAI,
 		waitAttr: ["#jumpPageModal input", "max"],
+		getStartPage() {
+			return parsePageNumber(/\/g\/\d+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+		},
 		async run() {
 			const data = { id: parseInt(/\d+/.exec(window.location.pathname)?.at(0) ?? "0", 10) };
 			const options = {
@@ -619,6 +675,9 @@
 		language: [Language.RAW],
 		category: Category.HENTAI,
 		waitFunc: () => unsafeWindow.img_lst?.length === document.querySelectorAll(".reader-nav:first-child .nav-select option")?.length,
+		getStartPage() {
+			return parsePageNumber(/\/g\/[^/]+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+		},
 		async run() {
 			return {
 				title: document.querySelector("h1.sr-only")?.textContent?.trim().replace(/^Reading /, ""),
@@ -793,6 +852,9 @@
 		language: [Language.ENGLISH],
 		category: Category.HENTAI,
 		waitEle: "nav select option",
+		getStartPage() {
+			return parsePageNumber(/\/read\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+		},
 		async run() {
 			const gallery = history.state.memo.gallery;
 			const size = gallery.resolution;
@@ -839,6 +901,9 @@
 		homepage: "https://hentaiera.com/",
 		language: [Language.ENGLISH],
 		category: Category.HENTAI,
+		getStartPage() {
+			return parsePageNumber(/\/view\/[^/]+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+		},
 		run() {
 			const num = parseInt(document.querySelector(".total_pages")?.textContent ?? "0", 10);
 			return {
@@ -861,6 +926,9 @@
 		homepage: "https://hentaiforce.net/",
 		language: [Language.ENGLISH],
 		category: Category.HENTAI,
+		getStartPage() {
+			return parsePageNumber(/\/view\/[^/]+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+		},
 		run() {
 			return {
 				title: document.querySelector("h1")?.textContent?.trim().replace(/ - Page .+$/, ""),
@@ -873,64 +941,6 @@
 		}
 	};
 	//#endregion
-	//#region src/utils/urls.ts
-	/**
-	* Regular expression to match an object URL (blob URL).
-	* @type {RegExp}
-	*/
-	var objectURLRegex = /^blob:(.+?)\/(.+)$/;
-	/**
-	* Checks if a given URL is a Base64 image data URL.
-	* @param {string} imageUrl - The URL to check.
-	* @returns {boolean} `true` if the URL is a Base64 image, `false` otherwise.
-	*/
-	function isBase64ImageUrl(imageUrl) {
-		return /^data:image\/(png|jpg|jpeg|gif|svg)/.test(imageUrl);
-	}
-	/**
-	* Checks if a given URL is an object URL (blob URL).
-	* @param {string} url - The URL to check.
-	* @returns {boolean} `true` if the URL is an object URL, `false` otherwise.
-	*/
-	function isObjectURL(url) {
-		return objectURLRegex.test(url);
-	}
-	/**
-	* Determines the file extension from a single character code.
-	* @param {string} c - The character code (e.g., 'p' for png).
-	* @returns {string} The corresponding file extension.
-	*/
-	function extensionByCode(c) {
-		switch (c) {
-			case "p": return "png";
-			case "b": return "bmp";
-			case "g": return "gif";
-			case "w": return "webp";
-			default: return "jpg";
-		}
-	}
-	/**
-	* Extracts the initial page number indicated by the current browser URL
-	* (hash like `#20` / `#page=20`, query like `?page=20`, or reader path like `/g/123/20`).
-	* @param {number} [totalPages] - Optional maximum valid page number.
-	* @returns {number | undefined} The detected 1-based page number, or `undefined` if not found/out of range.
-	*/
-	function getBrowserPage(totalPages) {
-		const validate = (raw) => {
-			if (!raw) return void 0;
-			const num = parseInt(raw, 10);
-			if (!Number.isFinite(num) || num < 1) return void 0;
-			if (totalPages && num > totalPages) return void 0;
-			return num;
-		};
-		const fromHash = validate(/^#(?:page[=\-_]?|p[=\-_]?)?(\d+)$/i.exec(window.location.hash.trim())?.[1]);
-		if (fromHash !== void 0) return fromHash;
-		const params = new URLSearchParams(window.location.search);
-		const fromQuery = validate(params.get("page") ?? params.get("p"));
-		if (fromQuery !== void 0) return fromQuery;
-		return validate(/\/(?:page|(?:g|view|d|comic|reader)\/[^/]+)\/(\d+)\/?$/i.exec(window.location.pathname)?.[1]);
-	}
-	//#endregion
 	//#region src/adult/hentaifox.ts
 	var hentaifox = {
 		name: "HentaiFox",
@@ -940,6 +950,9 @@
 		category: Category.HENTAI,
 		waitVar: "g_th",
 		waitFunc: () => document.querySelector("#gimg")?.classList.contains("loaded") ?? false,
+		getStartPage() {
+			return parsePageNumber(/\/g\/[^/]+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+		},
 		run() {
 			const num = parseInt(document.querySelector(".total_pages")?.textContent ?? "", 10);
 			const src = document.querySelector("#gimg")?.getAttribute("src")?.replace(/\d+.\w+$/, "") ?? "";
@@ -962,6 +975,9 @@
 		language: [Language.ENGLISH],
 		category: Category.HENTAI,
 		waitEle: ".reader img, #reader img, .comic-page img, .page-image img, #image-container img, .pages-selector, .comic-title",
+		getStartPage() {
+			return parsePageNumber(/\/(?:comic|reader)\/.+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+		},
 		async run() {
 			const series = document.querySelector(".reader-header h5 a, .comic-title a, a.back-to-gallery, a.go-back, a[href*=\"/comic/\"]")?.getAttribute("href") ?? window.location.href.replace(/\/\d+\/?$/, "");
 			const title = document.querySelector(".reader-header h5, .comic-title, h1.title, h1")?.textContent?.trim() ?? document.querySelector("title")?.textContent?.replace(/\s*-\s*Page.*$/i, "")?.trim();
@@ -1027,6 +1043,9 @@
 		language: [Language.ENGLISH],
 		category: Category.HENTAI,
 		waitVar: "rff_imageList",
+		getStartPage() {
+			return parsePageNumber(/\/page-(\d+)\/?$/i.exec(window.location.pathname)?.[1]);
+		},
 		run() {
 			const src = document.querySelector("#arf-reader-img")?.getAttribute("src")?.replace(/\d.+/, "");
 			return {
@@ -1048,6 +1067,9 @@
 		language: [Language.ENGLISH],
 		category: Category.HENTAI,
 		waitVar: "pageData",
+		getStartPage() {
+			return parsePageNumber(/\/read\/[^/]+\/(\d+)\/?$/.exec(window.location.pathname)?.[1] ?? /^#(\d+)$/.exec(window.location.hash.trim())?.[1]);
+		},
 		run() {
 			const images = unsafeWindow.pageData?.map((i) => i.image_avif ?? i.image_fallback ?? i.image);
 			return {
@@ -1094,6 +1116,9 @@
 		category: Category.HENTAI,
 		waitAttr: ["#comicImages img", "src"],
 		waitVar: "galleryinfo",
+		getStartPage() {
+			return parsePageNumber(/^#(\d+)$/.exec(window.location.hash.trim())?.[1]);
+		},
 		run() {
 			return {
 				title: document.querySelector("title")?.textContent?.replace("| Hitomi.la", "").trim(),
@@ -1114,6 +1139,9 @@
 		language: [Language.ENGLISH],
 		category: Category.HENTAI,
 		waitVar: "g_th",
+		getStartPage() {
+			return parsePageNumber(/\/view\/[^/]+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+		},
 		async run() {
 			const galleryId = document.querySelector("#gallery_id")?.getAttribute("value");
 			const imageDir = document.querySelector("#image_dir")?.getAttribute("value");
@@ -1165,6 +1193,9 @@
 		language: [Language.ENGLISH],
 		category: Category.HENTAI,
 		waitEle: ".album-info div",
+		getStartPage() {
+			return parsePageNumber(new URLSearchParams(window.location.search).get("page") ?? document.querySelector("input[name=\"page_number\"]")?.value);
+		},
 		async run() {
 			const num = parseInt(document.querySelector("input[name=\"page_number\"] + span")?.textContent?.match(/\d+/)?.pop() ?? "0", 10);
 			const totalBlocks = Math.ceil(num / 50);
@@ -1305,6 +1336,9 @@
 		homepage: "https://www.myhentaigallery.com",
 		language: [Language.ENGLISH],
 		category: Category.HENTAI,
+		getStartPage() {
+			return parsePageNumber(/\/g\/[^/]+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+		},
 		run() {
 			const lastPage = document.getElementById("js__pagination__next")?.parentElement?.previousElementSibling?.querySelector("a");
 			const num = parseInt(lastPage?.textContent ?? "", 10);
@@ -1361,6 +1395,9 @@
 			language: [Language.ENGLISH],
 			category: Category.HENTAI,
 			waitEle: "#image-container img",
+			getStartPage() {
+				return parsePageNumber(/\/g\/\d+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+			},
 			async run() {
 				const galleryId = window.location.pathname.split("/")[2];
 				const series = document.querySelector(".go-back, .back_btn")?.getAttribute("href") ?? `/g/${galleryId}/`;
@@ -1427,6 +1464,9 @@
 			language: [Language.ENGLISH],
 			category: Category.HENTAI,
 			waitEle: "#image-container img",
+			getStartPage() {
+				return parsePageNumber(/\/g\/\d+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+			},
 			async run() {
 				const seriesUrl = document.querySelector(".back_btn, .go-back")?.getAttribute("href") ?? window.location.pathname.replace(/\/\d+\/?$/, "/");
 				const firstSrc = document.querySelector("#image-container img")?.getAttribute("src") ?? "";
@@ -1470,6 +1510,9 @@
 			language: [Language.ENGLISH],
 			category: Category.HENTAI,
 			waitEle: "#pages, #fimg, .reader_wrap",
+			getStartPage() {
+				return parsePageNumber(/\/g\/\d+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+			},
 			run() {
 				const server = document.querySelector("#server_id")?.value ?? document.querySelector("#load_server")?.value ?? "";
 				const dir = document.querySelector("#image_dir")?.value ?? document.querySelector("#load_dir")?.value ?? "";
@@ -1517,6 +1560,9 @@
 			language: [Language.ENGLISH],
 			category: Category.HENTAI,
 			waitAttr: [".img-viewer img", "src"],
+			getStartPage() {
+				return parsePageNumber(/\/(?:view|read)\/[^/]+\/(\d+)\//i.exec(window.location.pathname)?.[1]);
+			},
 			run() {
 				const src = document.querySelector(".img-viewer img")?.getAttribute("src") ?? "";
 				const num = [...document.querySelectorAll(".img-select option")];
@@ -1537,6 +1583,9 @@
 			language: [Language.ENGLISH],
 			category: Category.HENTAI,
 			waitEle: "nav select option",
+			getStartPage() {
+				return parsePageNumber(/\/read\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+			},
 			async run() {
 				const gallery = history.state.memo.gallery;
 				const size = gallery.resolution;
@@ -1563,6 +1612,9 @@
 			language: [Language.ENGLISH],
 			category: Category.HENTAI,
 			waitEle: "#__NEXT_DATA__",
+			getStartPage() {
+				return parsePageNumber(/\/page\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+			},
 			async run() {
 				const images = JSON.parse(document.querySelector("#__NEXT_DATA__")?.innerHTML ?? "").props.pageProps.data.pages.map((img) => img.sizes.full);
 				return {
@@ -1615,6 +1667,9 @@
 			homepage: "https://tsumino.com/",
 			language: [Language.ENGLISH],
 			category: Category.HENTAI,
+			getStartPage() {
+				return parsePageNumber(new URLSearchParams(window.location.search).get("page"));
+			},
 			async run() {
 				const dataopt = document.querySelector("#image-container")?.getAttribute("data-opt");
 				const datacdn = document.querySelector("#image-container")?.getAttribute("data-cdn") ?? "";
@@ -1658,6 +1713,10 @@
 				Language.CHINESE
 			],
 			category: Category.HENTAI,
+			getStartPage() {
+				const select = document.querySelector(".pageselect");
+				return select && select.selectedIndex >= 0 ? select.selectedIndex + 1 : void 0;
+			},
 			run() {
 				const pages = [...document.querySelectorAll(".pageselect option")];
 				return {
@@ -12852,7 +12911,7 @@
 			} }));
 		}
 		handleButtonCLick() {
-			this.beginPage = getBrowserPage(this.mangaPages) ?? this.begin;
+			this.beginPage = parsePageNumber(this.getStartPage?.(), this.mangaPages) ?? this.begin;
 			this.status = "late-start-prompt";
 		}
 		handleDialogClose(e) {
@@ -12977,6 +13036,7 @@
 		type: Number,
 		reflect: true
 	})], MovStartup.prototype, "begin", void 0);
+	__decorate([n$1({ attribute: false })], MovStartup.prototype, "getStartPage", void 0);
 	__decorate([n$1({ type: Number })], MovStartup.prototype, "timeoutMs", void 0);
 	__decorate([n$1({
 		type: String,
@@ -13043,8 +13103,8 @@
 				}
 				const effectiveBegin = begin ?? this.manga.begin ?? 1;
 				const effectiveEnd = end ?? this.manga.pages;
-				const browserPage = begin === void 0 ? getBrowserPage(effectiveEnd) ?? this.manga.startPage : void 0;
-				const startPage = browserPage && browserPage >= effectiveBegin && browserPage <= effectiveEnd ? browserPage : effectiveBegin;
+				const sitePage = begin === void 0 ? parsePageNumber(this.manga.getStartPage?.() ?? this.manga.startPage, effectiveEnd) : void 0;
+				const startPage = sitePage && sitePage >= effectiveBegin && sitePage <= effectiveEnd ? sitePage : effectiveBegin;
 				if (startPage > effectiveBegin) setAppStateValue("currentPage", startPage);
 				else window.scrollTo(0, 0);
 				setAppStateValue("manga", {
@@ -13112,11 +13172,12 @@
               <settings-panel></settings-panel>
               <moaqz-toaster dismissable></moaqz-toaster>` : b$1(_templateObject || (_templateObject = _taggedTemplateLiteral([
 				" <script-startup\n              .mangaPages=\"",
-				"\"\n              begin=\"",
+				"\"\n              .getStartPage=",
+				"\n              begin=\"",
 				"\"\n              status=\"",
 				"\"\n              @start=",
 				"\n            ><\/script-startup>"
-			])), this.manga?.pages, this.manga?.begin, this.loadMode === "never" ? "late-start-button" : "initial-prompt", (e) => {
+			])), this.manga?.pages, this.manga?.getStartPage, this.manga?.begin, this.loadMode === "never" ? "late-start-button" : "initial-prompt", (e) => {
 				this.start(e.detail?.begin, e.detail?.end);
 			})}
         ${dialog ? b$1`
@@ -13159,9 +13220,10 @@
 		logScript(`Found Pages: ${manga.pages} in ${site?.name}`);
 		if (!manga.title) manga.title = document.querySelector("title")?.textContent?.trim();
 		const bookmarkedPage = isBookmarked();
-		const browserPage = getBrowserPage(manga.pages);
+		if (site?.getStartPage && !manga.getStartPage) manga.getStartPage = site.getStartPage;
+		const siteStartPage = parsePageNumber(manga.getStartPage?.() ?? manga.startPage, manga.pages);
 		manga.begin = bookmarkedPage ?? manga.begin ?? 1;
-		if (!bookmarkedPage && browserPage && browserPage > manga.begin) manga.startPage = browserPage;
+		if (!bookmarkedPage && siteStartPage && siteStartPage > manga.begin) manga.startPage = siteStartPage;
 		if (manga.before !== void 0) {
 			logScriptVerbose(`Executing Preparation`);
 			await manga.before(manga.begin ?? 0);

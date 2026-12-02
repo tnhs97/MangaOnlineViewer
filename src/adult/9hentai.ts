@@ -1,5 +1,6 @@
 // == 9Hentai ======================================================================================
 import { Category, type IManga, type ISite, Language } from '../types/index.ts';
+import { parsePageNumber } from '../utils/urls.ts';
 
 const ninehentai: ISite = {
   name: '9Hentai',
@@ -8,6 +9,9 @@ const ninehentai: ISite = {
   language: [Language.ENGLISH],
   category: Category.HENTAI,
   waitAttr: ['#jumpPageModal input', 'max'],
+  getStartPage() {
+    return parsePageNumber(/\/g\/\d+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+  },
   async run(): Promise<IManga> {
     const data = { id: parseInt(/\d+/.exec(window.location.pathname)?.at(0) ?? '0', 10) };
     const options = {

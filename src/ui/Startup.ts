@@ -11,7 +11,7 @@ import './components/Slider.ts';
 import startButton from './styles/startButton.css?inline';
 import './components/Icon.ts';
 import colors from '../utils/colors.ts';
-import { getBrowserPage } from '../utils/urls.ts';
+import { parsePageNumber } from '../utils/urls.ts';
 
 /**
  * A Lit component to handle the startup flow, including an initial prompt,
@@ -29,6 +29,9 @@ export class MovStartup extends LitElement {
 
   @property({ type: Number, reflect: true })
   begin = 1;
+
+  @property({ attribute: false })
+  getStartPage?: () => number | undefined;
 
   @property({ type: Number })
   timeoutMs = 3000;
@@ -68,7 +71,7 @@ export class MovStartup extends LitElement {
   }
 
   private handleButtonCLick() {
-    this.beginPage = getBrowserPage(this.mangaPages) ?? this.begin;
+    this.beginPage = parsePageNumber(this.getStartPage?.(), this.mangaPages) ?? this.begin;
     this.status = 'late-start-prompt';
   }
 

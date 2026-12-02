@@ -6,7 +6,7 @@
 // @supportURL    https://github.com/TagoDR/MangaOnlineViewer/issues
 // @namespace     https://github.com/TagoDR
 // @description   Shows all pages at once in online view for these sites: Asura Scans, Batoto, BilibiliComics, Comick, Comix.to, DemonicScans, Dynasty-Scans, Flame Comics, Ikigai Mangas - EltaNews, Ikigai Mangas - Ajaco, Kagane, KuManga, LeerCapitulo, LectorXD, LHTranslation, Local Files, M440, MangaBuddy, MangaDex, MangaFox, MangaHere, Mangago, MangaHub, MangaKakalot, NeloManga, MangaNato, NatoManga, MangaBats, MangaBall, MangaOni, MangaPark, MangaReader, MangaToons, MangaTown, ManhwaWeb, MangaGeko.com, MangaGeko.cc, NineAnime, Olympus, Qi Manga, QiManhwa, ReadComicsOnline, ReaperScans, ReiManga, TuMangaOnline, WebNovel, WebToons, WeebCentral, WeebDex, Vortex Scans, ZeroScans, MangaStream WordPress Plugin, Realm Oasis, Voids-Scans, Luminous Scans, Shimada Scans, Night Scans, Manhwa-Freak, OzulScansEn, CypherScans, MangaGalaxy, LuaScans, Drake Scans, Rizzfables, NovatoScans, TresDaos, Lectormiau, NTRGod, Threedaos, FoOlSlide, Kireicake, Madara WordPress Plugin, MangaHaus, Isekai Scan, Comic Kiba, Zinmanga, mangatx, Toonily, Mngazuki, JaiminisBox, DisasterScans, ManhuaPlus, TopManhua, NovelMic, Reset-Scans, LeviatanScans, Dragon Tea, SetsuScans, ToonGod, Hades Scans
-// @version       2026.12.02.build-1441
+// @version       2026.12.02.build-1523
 // @license       MIT
 // @icon          https://cdn-icons-png.flaticon.com/32/2281/2281832.png
 // @run-at        document-end
@@ -11248,25 +11248,17 @@
 		return objectURLRegex.test(url);
 	}
 	/**
-	* Extracts the initial page number indicated by the current browser URL
-	* (hash like `#20` / `#page=20`, query like `?page=20`, or reader path like `/g/123/20`).
+	* Parses and validates a 1-based page number extracted from a site's URL or DOM.
+	* @param {string | number | null | undefined} raw - Raw page value.
 	* @param {number} [totalPages] - Optional maximum valid page number.
-	* @returns {number | undefined} The detected 1-based page number, or `undefined` if not found/out of range.
+	* @returns {number | undefined} Validated 1-based page number, or `undefined` if invalid/out of range.
 	*/
-	function getBrowserPage(totalPages) {
-		const validate = (raw) => {
-			if (!raw) return void 0;
-			const num = parseInt(raw, 10);
-			if (!Number.isFinite(num) || num < 1) return void 0;
-			if (totalPages && num > totalPages) return void 0;
-			return num;
-		};
-		const fromHash = validate(/^#(?:page[=\-_]?|p[=\-_]?)?(\d+)$/i.exec(window.location.hash.trim())?.[1]);
-		if (fromHash !== void 0) return fromHash;
-		const params = new URLSearchParams(window.location.search);
-		const fromQuery = validate(params.get("page") ?? params.get("p"));
-		if (fromQuery !== void 0) return fromQuery;
-		return validate(/\/(?:page|(?:g|view|d|comic|reader)\/[^/]+)\/(\d+)\/?$/i.exec(window.location.pathname)?.[1]);
+	function parsePageNumber(raw, totalPages) {
+		if (raw === null || raw === void 0 || raw === "") return void 0;
+		const num = typeof raw === "number" ? Math.trunc(raw) : parseInt(raw, 10);
+		if (!Number.isFinite(num) || num < 1) return void 0;
+		if (totalPages && num > totalPages) return void 0;
+		return num;
 	}
 	//#endregion
 	//#region src/ui/events/individual.ts
@@ -11787,7 +11779,7 @@
 			} }));
 		}
 		handleButtonCLick() {
-			this.beginPage = getBrowserPage(this.mangaPages) ?? this.begin;
+			this.beginPage = parsePageNumber(this.getStartPage?.(), this.mangaPages) ?? this.begin;
 			this.status = "late-start-prompt";
 		}
 		handleDialogClose(e) {
@@ -11912,6 +11904,7 @@
 		type: Number,
 		reflect: true
 	})], MovStartup.prototype, "begin", void 0);
+	__decorate([n$1({ attribute: false })], MovStartup.prototype, "getStartPage", void 0);
 	__decorate([n$1({ type: Number })], MovStartup.prototype, "timeoutMs", void 0);
 	__decorate([n$1({
 		type: String,
@@ -11978,8 +11971,8 @@
 				}
 				const effectiveBegin = begin ?? this.manga.begin ?? 1;
 				const effectiveEnd = end ?? this.manga.pages;
-				const browserPage = begin === void 0 ? getBrowserPage(effectiveEnd) ?? this.manga.startPage : void 0;
-				const startPage = browserPage && browserPage >= effectiveBegin && browserPage <= effectiveEnd ? browserPage : effectiveBegin;
+				const sitePage = begin === void 0 ? parsePageNumber(this.manga.getStartPage?.() ?? this.manga.startPage, effectiveEnd) : void 0;
+				const startPage = sitePage && sitePage >= effectiveBegin && sitePage <= effectiveEnd ? sitePage : effectiveBegin;
 				if (startPage > effectiveBegin) setAppStateValue("currentPage", startPage);
 				else window.scrollTo(0, 0);
 				setAppStateValue("manga", {
@@ -12047,11 +12040,12 @@
               <settings-panel></settings-panel>
               <moaqz-toaster dismissable></moaqz-toaster>` : b$1(_templateObject || (_templateObject = _taggedTemplateLiteral([
 				" <script-startup\n              .mangaPages=\"",
-				"\"\n              begin=\"",
+				"\"\n              .getStartPage=",
+				"\n              begin=\"",
 				"\"\n              status=\"",
 				"\"\n              @start=",
 				"\n            ><\/script-startup>"
-			])), this.manga?.pages, this.manga?.begin, this.loadMode === "never" ? "late-start-button" : "initial-prompt", (e) => {
+			])), this.manga?.pages, this.manga?.getStartPage, this.manga?.begin, this.loadMode === "never" ? "late-start-button" : "initial-prompt", (e) => {
 				this.start(e.detail?.begin, e.detail?.end);
 			})}
         ${dialog ? b$1`
@@ -12094,9 +12088,10 @@
 		logScript(`Found Pages: ${manga.pages} in ${site?.name}`);
 		if (!manga.title) manga.title = document.querySelector("title")?.textContent?.trim();
 		const bookmarkedPage = isBookmarked();
-		const browserPage = getBrowserPage(manga.pages);
+		if (site?.getStartPage && !manga.getStartPage) manga.getStartPage = site.getStartPage;
+		const siteStartPage = parsePageNumber(manga.getStartPage?.() ?? manga.startPage, manga.pages);
 		manga.begin = bookmarkedPage ?? manga.begin ?? 1;
-		if (!bookmarkedPage && browserPage && browserPage > manga.begin) manga.startPage = browserPage;
+		if (!bookmarkedPage && siteStartPage && siteStartPage > manga.begin) manga.startPage = siteStartPage;
 		if (manga.before !== void 0) {
 			logScriptVerbose(`Executing Preparation`);
 			await manga.before(manga.begin ?? 0);

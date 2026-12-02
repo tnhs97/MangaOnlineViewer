@@ -21,7 +21,7 @@ import { themesCSS } from './themes.ts';
 import './Startup.ts';
 import type { IManga, LoadMode } from '../types/index.ts';
 import { cleanUpElement } from '../utils/cleanup.ts';
-import { getBrowserPage } from '../utils/urls.ts';
+import { parsePageNumber } from '../utils/urls.ts';
 
 /**
  * The root component for the MangaOnlineViewer application, rendered as `<manga-online-viewer>`.
@@ -48,11 +48,13 @@ export default class App extends LitElement {
       }
       const effectiveBegin = begin ?? this.manga.begin ?? 1;
       const effectiveEnd = end ?? this.manga.pages;
-      const browserPage =
-        begin === undefined ? (getBrowserPage(effectiveEnd) ?? this.manga.startPage) : undefined;
+      const sitePage =
+        begin === undefined
+          ? parsePageNumber(this.manga.getStartPage?.() ?? this.manga.startPage, effectiveEnd)
+          : undefined;
       const startPage =
-        browserPage && browserPage >= effectiveBegin && browserPage <= effectiveEnd
-          ? browserPage
+        sitePage && sitePage >= effectiveBegin && sitePage <= effectiveEnd
+          ? sitePage
           : effectiveBegin;
       if (startPage > effectiveBegin) {
         setAppStateValue('currentPage', startPage);
@@ -131,6 +133,7 @@ export default class App extends LitElement {
               <moaqz-toaster dismissable></moaqz-toaster>`
             : html` <script-startup
               .mangaPages="${this.manga?.pages}"
+              .getStartPage=${this.manga?.getStartPage}
               begin="${this.manga?.begin}"
               status="${this.loadMode === 'never' ? 'late-start-button' : 'initial-prompt'}"
               @start=${(e: CustomEvent) => {

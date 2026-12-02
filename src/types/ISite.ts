@@ -77,6 +77,10 @@ export type ISiteBase = {
    */
   start?: 'never' | 'always';
   /**
+   * Optional site-specific resolver returning the 1-based page number indicated by the current browser URL/DOM.
+   */
+  getStartPage?(): number | undefined;
+  /**
    * The main function that scrapes the manga data from the page.
    * It must return an `IManga` object or a promise that resolves to one.
    * This function is where the core logic for extracting chapter details and image URLs resides.

@@ -1,5 +1,6 @@
 // == HentaiNexus ==================================================================================
 import { Category, type IManga, type ISite, Language } from '../types/index.ts';
+import { parsePageNumber } from '../utils/urls.ts';
 
 const hentainexus: ISite = {
   name: 'HentaiNexus',
@@ -8,6 +9,12 @@ const hentainexus: ISite = {
   language: [Language.ENGLISH],
   category: Category.HENTAI,
   waitVar: 'pageData',
+  getStartPage() {
+    return parsePageNumber(
+      /\/read\/[^/]+\/(\d+)\/?$/.exec(window.location.pathname)?.[1] ??
+        /^#(\d+)$/.exec(window.location.hash.trim())?.[1],
+    );
+  },
   run(): IManga {
     const images = unsafeWindow.pageData?.map(
       (i: { image_avif: string; image_fallback: string; image?: string }) =>

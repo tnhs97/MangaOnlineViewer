@@ -1,5 +1,6 @@
 // == MyHentaiGallery ==============================================================================
 import { Category, type IManga, type ISite, Language } from '../types/index.ts';
+import { parsePageNumber } from '../utils/urls.ts';
 
 const myhentaigallery: ISite = {
   name: 'MyHentaiGallery',
@@ -7,6 +8,9 @@ const myhentaigallery: ISite = {
   homepage: 'https://www.myhentaigallery.com',
   language: [Language.ENGLISH],
   category: Category.HENTAI,
+  getStartPage() {
+    return parsePageNumber(/\/g\/[^/]+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+  },
   run(): IManga {
     const lastPage = document
       .getElementById('js__pagination__next')

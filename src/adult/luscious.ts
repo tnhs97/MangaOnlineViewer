@@ -1,5 +1,6 @@
 // == Luscious =====================================================================================
 import { Category, type IManga, type ISite, Language } from '../types/index.ts';
+import { parsePageNumber } from '../utils/urls.ts';
 
 const luscious: ISite = {
   name: 'Luscious',
@@ -8,6 +9,12 @@ const luscious: ISite = {
   language: [Language.ENGLISH],
   category: Category.HENTAI,
   waitEle: '.album-info div',
+  getStartPage() {
+    return parsePageNumber(
+      new URLSearchParams(window.location.search).get('page') ??
+        document.querySelector<HTMLInputElement>('input[name="page_number"]')?.value,
+    );
+  },
   async run(): Promise<IManga> {
     const num = parseInt(
       document

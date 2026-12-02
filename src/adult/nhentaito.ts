@@ -1,5 +1,6 @@
 // == nHentai.to ==================================================================================
 import { Category, type IManga, type ISite, Language } from '../types/index.ts';
+import { parsePageNumber } from '../utils/urls.ts';
 
 const nhentaito: ISite = {
   name: 'nHentai.to',
@@ -8,6 +9,9 @@ const nhentaito: ISite = {
   language: [Language.ENGLISH],
   category: Category.HENTAI,
   waitEle: '#image-container img',
+  getStartPage() {
+    return parsePageNumber(/\/g\/\d+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+  },
   async run(): Promise<IManga> {
     const seriesUrl =
       document.querySelector<HTMLAnchorElement>('.back_btn, .go-back')?.getAttribute('href') ??

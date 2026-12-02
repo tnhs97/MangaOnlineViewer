@@ -7,6 +7,10 @@ const wnacg: ISite = {
   homepage: 'https://wnacg.com/',
   language: [Language.ENGLISH, Language.RAW, Language.CHINESE],
   category: Category.HENTAI,
+  getStartPage() {
+    const select = document.querySelector<HTMLSelectElement>('.pageselect');
+    return select && select.selectedIndex >= 0 ? select.selectedIndex + 1 : undefined;
+  },
   run(): IManga {
     const pages = [...document.querySelectorAll<HTMLOptionElement>('.pageselect option')];
     return {

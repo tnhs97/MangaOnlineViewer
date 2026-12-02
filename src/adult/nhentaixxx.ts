@@ -1,5 +1,6 @@
 // == nHentai.xxx =================================================================================
 import { Category, type IManga, type ISite, Language } from '../types/index.ts';
+import { parsePageNumber } from '../utils/urls.ts';
 
 const nhentaixxx: ISite = {
   name: 'nHentai.xxx',
@@ -8,6 +9,9 @@ const nhentaixxx: ISite = {
   language: [Language.ENGLISH],
   category: Category.HENTAI,
   waitEle: '#pages, #fimg, .reader_wrap',
+  getStartPage() {
+    return parsePageNumber(/\/g\/\d+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+  },
   run(): IManga {
     const server =
       document.querySelector<HTMLInputElement>('#server_id')?.value ??
