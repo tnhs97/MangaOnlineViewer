@@ -12,10 +12,10 @@ export default {
   name: 'Manga OnlineViewer',
   author: 'Tago',
   updateURL:
-    'https://github.com/TagoDR/MangaOnlineViewer/raw/master/dist/Manga_OnlineViewer.meta.js',
+    'https://github.com/tnhs97/MangaOnlineViewer/raw/master/dist/Manga_OnlineViewer.meta.js',
   downloadURL:
-    'https://github.com/TagoDR/MangaOnlineViewer/raw/master/dist/Manga_OnlineViewer.user.js',
-  supportURL: 'https://github.com/TagoDR/MangaOnlineViewer/issues',
+    'https://github.com/tnhs97/MangaOnlineViewer/raw/master/dist/Manga_OnlineViewer.user.js',
+  supportURL: 'https://github.com/tnhs97/MangaOnlineViewer/issues',
   namespace: 'https://github.com/TagoDR',
   description: `Shows all pages at once in online view for these sites: ${sites
     .flatMap(s => s.name)
