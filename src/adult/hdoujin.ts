@@ -1,6 +1,6 @@
 // == HDoujin ======================================================================================
 import { Category, type IManga, type ISite, Language } from '../types/index.ts';
-import { parsePageNumber } from '../utils/urls.ts';
+import { parsePageNumber, replacePathPage } from '../utils/urls.ts';
 
 const hdoujin: ISite = {
   name: 'HDoujin',
@@ -11,6 +11,9 @@ const hdoujin: ISite = {
   waitEle: 'nav select option',
   getStartPage() {
     return parsePageNumber(/\/read\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+  },
+  getPageUrl(page: number) {
+    return replacePathPage(/(\/read)(?:\/\d+)?(\/?)$/, `$1/${page}$2`);
   },
   async run(): Promise<IManga> {
     const gallery = history.state.memo.gallery;

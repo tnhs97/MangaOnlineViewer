@@ -108,3 +108,20 @@ export function parsePageNumber(
   if (totalPages && num > totalPages) return undefined;
   return num;
 }
+
+/**
+ * Replaces a matched segment in `window.location.pathname` and preserves query/hash.
+ */
+export function replacePathPage(pattern: RegExp, replacement: string): string | undefined {
+  if (!pattern.test(window.location.pathname)) return undefined;
+  return `${window.location.pathname.replace(pattern, replacement)}${window.location.search}${window.location.hash}`;
+}
+
+/**
+ * Updates a single query parameter in the current URL and preserves pathname/hash.
+ */
+export function replaceQueryPage(param: string, page: number): string {
+  const params = new URLSearchParams(window.location.search);
+  params.set(param, String(page));
+  return `${window.location.pathname}?${params.toString()}${window.location.hash}`;
+}

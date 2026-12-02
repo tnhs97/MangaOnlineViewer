@@ -10,6 +10,8 @@ export type IMangaBase = {
   startPage?: number;
   /** Optional site-specific resolver for reading the live page number from the browser URL/DOM. */
   getStartPage?(): number | undefined;
+  /** Optional site-specific formatter for syncing the current page into the browser address bar. */
+  getPageUrl?(page: number): string | undefined;
   /** The title of the manga or chapter. */
   title?: string;
   /** The URL pointing to the series or chapter list page. */

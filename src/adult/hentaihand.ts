@@ -1,6 +1,6 @@
 // == HentaiHand ===================================================================================
 import { Category, type IManga, type ISite, Language } from '../types/index.ts';
-import { parsePageNumber } from '../utils/urls.ts';
+import { parsePageNumber, replacePathPage } from '../utils/urls.ts';
 
 const hentaihand: ISite = {
   name: ['HentaiHand', 'nHentai.com'],
@@ -12,6 +12,9 @@ const hentaihand: ISite = {
     '.reader img, #reader img, .comic-page img, .page-image img, #image-container img, .pages-selector, .comic-title',
   getStartPage() {
     return parsePageNumber(/\/(?:comic|reader)\/.+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+  },
+  getPageUrl(page: number) {
+    return replacePathPage(/(\/(?:comic|reader)\/.+\/)\d+(\/?)$/, `$1${page}$2`);
   },
   async run(): Promise<IManga> {
     const series =

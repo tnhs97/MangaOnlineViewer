@@ -6,7 +6,7 @@
 // @supportURL    https://github.com/tnhs97/MangaOnlineViewer/issues
 // @namespace     https://github.com/TagoDR
 // @description   Shows all pages at once in online view for these sites: AkumaMoe, BestPornComix, DoujinMoeNM, Dragon Translation, 8Muses.com, 8Muses.io, ExHentai, e-Hentai, FSIComics, FreeAdultComix, GNTAI.net, HDoujin, Hentai2Read, HentaiEra, HentaiForce, HentaiFox, HentaiHand, nHentai.com, HentaIHere, HentaiNexus, HenTalk, Hitomi, Imhentai, KingComix, Chochox, Comics18, Luscious, MultPorn, MyHentaiGallery, nHentai.net, nHentai.to, nHentai.xxx, 9Hentai, PornComicsHD, Pururin, SchaleNetwork, Simply-Hentai, TMOHentai, 3Hentai, HentaiVox, Tsumino, vermangasporno, vercomicsporno, wnacg, XlecxOne, xyzcomics, Yabai, Madara WordPress Plugin, AllPornComic, Manytoon, Manga District
-// @version       2026.12.02.build-1545
+// @version       2026.12.02.build-1611
 // @license       MIT
 // @icon          https://cdn-icons-png.flaticon.com/32/9824/9824312.png
 // @run-at        document-end
@@ -239,6 +239,21 @@
 		if (totalPages && num > totalPages) return void 0;
 		return num;
 	}
+	/**
+	* Replaces a matched segment in `window.location.pathname` and preserves query/hash.
+	*/
+	function replacePathPage(pattern, replacement) {
+		if (!pattern.test(window.location.pathname)) return void 0;
+		return `${window.location.pathname.replace(pattern, replacement)}${window.location.search}${window.location.hash}`;
+	}
+	/**
+	* Updates a single query parameter in the current URL and preserves pathname/hash.
+	*/
+	function replaceQueryPage(param, page) {
+		const params = new URLSearchParams(window.location.search);
+		params.set(param, String(page));
+		return `${window.location.pathname}?${params.toString()}${window.location.hash}`;
+	}
 	//#endregion
 	//#region src/adult/3hentai.ts
 	var threehentai = {
@@ -250,6 +265,9 @@
 		waitVar: "readerPages",
 		getStartPage() {
 			return parsePageNumber(/\/(?:d|view)\/[^/]+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+		},
+		getPageUrl(page) {
+			return replacePathPage(/(\/(?:d|view)\/[^/]+\/)\d+(\/?)$/, `$1${page}$2`);
 		},
 		run() {
 			return {
@@ -648,6 +666,9 @@
 		getStartPage() {
 			return parsePageNumber(/\/g\/\d+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
 		},
+		getPageUrl(page) {
+			return replacePathPage(/(\/g\/\d+\/)\d+(\/?)$/, `$1${page}$2`);
+		},
 		async run() {
 			const data = { id: parseInt(/\d+/.exec(window.location.pathname)?.at(0) ?? "0", 10) };
 			const options = {
@@ -677,6 +698,9 @@
 		waitFunc: () => unsafeWindow.img_lst?.length === document.querySelectorAll(".reader-nav:first-child .nav-select option")?.length,
 		getStartPage() {
 			return parsePageNumber(/\/g\/[^/]+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+		},
+		getPageUrl(page) {
+			return replacePathPage(/(\/g\/[^/]+\/)\d+(\/?)$/, `$1${page}$2`);
 		},
 		async run() {
 			return {
@@ -855,6 +879,9 @@
 		getStartPage() {
 			return parsePageNumber(/\/read\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
 		},
+		getPageUrl(page) {
+			return replacePathPage(/(\/read)(?:\/\d+)?(\/?)$/, `$1/${page}$2`);
+		},
 		async run() {
 			const gallery = history.state.memo.gallery;
 			const size = gallery.resolution;
@@ -904,6 +931,9 @@
 		getStartPage() {
 			return parsePageNumber(/\/view\/[^/]+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
 		},
+		getPageUrl(page) {
+			return replacePathPage(/(\/view\/[^/]+\/)\d+(\/?)$/, `$1${page}$2`);
+		},
 		run() {
 			const num = parseInt(document.querySelector(".total_pages")?.textContent ?? "0", 10);
 			return {
@@ -929,6 +959,9 @@
 		getStartPage() {
 			return parsePageNumber(/\/view\/[^/]+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
 		},
+		getPageUrl(page) {
+			return replacePathPage(/(\/view\/[^/]+\/)\d+(\/?)$/, `$1${page}$2`);
+		},
 		run() {
 			return {
 				title: document.querySelector("h1")?.textContent?.trim().replace(/ - Page .+$/, ""),
@@ -952,6 +985,9 @@
 		waitFunc: () => document.querySelector("#gimg")?.classList.contains("loaded") ?? false,
 		getStartPage() {
 			return parsePageNumber(/\/g\/[^/]+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+		},
+		getPageUrl(page) {
+			return replacePathPage(/(\/g\/[^/]+\/)\d+(\/?)$/, `$1${page}$2`);
 		},
 		run() {
 			const num = parseInt(document.querySelector(".total_pages")?.textContent ?? "", 10);
@@ -977,6 +1013,9 @@
 		waitEle: ".reader img, #reader img, .comic-page img, .page-image img, #image-container img, .pages-selector, .comic-title",
 		getStartPage() {
 			return parsePageNumber(/\/(?:comic|reader)\/.+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+		},
+		getPageUrl(page) {
+			return replacePathPage(/(\/(?:comic|reader)\/.+\/)\d+(\/?)$/, `$1${page}$2`);
 		},
 		async run() {
 			const series = document.querySelector(".reader-header h5 a, .comic-title a, a.back-to-gallery, a.go-back, a[href*=\"/comic/\"]")?.getAttribute("href") ?? window.location.href.replace(/\/\d+\/?$/, "");
@@ -1046,6 +1085,9 @@
 		getStartPage() {
 			return parsePageNumber(/\/page-(\d+)\/?$/i.exec(window.location.pathname)?.[1]);
 		},
+		getPageUrl(page) {
+			return replacePathPage(/(\/page-)\d+(\/?)$/i, `$1${page}$2`);
+		},
 		run() {
 			const src = document.querySelector("#arf-reader-img")?.getAttribute("src")?.replace(/\d.+/, "");
 			return {
@@ -1069,6 +1111,10 @@
 		waitVar: "pageData",
 		getStartPage() {
 			return parsePageNumber(/\/read\/[^/]+\/(\d+)\/?$/.exec(window.location.pathname)?.[1] ?? /^#(\d+)$/.exec(window.location.hash.trim())?.[1]);
+		},
+		getPageUrl(page) {
+			const padded = String(page).padStart(3, "0");
+			return replacePathPage(/(\/read\/[^/]+\/)\d+(\/?)$/, `$1${padded}$2`) ?? `${window.location.pathname}${window.location.search}#${padded}`;
 		},
 		run() {
 			const images = unsafeWindow.pageData?.map((i) => i.image_avif ?? i.image_fallback ?? i.image);
@@ -1119,6 +1165,9 @@
 		getStartPage() {
 			return parsePageNumber(/^#(\d+)$/.exec(window.location.hash.trim())?.[1]);
 		},
+		getPageUrl(page) {
+			return `${window.location.pathname}${window.location.search}#${page}`;
+		},
 		run() {
 			return {
 				title: document.querySelector("title")?.textContent?.replace("| Hitomi.la", "").trim(),
@@ -1141,6 +1190,9 @@
 		waitVar: "g_th",
 		getStartPage() {
 			return parsePageNumber(/\/view\/[^/]+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+		},
+		getPageUrl(page) {
+			return replacePathPage(/(\/view\/[^/]+\/)\d+(\/?)$/, `$1${page}$2`);
 		},
 		async run() {
 			const galleryId = document.querySelector("#gallery_id")?.getAttribute("value");
@@ -1195,6 +1247,9 @@
 		waitEle: ".album-info div",
 		getStartPage() {
 			return parsePageNumber(new URLSearchParams(window.location.search).get("page") ?? document.querySelector("input[name=\"page_number\"]")?.value);
+		},
+		getPageUrl(page) {
+			return replaceQueryPage("page", page);
 		},
 		async run() {
 			const num = parseInt(document.querySelector("input[name=\"page_number\"] + span")?.textContent?.match(/\d+/)?.pop() ?? "0", 10);
@@ -1339,6 +1394,9 @@
 		getStartPage() {
 			return parsePageNumber(/\/g\/[^/]+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
 		},
+		getPageUrl(page) {
+			return replacePathPage(/(\/g\/[^/]+\/)\d+(\/?)$/, `$1${page}$2`);
+		},
 		run() {
 			const lastPage = document.getElementById("js__pagination__next")?.parentElement?.previousElementSibling?.querySelector("a");
 			const num = parseInt(lastPage?.textContent ?? "", 10);
@@ -1397,6 +1455,9 @@
 			waitEle: "#image-container img",
 			getStartPage() {
 				return parsePageNumber(/\/g\/\d+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+			},
+			getPageUrl(page) {
+				return replacePathPage(/(\/g\/\d+\/)\d+(\/?)$/, `$1${page}$2`);
 			},
 			async run() {
 				const galleryId = window.location.pathname.split("/")[2];
@@ -1467,6 +1528,9 @@
 			getStartPage() {
 				return parsePageNumber(/\/g\/\d+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
 			},
+			getPageUrl(page) {
+				return replacePathPage(/(\/g\/\d+\/)\d+(\/?)$/, `$1${page}$2`);
+			},
 			async run() {
 				const seriesUrl = document.querySelector(".back_btn, .go-back")?.getAttribute("href") ?? window.location.pathname.replace(/\/\d+\/?$/, "/");
 				const firstSrc = document.querySelector("#image-container img")?.getAttribute("src") ?? "";
@@ -1512,6 +1576,9 @@
 			waitEle: "#pages, #fimg, .reader_wrap",
 			getStartPage() {
 				return parsePageNumber(/\/g\/\d+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+			},
+			getPageUrl(page) {
+				return replacePathPage(/(\/g\/\d+\/)\d+(\/?)$/, `$1${page}$2`);
 			},
 			run() {
 				const server = document.querySelector("#server_id")?.value ?? document.querySelector("#load_server")?.value ?? "";
@@ -1563,6 +1630,9 @@
 			getStartPage() {
 				return parsePageNumber(/\/(?:view|read)\/[^/]+\/(\d+)\//i.exec(window.location.pathname)?.[1]);
 			},
+			getPageUrl(page) {
+				return replacePathPage(/(\/(?:view|read)\/[^/]+\/)\d+(\/)/i, `$1${String(page).padStart(2, "0")}$2`);
+			},
 			run() {
 				const src = document.querySelector(".img-viewer img")?.getAttribute("src") ?? "";
 				const num = [...document.querySelectorAll(".img-select option")];
@@ -1585,6 +1655,9 @@
 			waitEle: "nav select option",
 			getStartPage() {
 				return parsePageNumber(/\/read\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+			},
+			getPageUrl(page) {
+				return replacePathPage(/(\/read)(?:\/\d+)?(\/?)$/, `$1/${page}$2`);
 			},
 			async run() {
 				const gallery = history.state.memo.gallery;
@@ -1614,6 +1687,9 @@
 			waitEle: "#__NEXT_DATA__",
 			getStartPage() {
 				return parsePageNumber(/\/page\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+			},
+			getPageUrl(page) {
+				return replacePathPage(/(\/page\/)\d+(\/?)$/, `$1${page}$2`);
 			},
 			async run() {
 				const images = JSON.parse(document.querySelector("#__NEXT_DATA__")?.innerHTML ?? "").props.pageProps.data.pages.map((img) => img.sizes.full);
@@ -1670,6 +1746,9 @@
 			getStartPage() {
 				return parsePageNumber(new URLSearchParams(window.location.search).get("page"));
 			},
+			getPageUrl(page) {
+				return replaceQueryPage("page", page);
+			},
 			async run() {
 				const dataopt = document.querySelector("#image-container")?.getAttribute("data-opt");
 				const datacdn = document.querySelector("#image-container")?.getAttribute("data-cdn") ?? "";
@@ -1719,13 +1798,15 @@
 			},
 			run() {
 				const pages = [...document.querySelectorAll(".pageselect option")];
+				const listPages = pages.map((page) => window.location.pathname.replace(/\d+/, page.value));
 				return {
 					title: document.querySelector(".bread a:last-of-type")?.textContent?.trim(),
 					pages: pages.length,
 					prev: "#",
 					next: "#",
-					listPages: pages.map((page) => window.location.pathname.replace(/\d+/, page.value)),
-					img: "#picarea"
+					listPages,
+					img: "#picarea",
+					getPageUrl: (page) => listPages[page - 1]
 				};
 			}
 		},
@@ -12340,7 +12421,25 @@
 	* Calculates the current page and updates the global application state if it has changed.
 	* @internal
 	*/
+	function syncBrowserUrl(page) {
+		const manga = getAppStateValue("manga");
+		if (!manga?.getPageUrl || page < (manga.begin ?? 1) || page > manga.pages) return;
+		const nextUrl = manga.getPageUrl(page);
+		if (!nextUrl) return;
+		try {
+			const resolved = new URL(nextUrl, window.location.href);
+			if (resolved.origin !== window.location.origin) return;
+			const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+			const target = `${resolved.pathname}${resolved.search}${resolved.hash}`;
+			if (current !== target) window.history.replaceState(window.history.state, "", target);
+		} catch {}
+	}
+	var debouncedSyncBrowserUrl = _.debounce(syncBrowserUrl, 150);
+	appState.listen((value, _oldValue, changedKey) => {
+		if (changedKey === "currentPage" && value.currentPage > 0) debouncedSyncBrowserUrl(value.currentPage);
+	});
 	function updateCurrentPage() {
+		if (getAppStateValue("scrollToPage") !== void 0) return;
 		const page = computeCurrentPage();
 		if (page == null) return;
 		if (getAppStateValue("currentPage") !== page) setAppStateValue("currentPage", page);
@@ -13221,6 +13320,7 @@
 		if (!manga.title) manga.title = document.querySelector("title")?.textContent?.trim();
 		const bookmarkedPage = isBookmarked();
 		if (site?.getStartPage && !manga.getStartPage) manga.getStartPage = site.getStartPage;
+		if (site?.getPageUrl && !manga.getPageUrl) manga.getPageUrl = site.getPageUrl;
 		const siteStartPage = parsePageNumber(manga.getStartPage?.() ?? manga.startPage, manga.pages);
 		manga.begin = bookmarkedPage ?? manga.begin ?? 1;
 		if (!bookmarkedPage && siteStartPage && siteStartPage > manga.begin) manga.startPage = siteStartPage;

@@ -1,7 +1,7 @@
 // == 3Hentai ======================================================================================
 import _ from 'lodash';
 import { Category, type IManga, type ISite, Language } from '../types/index.ts';
-import { parsePageNumber } from '../utils/urls.ts';
+import { parsePageNumber, replacePathPage } from '../utils/urls.ts';
 
 const threehentai: ISite = {
   name: ['3Hentai', 'HentaiVox'],
@@ -12,6 +12,9 @@ const threehentai: ISite = {
   waitVar: 'readerPages',
   getStartPage() {
     return parsePageNumber(/\/(?:d|view)\/[^/]+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+  },
+  getPageUrl(page: number) {
+    return replacePathPage(/(\/(?:d|view)\/[^/]+\/)\d+(\/?)$/, `$1${page}$2`);
   },
   run(): IManga {
     return {

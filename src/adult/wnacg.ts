@@ -13,13 +13,15 @@ const wnacg: ISite = {
   },
   run(): IManga {
     const pages = [...document.querySelectorAll<HTMLOptionElement>('.pageselect option')];
+    const listPages = pages.map(page => window.location.pathname.replace(/\d+/, page.value));
     return {
       title: document.querySelector('.bread a:last-of-type')?.textContent?.trim(),
       pages: pages.length,
       prev: '#',
       next: '#',
-      listPages: pages.map(page => window.location.pathname.replace(/\d+/, page.value)),
+      listPages,
       img: '#picarea',
+      getPageUrl: (page: number) => listPages[page - 1],
     };
   },
 };

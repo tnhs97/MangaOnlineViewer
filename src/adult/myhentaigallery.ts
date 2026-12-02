@@ -1,6 +1,6 @@
 // == MyHentaiGallery ==============================================================================
 import { Category, type IManga, type ISite, Language } from '../types/index.ts';
-import { parsePageNumber } from '../utils/urls.ts';
+import { parsePageNumber, replacePathPage } from '../utils/urls.ts';
 
 const myhentaigallery: ISite = {
   name: 'MyHentaiGallery',
@@ -10,6 +10,9 @@ const myhentaigallery: ISite = {
   category: Category.HENTAI,
   getStartPage() {
     return parsePageNumber(/\/g\/[^/]+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+  },
+  getPageUrl(page: number) {
+    return replacePathPage(/(\/g\/[^/]+\/)\d+(\/?)$/, `$1${page}$2`);
   },
   run(): IManga {
     const lastPage = document

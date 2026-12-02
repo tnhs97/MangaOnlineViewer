@@ -1,6 +1,6 @@
 // == nHentai.xxx =================================================================================
 import { Category, type IManga, type ISite, Language } from '../types/index.ts';
-import { parsePageNumber } from '../utils/urls.ts';
+import { parsePageNumber, replacePathPage } from '../utils/urls.ts';
 
 const nhentaixxx: ISite = {
   name: 'nHentai.xxx',
@@ -11,6 +11,9 @@ const nhentaixxx: ISite = {
   waitEle: '#pages, #fimg, .reader_wrap',
   getStartPage() {
     return parsePageNumber(/\/g\/\d+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+  },
+  getPageUrl(page: number) {
+    return replacePathPage(/(\/g\/\d+\/)\d+(\/?)$/, `$1${page}$2`);
   },
   run(): IManga {
     const server =

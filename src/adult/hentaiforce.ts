@@ -1,6 +1,6 @@
 // == HentaiForce ==================================================================================
 import { Category, type IManga, type ISite, Language } from '../types/index.ts';
-import { parsePageNumber } from '../utils/urls.ts';
+import { parsePageNumber, replacePathPage } from '../utils/urls.ts';
 
 const hentaiforce: ISite = {
   name: 'HentaiForce',
@@ -10,6 +10,9 @@ const hentaiforce: ISite = {
   category: Category.HENTAI,
   getStartPage() {
     return parsePageNumber(/\/view\/[^/]+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+  },
+  getPageUrl(page: number) {
+    return replacePathPage(/(\/view\/[^/]+\/)\d+(\/?)$/, `$1${page}$2`);
   },
   run(): IManga {
     return {

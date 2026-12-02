@@ -1,6 +1,6 @@
 // == HentaiEra ====================================================================================
 import { Category, type IManga, type ISite, Language } from '../types/index.ts';
-import { parsePageNumber } from '../utils/urls.ts';
+import { parsePageNumber, replacePathPage } from '../utils/urls.ts';
 
 const hentaiera: ISite = {
   name: 'HentaiEra',
@@ -10,6 +10,9 @@ const hentaiera: ISite = {
   category: Category.HENTAI,
   getStartPage() {
     return parsePageNumber(/\/view\/[^/]+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+  },
+  getPageUrl(page: number) {
+    return replacePathPage(/(\/view\/[^/]+\/)\d+(\/?)$/, `$1${page}$2`);
   },
   run(): IManga {
     const num = parseInt(document.querySelector('.total_pages')?.textContent ?? '0', 10);

@@ -1,6 +1,6 @@
 // == nHentai.to ==================================================================================
 import { Category, type IManga, type ISite, Language } from '../types/index.ts';
-import { parsePageNumber } from '../utils/urls.ts';
+import { parsePageNumber, replacePathPage } from '../utils/urls.ts';
 
 const nhentaito: ISite = {
   name: 'nHentai.to',
@@ -11,6 +11,9 @@ const nhentaito: ISite = {
   waitEle: '#image-container img',
   getStartPage() {
     return parsePageNumber(/\/g\/\d+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+  },
+  getPageUrl(page: number) {
+    return replacePathPage(/(\/g\/\d+\/)\d+(\/?)$/, `$1${page}$2`);
   },
   async run(): Promise<IManga> {
     const seriesUrl =

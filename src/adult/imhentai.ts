@@ -1,6 +1,6 @@
 // == Imhentai =====================================================================================
 import { Category, type IManga, type ISite, Language } from '../types/index.ts';
-import { extensionByCode, parsePageNumber } from '../utils/urls.ts';
+import { extensionByCode, parsePageNumber, replacePathPage } from '../utils/urls.ts';
 import { waitForVar } from '../utils/waitFor.ts';
 
 const imhentai: ISite = {
@@ -12,6 +12,9 @@ const imhentai: ISite = {
   waitVar: 'g_th',
   getStartPage() {
     return parsePageNumber(/\/view\/[^/]+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+  },
+  getPageUrl(page: number) {
+    return replacePathPage(/(\/view\/[^/]+\/)\d+(\/?)$/, `$1${page}$2`);
   },
   async run(): Promise<IManga> {
     const galleryId = document.querySelector('#gallery_id')?.getAttribute('value');

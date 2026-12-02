@@ -1,6 +1,6 @@
 // == Simply-Hentai ================================================================================
 import { Category, type IManga, type ISite, Language } from '../types/index.ts';
-import { parsePageNumber } from '../utils/urls.ts';
+import { parsePageNumber, replacePathPage } from '../utils/urls.ts';
 
 const simplyhentai: ISite = {
   name: 'Simply-Hentai',
@@ -11,6 +11,9 @@ const simplyhentai: ISite = {
   waitEle: '#__NEXT_DATA__',
   getStartPage() {
     return parsePageNumber(/\/page\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+  },
+  getPageUrl(page: number) {
+    return replacePathPage(/(\/page\/)\d+(\/?)$/, `$1${page}$2`);
   },
   async run(): Promise<IManga> {
     const json = JSON.parse(document.querySelector('#__NEXT_DATA__')?.innerHTML ?? '');

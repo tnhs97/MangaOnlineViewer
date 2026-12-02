@@ -33,6 +33,9 @@ export async function preparePage([site, manga]: [ISite | undefined, IManga]): P
   if (site?.getStartPage && !manga.getStartPage) {
     manga.getStartPage = site.getStartPage;
   }
+  if (site?.getPageUrl && !manga.getPageUrl) {
+    manga.getPageUrl = site.getPageUrl;
+  }
   const siteStartPage = parsePageNumber(manga.getStartPage?.() ?? manga.startPage, manga.pages);
   manga.begin = bookmarkedPage ?? manga.begin ?? 1;
   if (!bookmarkedPage && siteStartPage && siteStartPage > manga.begin) {

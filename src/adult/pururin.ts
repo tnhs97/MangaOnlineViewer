@@ -1,6 +1,6 @@
 // == Pururin ======================================================================================
 import { Category, type IManga, type ISite, Language } from '../types/index.ts';
-import { parsePageNumber } from '../utils/urls.ts';
+import { parsePageNumber, replacePathPage } from '../utils/urls.ts';
 
 const pururin: ISite = {
   name: 'Pururin',
@@ -11,6 +11,12 @@ const pururin: ISite = {
   waitAttr: ['.img-viewer img', 'src'],
   getStartPage() {
     return parsePageNumber(/\/(?:view|read)\/[^/]+\/(\d+)\//i.exec(window.location.pathname)?.[1]);
+  },
+  getPageUrl(page: number) {
+    return replacePathPage(
+      /(\/(?:view|read)\/[^/]+\/)\d+(\/)/i,
+      `$1${String(page).padStart(2, '0')}$2`,
+    );
   },
   run(): IManga {
     const src = document.querySelector('.img-viewer img')?.getAttribute('src') ?? '';

@@ -1,6 +1,6 @@
 // == HentaIHere ===================================================================================
 import { Category, type IManga, type ISite, Language } from '../types/index.ts';
-import { parsePageNumber } from '../utils/urls.ts';
+import { parsePageNumber, replacePathPage } from '../utils/urls.ts';
 
 const hentaihere: ISite = {
   name: 'HentaIHere',
@@ -11,6 +11,9 @@ const hentaihere: ISite = {
   waitVar: 'rff_imageList',
   getStartPage() {
     return parsePageNumber(/\/page-(\d+)\/?$/i.exec(window.location.pathname)?.[1]);
+  },
+  getPageUrl(page: number) {
+    return replacePathPage(/(\/page-)\d+(\/?)$/i, `$1${page}$2`);
   },
   run(): IManga {
     const src = document.querySelector('#arf-reader-img')?.getAttribute('src')?.replace(/\d.+/, '');

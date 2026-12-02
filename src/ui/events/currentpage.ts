@@ -1,5 +1,10 @@
 import _ from 'lodash';
-import { getAppStateValue, getSettingsValue, setAppStateValue } from '../../core/settings.ts';
+import {
+  appState,
+  getAppStateValue,
+  getSettingsValue,
+  setAppStateValue,
+} from '../../core/settings.ts';
 
 /**
  * Computes which page is currently considered "active" in the viewport.
@@ -54,7 +59,34 @@ function computeCurrentPage(): number | null {
  * Calculates the current page and updates the global application state if it has changed.
  * @internal
  */
+function syncBrowserUrl(page: number) {
+  const manga = getAppStateValue('manga');
+  if (!manga?.getPageUrl || page < (manga.begin ?? 1) || page > manga.pages) return;
+  const nextUrl = manga.getPageUrl(page);
+  if (!nextUrl) return;
+  try {
+    const resolved = new URL(nextUrl, window.location.href);
+    if (resolved.origin !== window.location.origin) return;
+    const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    const target = `${resolved.pathname}${resolved.search}${resolved.hash}`;
+    if (current !== target) {
+      window.history.replaceState(window.history.state, '', target);
+    }
+  } catch {
+    // Ignore invalid URL or restricted history contexts
+  }
+}
+
+const debouncedSyncBrowserUrl = _.debounce(syncBrowserUrl, 150);
+
+appState.listen((value, _oldValue, changedKey) => {
+  if (changedKey === 'currentPage' && value.currentPage > 0) {
+    debouncedSyncBrowserUrl(value.currentPage);
+  }
+});
+
 function updateCurrentPage() {
+  if (getAppStateValue('scrollToPage') !== undefined) return;
   const page = computeCurrentPage();
   if (page == null) return;
   if (getAppStateValue('currentPage') !== page) {

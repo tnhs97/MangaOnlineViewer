@@ -1,6 +1,6 @@
 // == AkumaMoe =====================================================================================
 import { Category, type IManga, type ISite, Language } from '../types/index.ts';
-import { parsePageNumber } from '../utils/urls.ts';
+import { parsePageNumber, replacePathPage } from '../utils/urls.ts';
 
 const akumamoe: ISite = {
   name: 'AkumaMoe',
@@ -13,6 +13,9 @@ const akumamoe: ISite = {
     document.querySelectorAll('.reader-nav:first-child .nav-select option')?.length,
   getStartPage() {
     return parsePageNumber(/\/g\/[^/]+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+  },
+  getPageUrl(page: number) {
+    return replacePathPage(/(\/g\/[^/]+\/)\d+(\/?)$/, `$1${page}$2`);
   },
   async run(): Promise<IManga> {
     return {

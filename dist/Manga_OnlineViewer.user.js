@@ -6,7 +6,7 @@
 // @supportURL    https://github.com/tnhs97/MangaOnlineViewer/issues
 // @namespace     https://github.com/TagoDR
 // @description   Shows all pages at once in online view for these sites: Asura Scans, Batoto, BilibiliComics, Comick, Comix.to, DemonicScans, Dynasty-Scans, Flame Comics, Ikigai Mangas - EltaNews, Ikigai Mangas - Ajaco, Kagane, KuManga, LeerCapitulo, LectorXD, LHTranslation, Local Files, M440, MangaBuddy, MangaDex, MangaFox, MangaHere, Mangago, MangaHub, MangaKakalot, NeloManga, MangaNato, NatoManga, MangaBats, MangaBall, MangaOni, MangaPark, MangaReader, MangaToons, MangaTown, ManhwaWeb, MangaGeko.com, MangaGeko.cc, NineAnime, Olympus, Qi Manga, QiManhwa, ReadComicsOnline, ReaperScans, ReiManga, TuMangaOnline, WebNovel, WebToons, WeebCentral, WeebDex, Vortex Scans, ZeroScans, MangaStream WordPress Plugin, Realm Oasis, Voids-Scans, Luminous Scans, Shimada Scans, Night Scans, Manhwa-Freak, OzulScansEn, CypherScans, MangaGalaxy, LuaScans, Drake Scans, Rizzfables, NovatoScans, TresDaos, Lectormiau, NTRGod, Threedaos, FoOlSlide, Kireicake, Madara WordPress Plugin, MangaHaus, Isekai Scan, Comic Kiba, Zinmanga, mangatx, Toonily, Mngazuki, JaiminisBox, DisasterScans, ManhuaPlus, TopManhua, NovelMic, Reset-Scans, LeviatanScans, Dragon Tea, SetsuScans, ToonGod, Hades Scans
-// @version       2026.12.02.build-1545
+// @version       2026.12.02.build-1611
 // @license       MIT
 // @icon          https://cdn-icons-png.flaticon.com/32/2281/2281832.png
 // @run-at        document-end
@@ -11172,7 +11172,25 @@
 	* Calculates the current page and updates the global application state if it has changed.
 	* @internal
 	*/
+	function syncBrowserUrl(page) {
+		const manga = getAppStateValue("manga");
+		if (!manga?.getPageUrl || page < (manga.begin ?? 1) || page > manga.pages) return;
+		const nextUrl = manga.getPageUrl(page);
+		if (!nextUrl) return;
+		try {
+			const resolved = new URL(nextUrl, window.location.href);
+			if (resolved.origin !== window.location.origin) return;
+			const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+			const target = `${resolved.pathname}${resolved.search}${resolved.hash}`;
+			if (current !== target) window.history.replaceState(window.history.state, "", target);
+		} catch {}
+	}
+	var debouncedSyncBrowserUrl = _.debounce(syncBrowserUrl, 150);
+	appState.listen((value, _oldValue, changedKey) => {
+		if (changedKey === "currentPage" && value.currentPage > 0) debouncedSyncBrowserUrl(value.currentPage);
+	});
 	function updateCurrentPage() {
+		if (getAppStateValue("scrollToPage") !== void 0) return;
 		const page = computeCurrentPage();
 		if (page == null) return;
 		if (getAppStateValue("currentPage") !== page) setAppStateValue("currentPage", page);
@@ -12089,6 +12107,7 @@
 		if (!manga.title) manga.title = document.querySelector("title")?.textContent?.trim();
 		const bookmarkedPage = isBookmarked();
 		if (site?.getStartPage && !manga.getStartPage) manga.getStartPage = site.getStartPage;
+		if (site?.getPageUrl && !manga.getPageUrl) manga.getPageUrl = site.getPageUrl;
 		const siteStartPage = parsePageNumber(manga.getStartPage?.() ?? manga.startPage, manga.pages);
 		manga.begin = bookmarkedPage ?? manga.begin ?? 1;
 		if (!bookmarkedPage && siteStartPage && siteStartPage > manga.begin) manga.startPage = siteStartPage;

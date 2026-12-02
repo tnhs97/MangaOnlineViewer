@@ -1,6 +1,6 @@
 // == HentaiFox ====================================================================================
 import { Category, type IManga, type ISite, Language } from '../types/index.ts';
-import { extensionByCode, parsePageNumber } from '../utils/urls.ts';
+import { extensionByCode, parsePageNumber, replacePathPage } from '../utils/urls.ts';
 
 const hentaifox: ISite = {
   name: 'HentaiFox',
@@ -12,6 +12,9 @@ const hentaifox: ISite = {
   waitFunc: () => document.querySelector('#gimg')?.classList.contains('loaded') ?? false,
   getStartPage() {
     return parsePageNumber(/\/g\/[^/]+\/(\d+)\/?$/.exec(window.location.pathname)?.[1]);
+  },
+  getPageUrl(page: number) {
+    return replacePathPage(/(\/g\/[^/]+\/)\d+(\/?)$/, `$1${page}$2`);
   },
   run(): IManga {
     const num = parseInt(document.querySelector('.total_pages')?.textContent ?? '', 10);

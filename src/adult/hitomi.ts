@@ -13,6 +13,9 @@ const hitomi: ISite = {
   getStartPage() {
     return parsePageNumber(/^#(\d+)$/.exec(window.location.hash.trim())?.[1]);
   },
+  getPageUrl(page: number) {
+    return `${window.location.pathname}${window.location.search}#${page}`;
+  },
   run(): IManga {
     return {
       title: document.querySelector('title')?.textContent?.replace('| Hitomi.la', '').trim(),
