@@ -62,9 +62,11 @@ const meta: Meta = {
       options: ['bottom', 'left', 'right'],
       description: 'The position and layout of the navbar.',
     },
-    forceExpanded: {
+    showSlider: { control: 'boolean' },
+    showEdgeArrows: { control: 'boolean' },
+    thumbnailsOpen: {
       control: 'boolean',
-      description: 'Force the navbar to be visible, overriding auto-hide behavior.',
+      description: 'Start with the thumbnail strip expanded.',
     },
   },
   render: args => {
@@ -89,7 +91,9 @@ const meta: Meta = {
         ${args.mode === 'right' ? html`<div style="${contentStyle}">Mock Content Area</div>` : ''}
         <navbar-thumbnails
           .mode=${args.mode}
-          ?forceExpanded="${args.forceExpanded}"
+          .thumbnailsOpen=${args.thumbnailsOpen}
+          .showSlider=${args.showSlider}
+          .showEdgeArrows=${args.showEdgeArrows}
         ></navbar-thumbnails>
         ${args.mode !== 'right' ? html`<div style="${contentStyle}">Mock Content Area</div>` : ''}
       </div>
@@ -104,33 +108,43 @@ const meta: Meta = {
 
 export default meta;
 
-type Story = StoryObj<{ mode: NavbarMode; forceExpanded?: boolean }>;
+type Story = StoryObj<{
+  mode: NavbarMode;
+  thumbnailsOpen?: boolean;
+  showSlider?: boolean;
+  showEdgeArrows?: boolean;
+}>;
 
 export const Bottom: Story = {
   args: {
     mode: 'bottom',
-    forceExpanded: false,
+    thumbnailsOpen: false,
+    showSlider: true,
   },
 };
 
 export const BottomExpanded: Story = {
-  name: 'Bottom (Forced Open)',
+  name: 'Bottom (Expanded)',
   args: {
     mode: 'bottom',
-    forceExpanded: true,
+    thumbnailsOpen: true,
   },
 };
 
 export const Left: Story = {
   args: {
     mode: 'left',
-    forceExpanded: true, // Vertical navs should be open by default
+    thumbnailsOpen: true,
+    showSlider: true,
+    showEdgeArrows: true,
   },
 };
 
 export const Right: Story = {
   args: {
     mode: 'right',
-    forceExpanded: true, // Vertical navs should be open by default
+    thumbnailsOpen: true,
+    showSlider: true,
+    showEdgeArrows: true,
   },
 };

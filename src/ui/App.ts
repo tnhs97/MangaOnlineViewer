@@ -7,10 +7,11 @@ import loadImages from '../core/Image.ts';
 import {
   appState,
   getAppStateValue,
+  getPageNavigation,
   getSettingsValue,
   isBookmarked,
   locale,
-  navbarSize,
+  readerToolbarHeight,
   setAppStateValue,
   settings,
 } from '../core/settings.ts';
@@ -97,6 +98,7 @@ export default class App extends LitElement {
   render() {
     const manga = getAppStateValue('manga');
     const dialog = getAppStateValue('dialog');
+    const { pageSlider, screenEdgeArrows } = getPageNavigation();
     return html`
       <style>
         ${themesCSS()}
@@ -110,7 +112,8 @@ export default class App extends LitElement {
           [getAppStateValue('device')]: true,
         })}"
         style="${styleMap({
-          [`padding-${getSettingsValue('navbar')}`]: `${navbarSize}px`,
+          paddingBottom: manga ? `${readerToolbarHeight}px` : undefined,
+          '--reader-toolbar-height': `${readerToolbarHeight}px`,
         })}"
         .locale="${getSettingsValue('locale')}"
       >
@@ -118,15 +121,11 @@ export default class App extends LitElement {
           manga
             ? html` <reader-header .manga=${manga}></reader-header>
               ${Reader(manga)}
-              <navbar-thumbnails .mode=${getSettingsValue('navbar')}></navbar-thumbnails>
-              <manga-pagination
-                .mode="${getSettingsValue('pagination')}"
-                .startPage=${manga.begin}
-                .totalPages=${manga.pages}
-                .currentPage=${getAppStateValue('currentPage')}
-                .next=${manga.next}
-                .prev=${manga.prev}
-              ></manga-pagination>
+              <navbar-thumbnails
+                .mode=${getSettingsValue('navbar')}
+                .showSlider=${pageSlider}
+                .showEdgeArrows=${screenEdgeArrows}
+              ></navbar-thumbnails>
               <keybindings-panel></keybindings-panel>
               <bookmark-panel></bookmark-panel>
               <settings-panel></settings-panel>

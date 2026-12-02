@@ -6,14 +6,7 @@ import {
   setAppStateValue,
   toggleLocalSettings,
 } from '../../core/settings.ts';
-import type {
-  DeviceMode,
-  HeaderMode,
-  LoadMode,
-  LoadSpeed,
-  NavbarMode,
-  PaginationMode,
-} from '../../types/index.ts';
+import type { DeviceMode, HeaderMode, LoadMode, LoadSpeed, NavbarMode } from '../../types/index.ts';
 import { replaceStyleSheet } from '../../utils/css.ts';
 
 import { showInfoDialog } from '../components/Dialog.ts';
@@ -61,15 +54,6 @@ export function checkFitWidthOversize(event: CustomEvent) {
 export function changeNavbarType(event: Event) {
   const navbarType = (event.currentTarget as HTMLInputElement).value as NavbarMode;
   saveSettingsValue('navbar', navbarType);
-}
-
-/**
- * Event handler to change and save the pagination mode.
- * @param {Event} event - The change event from the pagination mode selector.
- */
-export function changePagination(event: Event) {
-  const pagination = (event.currentTarget as HTMLInputElement).value as PaginationMode;
-  saveSettingsValue('pagination', pagination);
 }
 
 /**

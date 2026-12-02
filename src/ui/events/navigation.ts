@@ -52,25 +52,6 @@ appState.listen((value, _oldValue, changedKey) => {
 });
 
 /**
- * Event handler for the "Go to Page" dropdown selector.
- * It reads the selected page number and scrolls to the corresponding page element.
- * @param {Event} event - The change event from the `<select>` element.
- */
-export function selectGoToPage(event: CustomEvent) {
-  const target = event.detail.value;
-  setAppStateValue('scrollToPage', typeof target === 'string' ? parseInt(target, 10) : target);
-}
-
-/**
- * Event handler for clicking a page thumbnail in the navigation bar.
- * It scrolls to the corresponding page element.
- * @param {number} target - The page number to navigate to.
- */
-export function clickThumbnail(target: number) {
-  setAppStateValue('scrollToPage', target);
-}
-
-/**
  * Navigates directly to a specific page number, clamped to the loaded chapter range.
  * Updates `currentPage` so unloaded pages around the target are queued immediately.
  * @param {number} target - The 1-based page number to jump to.

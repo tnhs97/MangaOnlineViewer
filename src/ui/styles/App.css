@@ -33,11 +33,6 @@
   box-sizing: border-box;
 }
 
-#Chapter.Vertical:has(+ #Navigation:not(.disabled)),
-#Chapter.WebComic:has(+ #Navigation:not(.disabled)) {
-  padding-bottom: 31px;
-}
-
 #Chapter.Vertical .PageContent {
   margin-bottom: 8px;
   margin-top: 8px;

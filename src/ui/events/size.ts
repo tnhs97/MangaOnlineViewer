@@ -1,7 +1,7 @@
 import {
   getAppStateValue,
   getSettingsValue,
-  navbarSize,
+  readerToolbarHeight,
   setAppStateValue,
 } from '../../core/settings.ts';
 
@@ -82,11 +82,7 @@ export function buttonZoomWidth(event: Event) {
       ...images,
       [index]: {
         ...img,
-        width:
-          window.innerWidth +
-          (getSettingsValue('navbar') === 'left' || getSettingsValue('navbar') === 'right'
-            ? -navbarSize
-            : 0),
+        width: window.innerWidth,
         height: undefined,
       },
     });
@@ -108,7 +104,7 @@ export function buttonZoomHeight(event: Event): void {
       [index]: {
         ...img,
         width: undefined,
-        height: window.innerHeight + (getSettingsValue('navbar') === 'bottom' ? -navbarSize : 0),
+        height: window.innerHeight - readerToolbarHeight,
       },
     });
   }

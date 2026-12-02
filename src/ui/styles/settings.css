@@ -16,6 +16,42 @@
   padding: 2px;
 }
 
+#SettingsPanelNavigation label {
+  min-height: 40px;
+  cursor: pointer;
+  gap: 6px;
+}
+
+#SettingsPanelNavigation input[role="switch"] {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 42px;
+  height: 24px;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid var(--theme-border-color);
+  border-radius: 20px;
+  background: var(--theme-hightlight-color);
+  color: var(--theme-text-color);
+  cursor: inherit;
+}
+
+#SettingsPanelNavigation input[role="switch"]::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+#SettingsPanelNavigation input[role="switch"]:checked {
+  justify-content: flex-end;
+  background: var(--mov-color-fill-loud);
+  color: var(--mov-color-on-loud);
+}
+
 #SettingsPanel .ControlLabelItem {
   display: flex;
   align-items: center;

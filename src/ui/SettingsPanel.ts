@@ -12,6 +12,7 @@ import {
 import { buttonPanelsClose } from './events/panels.ts';
 import SettingsPanelGeneral from './SettingsPanelGeneral.ts';
 import SettingsPanelLoading from './SettingsPanelLoading.ts';
+import SettingsPanelNavigation from './SettingsPanelNavigation.ts';
 import SettingsPanelOthers from './SettingsPanelOthers.ts';
 import SettingsPanelTheme from './SettingsPanelTheme.ts';
 import SettingsPanelZoom from './SettingsPanelZoom.ts';
@@ -42,7 +43,6 @@ export default class SettingsPanel extends LitElement {
       #SettingsPanel.mobile .minZoom,
       #SettingsPanel.mobile .zoomStep,
       #SettingsPanel.mobile .headerType,
-      #SettingsPanel.mobile .navbarType,
       #SettingsPanel.mobile .autoScroll {
         display: none;
       }
@@ -88,6 +88,10 @@ export default class SettingsPanel extends LitElement {
           <fieldset id="SettingsPanelZoom">
             <legend>${getLocaleString('ZOOM')}</legend>
             ${SettingsPanelZoom()}
+          </fieldset>
+          <fieldset id="SettingsPanelNavigation">
+            <legend>${getLocaleString('READER_NAVIGATION')}</legend>
+            ${SettingsPanelNavigation()}
           </fieldset>
           <fieldset id="SettingsPanelOthers">
             <legend>${getLocaleString('OTHERS')}</legend>

@@ -120,6 +120,13 @@ export type ILocale = {
   LOADING: string;
   ZOOM: string;
   OTHERS: string;
+  READER_NAVIGATION: string;
+  THUMBNAILS: string;
+  THUMBNAILS_OFF: string;
+  PAGE_SLIDER: string;
+  SCREEN_EDGE_ARROWS: string;
+  PREVIOUS_PAGE: string;
+  NEXT_PAGE: string;
   NAVBAR_TYPE: string;
   NAVBAR_BOTTOM: string;
   NAVBAR_LEFT: string;

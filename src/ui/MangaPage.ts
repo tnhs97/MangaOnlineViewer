@@ -8,7 +8,7 @@ import {
   getLocaleString,
   getSettingsValue,
   isBookmarked,
-  navbarSize,
+  readerToolbarHeight,
 } from '../core/settings.ts';
 import sequence from '../utils/sequence.ts';
 import { buttonBookmark } from './events/bookmarks.ts';
@@ -52,11 +52,10 @@ function getImageStyle(index: number): StyleInfo {
   const isBook = getSettingsValue('viewMode').match(/^(Book|Manga)$/);
   const isGallery = getSettingsValue('viewMode') === 'Gallery';
   const isFluid = getSettingsValue('viewMode').startsWith('Fluid');
-  const withNavbar = getSettingsValue('navbar') === 'bottom';
   return {
     width: image?.width ? `${image.width}px` : 'auto',
     height: image?.height ? `${image.height}px` : 'auto',
-    'max-height': isFluid ? `${window.innerHeight + (withNavbar ? -navbarSize : 0)}px` : undefined,
+    'max-height': isFluid ? `${window.innerHeight - readerToolbarHeight}px` : undefined,
     'min-width': !isBook && !isGallery ? `${getSettingsValue('minZoom')}vw` : undefined,
   };
 }

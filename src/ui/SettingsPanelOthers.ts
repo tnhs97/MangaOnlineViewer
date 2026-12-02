@@ -5,8 +5,6 @@ import './components/Slider.ts';
 import {
   changeHeaderType,
   changeLazyStart,
-  changeNavbarType,
-  changePagination,
   changeScrollHeight,
   checkAutoDownload,
   checkFitWidthOversize,
@@ -126,74 +124,6 @@ function headerType() {
   `;
 }
 
-function pagination() {
-  return html`
-    <div class="ControlLabel pagination">
-      ${getLocaleString('PAGINATION_TYPE')}
-      <segmented-control
-        .value=${getSettingsValue('pagination')}
-        @change=${changePagination}
-        labelPosition="side"
-      >
-        <segmented-control-option
-          value="disabled"
-          label=${getLocaleString('PAGINATION_DISABLED')}
-          icon="x"
-        ></segmented-control-option>
-        <segmented-control-option
-          value="slider"
-          label=${getLocaleString('PAGINATION_SLIDER')}
-          icon="adjustments-horizontal"
-        ></segmented-control-option>
-        <segmented-control-option
-          value="side-arrows"
-          label=${getLocaleString('PAGINATION_ARROWS')}
-          icon="arrows-left-right"
-        ></segmented-control-option>
-        <segmented-control-option
-          value="both"
-          label=${getLocaleString('PAGINATION_BOTH')}
-          icon="arrows-horizontal"
-        ></segmented-control-option>
-      </segmented-control>
-    </div>
-  `;
-}
-
-function navbarType() {
-  return html`
-    <div class="ControlLabel navbarType">
-      ${getLocaleString('NAVBAR_TYPE')}
-      <segmented-control
-        .value=${getSettingsValue('navbar')}
-        @change=${changeNavbarType}
-        labelPosition="tooltip"
-      >
-        <segmented-control-option
-          value="bottom"
-          label=${getLocaleString('NAVBAR_BOTTOM')}
-          icon="layout-bottombar"
-        ></segmented-control-option>
-        <segmented-control-option
-          value="left"
-          label=${getLocaleString('NAVBAR_LEFT')}
-          icon="layout-sidebar"
-        ></segmented-control-option>
-        <segmented-control-option
-          value="right"
-          label=${getLocaleString('NAVBAR_RIGHT')}
-          icon="layout-sidebar-right"
-        ></segmented-control-option>
-        <segmented-control-option
-          value="disabled"
-          label=${getLocaleString('NAVBAR_DISABLED')}
-          icon="x"
-        ></segmented-control-option>
-      </segmented-control>
-    </div>
-  `;
-}
-
 function autoScroll() {
   return html`
     <div class="ControlLabel autoScroll">
@@ -223,5 +153,4 @@ function autoScroll() {
   `;
 }
 
-export default () =>
-  html`${checkboxOptions()} ${pagination()} ${lazyLoad()} ${headerType()} ${navbarType()} ${autoScroll()}`;
+export default () => html`${checkboxOptions()} ${lazyLoad()} ${headerType()} ${autoScroll()}`;

@@ -558,7 +558,27 @@ export function showSettings<K extends ISettingsKey>(key: K | null = null): void
 
 giveToWindow('MOVSettings', showSettings);
 
-export const navbarSize = 34;
+export const readerToolbarHeight = 52;
+
+// Keep the stored pagination modes compatible with existing global and site settings.
+export function getPageNavigation() {
+  const mode = getSettingsValue('pagination');
+  return {
+    pageSlider: mode === 'slider' || mode === 'both',
+    screenEdgeArrows: mode === 'side-arrows' || mode === 'both',
+  };
+}
+
+export function savePageNavigation(pageSlider: boolean, screenEdgeArrows: boolean) {
+  const mode = pageSlider
+    ? screenEdgeArrows
+      ? 'both'
+      : 'slider'
+    : screenEdgeArrows
+      ? 'side-arrows'
+      : 'disabled';
+  saveSettingsValue('pagination', mode);
+}
 
 const changedSettings = (
   newSettings: ISettings,

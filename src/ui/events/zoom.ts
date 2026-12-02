@@ -1,7 +1,7 @@
 import {
   getAppStateValue,
   getSettingsValue,
-  navbarSize,
+  readerToolbarHeight,
   refreshSettings,
   saveSettingsValue,
   setAppStateValue,
@@ -10,37 +10,19 @@ import {
 import type { Page, ZoomMode } from '../../types/index.ts';
 import { logScript } from '../../utils/tampermonkey.ts';
 
-function getAvailableWidth(): number {
-  const navbar = getSettingsValue('navbar');
-  if (navbar === 'left' || navbar === 'right') {
-    return window.innerWidth - navbarSize;
-  }
-  return window.innerWidth;
-}
-
-function getAvailableHeight(): number {
-  const navbar = getSettingsValue('navbar');
-  if (navbar === 'bottom') {
-    return window.innerHeight - navbarSize;
-  }
-  return window.innerHeight;
-}
-
 export function calculatePageZoom(
   page: Page,
   mode: ZoomMode = getSettingsValue('zoomMode'),
   value = getSettingsValue('zoomValue'),
 ) {
-  const nextWidth = getAvailableWidth();
-  const nextHeight = getAvailableHeight();
   if (mode === 'width') {
     // Fit width
-    page.width = nextWidth;
+    page.width = window.innerWidth;
     page.height = undefined;
   } else if (mode === 'height') {
     // Fit height
     page.width = undefined;
-    page.height = nextHeight;
+    page.height = window.innerHeight - readerToolbarHeight;
   } else if (mode === 'percent') {
     const width = page.naturalWidth ?? page.ref?.value?.naturalWidth;
     page.width = width ? width * (value / 100) : undefined;

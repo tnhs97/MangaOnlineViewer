@@ -6,7 +6,7 @@
 // @supportURL    https://github.com/tnhs97/MangaOnlineViewer/issues
 // @namespace     https://github.com/TagoDR
 // @description   Shows all pages at once in online view for these sites: Asura Scans, Batoto, BilibiliComics, Comick, Comix.to, DemonicScans, Dynasty-Scans, Flame Comics, Ikigai Mangas - EltaNews, Ikigai Mangas - Ajaco, Kagane, KuManga, LeerCapitulo, LectorXD, LHTranslation, Local Files, M440, MangaBuddy, MangaDex, MangaFox, MangaHere, Mangago, MangaHub, MangaKakalot, NeloManga, MangaNato, NatoManga, MangaBats, MangaBall, MangaOni, MangaPark, MangaReader, MangaToons, MangaTown, ManhwaWeb, MangaGeko.com, MangaGeko.cc, NineAnime, Olympus, Qi Manga, QiManhwa, ReadComicsOnline, ReaperScans, ReiManga, TuMangaOnline, WebNovel, WebToons, WeebCentral, WeebDex, Vortex Scans, ZeroScans, MangaStream WordPress Plugin, Realm Oasis, Voids-Scans, Luminous Scans, Shimada Scans, Night Scans, Manhwa-Freak, OzulScansEn, CypherScans, MangaGalaxy, LuaScans, Drake Scans, Rizzfables, NovatoScans, TresDaos, Lectormiau, NTRGod, Threedaos, FoOlSlide, Kireicake, Madara WordPress Plugin, MangaHaus, Isekai Scan, Comic Kiba, Zinmanga, mangatx, Toonily, Mngazuki, JaiminisBox, DisasterScans, ManhuaPlus, TopManhua, NovelMic, Reset-Scans, LeviatanScans, Dragon Tea, SetsuScans, ToonGod, Hades Scans
-// @version       2026.12.02.build-1611
+// @version       2026.12.02.build-1618
 // @license       MIT
 // @icon          https://cdn-icons-png.flaticon.com/32/2281/2281832.png
 // @run-at        document-end
@@ -670,14 +670,14 @@
 	var s$4 = t$5.trustedTypes;
 	var e$9 = s$4 ? s$4.createPolicy("lit-html", { createHTML: (t) => t }) : void 0;
 	var h$4 = "$lit$";
-	var o$12 = `lit$${Math.random().toFixed(9).slice(2)}$`;
-	var n$7 = "?" + o$12;
+	var o$11 = `lit$${Math.random().toFixed(9).slice(2)}$`;
+	var n$7 = "?" + o$11;
 	var r$7 = `<${n$7}>`;
-	var l$2 = document;
-	var c$4 = () => l$2.createComment("");
+	var l$3 = document;
+	var c$5 = () => l$3.createComment("");
 	var a$1 = (t) => null === t || "object" != typeof t && "function" != typeof t;
-	var u$2 = Array.isArray;
-	var d$3 = (t) => u$2(t) || "function" == typeof t?.[Symbol.iterator];
+	var u$3 = Array.isArray;
+	var d$3 = (t) => u$3(t) || "function" == typeof t?.[Symbol.iterator];
 	var f$3 = "[ 	\n\f\r]";
 	var v$1 = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g;
 	var _$1 = /-->/g;
@@ -695,9 +695,9 @@
 	var E = Symbol.for("lit-noChange");
 	var A = Symbol.for("lit-nothing");
 	var C = /* @__PURE__ */ new WeakMap();
-	var P = l$2.createTreeWalker(l$2, 129);
+	var P = l$3.createTreeWalker(l$3, 129);
 	function V(t, i) {
-		if (!u$2(t) || !t.hasOwnProperty("raw")) throw Error("invalid template strings array");
+		if (!u$3(t) || !t.hasOwnProperty("raw")) throw Error("invalid template strings array");
 		return void 0 !== e$9 ? e$9.createHTML(i) : i;
 	}
 	var N = (t, i) => {
@@ -708,7 +708,7 @@
 			let a, u, d = -1, f = 0;
 			for (; f < s.length && (c.lastIndex = f, u = c.exec(s), null !== u);) f = c.lastIndex, c === v$1 ? "!--" === u[1] ? c = _$1 : void 0 !== u[1] ? c = m$1 : void 0 !== u[2] ? (y$1.test(u[2]) && (n = RegExp("</" + u[2], "g")), c = p$2) : void 0 !== u[3] && (c = p$2) : c === p$2 ? ">" === u[0] ? (c = n ?? v$1, d = -1) : void 0 === u[1] ? d = -2 : (d = c.lastIndex - u[2].length, a = u[1], c = void 0 === u[3] ? p$2 : "\"" === u[3] ? $ : g) : c === $ || c === g ? c = p$2 : c === _$1 || c === m$1 ? c = v$1 : (c = p$2, n = void 0);
 			const x = c === p$2 && t[i + 1].startsWith("/>") ? " " : "";
-			l += c === v$1 ? s + r$7 : d >= 0 ? (e.push(a), s.slice(0, d) + h$4 + s.slice(d) + o$12 + x) : s + o$12 + (-2 === d ? i : x);
+			l += c === v$1 ? s + r$7 : d >= 0 ? (e.push(a), s.slice(0, d) + h$4 + s.slice(d) + o$11 + x) : s + o$11 + (-2 === d ? i : x);
 		}
 		return [V(t, l + (t[s] || "<?>") + (2 === i ? "</svg>" : 3 === i ? "</math>" : "")), e];
 	};
@@ -725,7 +725,7 @@
 			for (; null !== (r = P.nextNode()) && d.length < u;) {
 				if (1 === r.nodeType) {
 					if (r.hasAttributes()) for (const t of r.getAttributeNames()) if (t.endsWith(h$4)) {
-						const i = v[a++], s = r.getAttribute(t).split(o$12), e = /([.?@])?(.*)/.exec(i);
+						const i = v[a++], s = r.getAttribute(t).split(o$11), e = /([.?@])?(.*)/.exec(i);
 						d.push({
 							type: 1,
 							index: l,
@@ -733,19 +733,19 @@
 							strings: s,
 							ctor: "." === e[1] ? I : "?" === e[1] ? L : "@" === e[1] ? z : H
 						}), r.removeAttribute(t);
-					} else t.startsWith(o$12) && (d.push({
+					} else t.startsWith(o$11) && (d.push({
 						type: 6,
 						index: l
 					}), r.removeAttribute(t));
 					if (y$1.test(r.tagName)) {
-						const t = r.textContent.split(o$12), i = t.length - 1;
+						const t = r.textContent.split(o$11), i = t.length - 1;
 						if (i > 0) {
 							r.textContent = s$4 ? s$4.emptyScript : "";
-							for (let s = 0; s < i; s++) r.append(t[s], c$4()), P.nextNode(), d.push({
+							for (let s = 0; s < i; s++) r.append(t[s], c$5()), P.nextNode(), d.push({
 								type: 2,
 								index: ++l
 							});
-							r.append(t[i], c$4());
+							r.append(t[i], c$5());
 						}
 					}
 				} else if (8 === r.nodeType) if (r.data === n$7) d.push({
@@ -754,16 +754,16 @@
 				});
 				else {
 					let t = -1;
-					for (; -1 !== (t = r.data.indexOf(o$12, t + 1));) d.push({
+					for (; -1 !== (t = r.data.indexOf(o$11, t + 1));) d.push({
 						type: 7,
 						index: l
-					}), t += o$12.length - 1;
+					}), t += o$11.length - 1;
 				}
 				l++;
 			}
 		}
 		static createElement(t, i) {
-			const s = l$2.createElement("template");
+			const s = l$3.createElement("template");
 			return s.innerHTML = t, s;
 		}
 	};
@@ -784,7 +784,7 @@
 			return this._$AM._$AU;
 		}
 		u(t) {
-			const { el: { content: i }, parts: s } = this._$AD, e = (t?.creationScope ?? l$2).importNode(i, !0);
+			const { el: { content: i }, parts: s } = this._$AD, e = (t?.creationScope ?? l$3).importNode(i, !0);
 			P.currentNode = e;
 			let h = P.nextNode(), o = 0, n = 0, r = s[0];
 			for (; void 0 !== r;) {
@@ -794,7 +794,7 @@
 				}
 				o !== r?.index && (h = P.nextNode(), o++);
 			}
-			return P.currentNode = l$2, e;
+			return P.currentNode = l$3, e;
 		}
 		p(t) {
 			let i = 0;
@@ -829,7 +829,7 @@
 			this._$AH !== t && (this._$AR(), this._$AH = this.O(t));
 		}
 		_(t) {
-			this._$AH !== A && a$1(this._$AH) ? this._$AA.nextSibling.data = t : this.T(l$2.createTextNode(t)), this._$AH = t;
+			this._$AH !== A && a$1(this._$AH) ? this._$AA.nextSibling.data = t : this.T(l$3.createTextNode(t)), this._$AH = t;
 		}
 		$(t) {
 			const { values: i, _$litType$: s } = t, e = "number" == typeof s ? this._$AC(t) : (void 0 === s.el && (s.el = S$1.createElement(V(s.h, s.h[0]), this.options)), s);
@@ -844,10 +844,10 @@
 			return void 0 === i && C.set(t.strings, i = new S$1(t)), i;
 		}
 		k(t) {
-			u$2(this._$AH) || (this._$AH = [], this._$AR());
+			u$3(this._$AH) || (this._$AH = [], this._$AR());
 			const i = this._$AH;
 			let s, e = 0;
-			for (const h of t) e === i.length ? i.push(s = new k(this.O(c$4()), this.O(c$4()), this, this.options)) : s = i[e], s._$AI(h), e++;
+			for (const h of t) e === i.length ? i.push(s = new k(this.O(c$5()), this.O(c$5()), this, this.options)) : s = i[e], s._$AI(h), e++;
 			e < i.length && (this._$AR(s && s._$AB.nextSibling, e), i.length = e);
 		}
 		_$AR(t = this._$AA.nextSibling, s) {
@@ -927,7 +927,7 @@
 	};
 	var j$1 = {
 		M: h$4,
-		P: o$12,
+		P: o$11,
 		A: n$7,
 		C: 1,
 		L: N,
@@ -948,15 +948,35 @@
 		let h = e._$litPart$;
 		if (void 0 === h) {
 			const t = s?.renderBefore ?? null;
-			e._$litPart$ = h = new k(i.insertBefore(c$4(), t), t, void 0, s ?? {});
+			e._$litPart$ = h = new k(i.insertBefore(c$5(), t), t, void 0, s ?? {});
 		}
 		return h._$AI(t), h;
-	}, { I: t$4 } = j$1, r$6 = (o) => void 0 === o.strings;
-	/**
-	* @license
-	* Copyright 2020 Google LLC
-	* SPDX-License-Identifier: BSD-3-Clause
-	*/
+	}, { I: t$4 } = j$1, i$5 = (o) => o, r$6 = (o) => void 0 === o.strings, s$3 = () => document.createComment(""), v = (o, n, e) => {
+		/**
+		* @license
+		* Copyright 2020 Google LLC
+		* SPDX-License-Identifier: BSD-3-Clause
+		*/
+		const l = o._$AA.parentNode, d = void 0 === n ? o._$AB : n._$AA;
+		if (void 0 === e) e = new t$4(l.insertBefore(s$3(), d), l.insertBefore(s$3(), d), o, o.options);
+		else {
+			const t = e._$AB.nextSibling, n = e._$AM, c = n !== o;
+			if (c) {
+				let t;
+				e._$AQ?.(o), e._$AM = o, void 0 !== e._$AP && (t = o._$AU) !== n._$AU && e._$AP(t);
+			}
+			if (t !== d || c) {
+				let o = e._$AA;
+				for (; o !== t;) {
+					const t = i$5(o).nextSibling;
+					i$5(l).insertBefore(o, d), o = t;
+				}
+			}
+		}
+		return e;
+	}, u$2 = (o, t, i = o) => (o._$AI(t, i), o), m = {}, p$1 = (o, t = m) => o._$AH = t, M = (o) => o._$AH, h$3 = (o) => {
+		o._$AR(), o._$AA.remove();
+	};
 	//#endregion
 	//#region node_modules/lit-html/directive.js
 	/**
@@ -1003,7 +1023,7 @@
 		for (const i of e) i._$AO?.(t, !1), s$2(i, t);
 		return !0;
 	};
-	var o$11 = (i) => {
+	var o$10 = (i) => {
 		let t, e;
 		do {
 			if (void 0 === (t = i._$AM)) break;
@@ -1015,19 +1035,19 @@
 			let e = t._$AN;
 			if (void 0 === e) t._$AN = e = /* @__PURE__ */ new Set();
 			else if (e.has(i)) break;
-			e.add(i), c$2(t);
+			e.add(i), c$3(t);
 		}
 	};
 	function h$2(i) {
-		void 0 !== this._$AN ? (o$11(this), this._$AM = i, r$5(this)) : this._$AM = i;
+		void 0 !== this._$AN ? (o$10(this), this._$AM = i, r$5(this)) : this._$AM = i;
 	}
 	function n$5(i, t = !1, e = 0) {
 		const r = this._$AH, h = this._$AN;
-		if (void 0 !== h && 0 !== h.size) if (t) if (Array.isArray(r)) for (let i = e; i < r.length; i++) s$2(r[i], !1), o$11(r[i]);
-		else null != r && (s$2(r, !1), o$11(r));
+		if (void 0 !== h && 0 !== h.size) if (t) if (Array.isArray(r)) for (let i = e; i < r.length; i++) s$2(r[i], !1), o$10(r[i]);
+		else null != r && (s$2(r, !1), o$10(r));
 		else s$2(this, i);
 	}
-	var c$2 = (i) => {
+	var c$3 = (i) => {
 		i.type == t$3.CHILD && (i._$AP ??= n$5, i._$AQ ??= h$2);
 	};
 	var f$1 = class extends i$4 {
@@ -1038,7 +1058,7 @@
 			super._$AT(i, t, e), r$5(this), this.isConnected = i._$AU;
 		}
 		_$AO(i, t = !0) {
-			i !== this.isConnected && (this.isConnected = i, i ? this.reconnected?.() : this.disconnected?.()), t && (s$2(this, i), o$11(this));
+			i !== this.isConnected && (this.isConnected = i, i ? this.reconnected?.() : this.disconnected?.()), t && (s$2(this, i), o$10(this));
 		}
 		setValue(t) {
 			if (r$6(this._$Ct)) this._$Ct._$AI(t, this);
@@ -1058,7 +1078,7 @@
 	* SPDX-License-Identifier: BSD-3-Clause
 	*/ var e$6 = () => new h$1();
 	var h$1 = class {};
-	var o$10 = /* @__PURE__ */ new WeakMap();
+	var o$9 = /* @__PURE__ */ new WeakMap();
 	var n$4 = e$7(class extends f$1 {
 		render(i) {
 			return A;
@@ -1070,12 +1090,12 @@
 		rt(t) {
 			if (void 0 !== this.G) if (this.isConnected || (t = void 0), "function" == typeof this.G) {
 				const i = this.ht ?? globalThis;
-				let s = o$10.get(i);
-				void 0 === s && (s = /* @__PURE__ */ new WeakMap(), o$10.set(i, s)), void 0 !== s.get(this.G) && this.G.call(this.ht, void 0), s.set(this.G, t), void 0 !== t && this.G.call(this.ht, t);
+				let s = o$9.get(i);
+				void 0 === s && (s = /* @__PURE__ */ new WeakMap(), o$9.set(i, s)), void 0 !== s.get(this.G) && this.G.call(this.ht, void 0), s.set(this.G, t), void 0 !== t && this.G.call(this.ht, t);
 			} else this.G.value = t;
 		}
 		get lt() {
-			return "function" == typeof this.G ? o$10.get(this.ht ?? globalThis)?.get(this.G) : this.G?.value;
+			return "function" == typeof this.G ? o$9.get(this.ht ?? globalThis)?.get(this.G) : this.G?.value;
 		}
 		disconnected() {
 			this.lt === this.ct && this.rt(void 0);
@@ -1215,6 +1235,13 @@
 			LOADING: "Loading",
 			ZOOM: "Zoom",
 			OTHERS: "Others",
+			READER_NAVIGATION: "Reader navigation",
+			THUMBNAILS: "Thumbnails",
+			THUMBNAILS_OFF: "Off",
+			PAGE_SLIDER: "Page slider",
+			SCREEN_EDGE_ARROWS: "Screen-edge arrows",
+			PREVIOUS_PAGE: "Previous page",
+			NEXT_PAGE: "Next page",
 			NAVBAR_TYPE: "Change Navbar Type",
 			NAVBAR_BOTTOM: "Bottom",
 			NAVBAR_LEFT: "Left",
@@ -1355,6 +1382,13 @@
 			LOADING: "Carga",
 			ZOOM: "Zoom",
 			OTHERS: "Otros",
+			READER_NAVIGATION: "Navegación de lectura",
+			THUMBNAILS: "Miniaturas",
+			THUMBNAILS_OFF: "Desactivadas",
+			PAGE_SLIDER: "Control deslizante de páginas",
+			SCREEN_EDGE_ARROWS: "Flechas en los bordes de la pantalla",
+			PREVIOUS_PAGE: "Página anterior",
+			NEXT_PAGE: "Página siguiente",
 			NAVBAR_TYPE: "Cambiar el tipo de barra de navegación",
 			NAVBAR_BOTTOM: "Abajo",
 			NAVBAR_LEFT: "Izquierda",
@@ -1495,6 +1529,13 @@
 			LOADING: "Carregamento",
 			ZOOM: "Zoom",
 			OTHERS: "Outros",
+			READER_NAVIGATION: "Navegação de leitura",
+			THUMBNAILS: "Miniaturas",
+			THUMBNAILS_OFF: "Desativadas",
+			PAGE_SLIDER: "Controle deslizante de páginas",
+			SCREEN_EDGE_ARROWS: "Setas nas bordas da tela",
+			PREVIOUS_PAGE: "Página anterior",
+			NEXT_PAGE: "Próxima página",
 			NAVBAR_TYPE: "Mudar barra de navegação",
 			NAVBAR_BOTTOM: "Embaixo",
 			NAVBAR_LEFT: "Esquerda",
@@ -1635,6 +1676,13 @@
 			LOADING: "装载",
 			ZOOM: "缩放",
 			OTHERS: "别人",
+			READER_NAVIGATION: "阅读导航",
+			THUMBNAILS: "缩略图",
+			THUMBNAILS_OFF: "关闭",
+			PAGE_SLIDER: "页码滑块",
+			SCREEN_EDGE_ARROWS: "屏幕边缘箭头",
+			PREVIOUS_PAGE: "上一页",
+			NEXT_PAGE: "下一页",
 			NAVBAR_TYPE: "更改导航栏类型",
 			NAVBAR_BOTTOM: "底部",
 			NAVBAR_LEFT: "左边",
@@ -1775,6 +1823,13 @@
 			LOADING: "Lädt",
 			ZOOM: "Zoom",
 			OTHERS: "Sonstiges",
+			READER_NAVIGATION: "Lesenavigation",
+			THUMBNAILS: "Miniaturansichten",
+			THUMBNAILS_OFF: "Aus",
+			PAGE_SLIDER: "Seitenregler",
+			SCREEN_EDGE_ARROWS: "Pfeile am Bildschirmrand",
+			PREVIOUS_PAGE: "Vorherige Seite",
+			NEXT_PAGE: "Nächste Seite",
 			NAVBAR_TYPE: "Navigationsleistentyp ändern",
 			NAVBAR_BOTTOM: "Unten",
 			NAVBAR_LEFT: "Links",
@@ -1915,6 +1970,13 @@
 			LOADING: "Chargement",
 			ZOOM: "Zoom",
 			OTHERS: "Autres",
+			READER_NAVIGATION: "Navigation de lecture",
+			THUMBNAILS: "Miniatures",
+			THUMBNAILS_OFF: "Désactivées",
+			PAGE_SLIDER: "Curseur de page",
+			SCREEN_EDGE_ARROWS: "Flèches aux bords de l’écran",
+			PREVIOUS_PAGE: "Page précédente",
+			NEXT_PAGE: "Page suivante",
 			NAVBAR_TYPE: "Changer le type de barre de navigation",
 			NAVBAR_BOTTOM: "Bas",
 			NAVBAR_LEFT: "Gauche",
@@ -2004,7 +2066,7 @@
 	var t$2 = globalThis;
 	var e$5 = t$2.ShadowRoot && (void 0 === t$2.ShadyCSS || t$2.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype;
 	var s$1 = Symbol();
-	var o$9 = /* @__PURE__ */ new WeakMap();
+	var o$8 = /* @__PURE__ */ new WeakMap();
 	var n$3 = class {
 		constructor(t, e, o) {
 			if (this._$cssResult$ = !0, o !== s$1) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
@@ -2015,7 +2077,7 @@
 			const s = this.t;
 			if (e$5 && void 0 === t) {
 				const e = void 0 !== s && 1 === s.length;
-				e && (t = o$9.get(s)), void 0 === t && ((this.o = t = new CSSStyleSheet()).replaceSync(this.cssText), e && o$9.set(s, t));
+				e && (t = o$8.get(s)), void 0 === t && ((this.o = t = new CSSStyleSheet()).replaceSync(this.cssText), e && o$8.set(s, t));
 			}
 			return t;
 		}
@@ -2038,7 +2100,7 @@
 			void 0 !== n && o.setAttribute("nonce", n), o.textContent = e.cssText, s.appendChild(o);
 		}
 	};
-	var c$1 = e$5 ? (t) => t : (t) => t instanceof CSSStyleSheet ? ((t) => {
+	var c$2 = e$5 ? (t) => t : (t) => t instanceof CSSStyleSheet ? ((t) => {
 		let e = "";
 		for (const s of t.cssRules) e += s.cssText;
 		return r$4(e);
@@ -2049,11 +2111,11 @@
 	* @license
 	* Copyright 2017 Google LLC
 	* SPDX-License-Identifier: BSD-3-Clause
-	*/ var { is: i$2, defineProperty: e$4, getOwnPropertyDescriptor: h, getOwnPropertyNames: r$3, getOwnPropertySymbols: o$8, getPrototypeOf: n$2 } = Object, a = globalThis, c = a.trustedTypes, l = c ? c.emptyScript : "", p = a.reactiveElementPolyfillSupport, d$1 = (t, s) => t, u = {
+	*/ var { is: i$2, defineProperty: e$4, getOwnPropertyDescriptor: h, getOwnPropertyNames: r$3, getOwnPropertySymbols: o$7, getPrototypeOf: n$2 } = Object, a = globalThis, c$1 = a.trustedTypes, l$1 = c$1 ? c$1.emptyScript : "", p = a.reactiveElementPolyfillSupport, d$1 = (t, s) => t, u$1 = {
 		toAttribute(t, s) {
 			switch (s) {
 				case Boolean:
-					t = t ? l : null;
+					t = t ? l$1 : null;
 					break;
 				case Object:
 				case Array: t = null == t ? t : JSON.stringify(t);
@@ -2081,7 +2143,7 @@
 	}, f = (t, s) => !i$2(t, s), b = {
 		attribute: !0,
 		type: String,
-		converter: u,
+		converter: u$1,
 		reflect: !1,
 		useDefault: !1,
 		hasChanged: f
@@ -2130,7 +2192,7 @@
 		static finalize() {
 			if (this.hasOwnProperty(d$1("finalized"))) return;
 			if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(d$1("properties"))) {
-				const t = this.properties, s = [...r$3(t), ...o$8(t)];
+				const t = this.properties, s = [...r$3(t), ...o$7(t)];
 				for (const i of s) this.createProperty(i, t[i]);
 			}
 			const t = this[Symbol.metadata];
@@ -2149,8 +2211,8 @@
 			const i = [];
 			if (Array.isArray(s)) {
 				const e = new Set(s.flat(1 / 0).reverse());
-				for (const s of e) i.unshift(c$1(s));
-			} else void 0 !== s && i.push(c$1(s));
+				for (const s of e) i.unshift(c$2(s));
+			} else void 0 !== s && i.push(c$2(s));
 			return i;
 		}
 		static _$Eu(t, s) {
@@ -2191,14 +2253,14 @@
 		_$ET(t, s) {
 			const i = this.constructor.elementProperties.get(t), e = this.constructor._$Eu(t, i);
 			if (void 0 !== e && !0 === i.reflect) {
-				const h = (void 0 !== i.converter?.toAttribute ? i.converter : u).toAttribute(s, i.type);
+				const h = (void 0 !== i.converter?.toAttribute ? i.converter : u$1).toAttribute(s, i.type);
 				this._$Em = t, null == h ? this.removeAttribute(e) : this.setAttribute(e, h), this._$Em = null;
 			}
 		}
 		_$AK(t, s) {
 			const i = this.constructor, e = i._$Eh.get(t);
 			if (void 0 !== e && this._$Em !== e) {
-				const t = i.getPropertyOptions(e), h = "function" == typeof t.converter ? { fromAttribute: t.converter } : void 0 !== t.converter?.fromAttribute ? t.converter : u;
+				const t = i.getPropertyOptions(e), h = "function" == typeof t.converter ? { fromAttribute: t.converter } : void 0 !== t.converter?.fromAttribute ? t.converter : u$1;
 				this._$Em = e;
 				const r = h.fromAttribute(s, t.type);
 				this[e] = r ?? this._$Ej?.get(e) ?? r, this._$Em = null;
@@ -2303,8 +2365,8 @@
 		}
 	};
 	i$1._$litElement$ = !0, i$1["finalized"] = !0, s.litElementHydrateSupport?.({ LitElement: i$1 });
-	var o$7 = s.litElementPolyfillSupport;
-	o$7?.({ LitElement: i$1 });
+	var o$6 = s.litElementPolyfillSupport;
+	o$6?.({ LitElement: i$1 });
 	(s.litElementVersions ??= []).push("4.2.2");
 	//#endregion
 	//#region node_modules/@lit/reactive-element/decorators/custom-element.js
@@ -2324,14 +2386,14 @@
 	* @license
 	* Copyright 2017 Google LLC
 	* SPDX-License-Identifier: BSD-3-Clause
-	*/ var o$6 = {
+	*/ var o$5 = {
 		attribute: !0,
 		type: String,
-		converter: u,
+		converter: u$1,
 		reflect: !1,
 		hasChanged: f
 	};
-	var r$2 = (t = o$6, e, r) => {
+	var r$2 = (t = o$5, e, r) => {
 		const { kind: n, metadata: i } = r;
 		let s = globalThis.litPropertyMetadata.get(i);
 		if (void 0 === s && globalThis.litPropertyMetadata.set(i, s = /* @__PURE__ */ new Map()), "setter" === n && ((t = Object.create(t)).wrapped = !0), s.set(r.name, t), "accessor" === n) {
@@ -2466,7 +2528,7 @@
 		}
 	};
 	e.directiveName = "unsafeHTML", e.resultType = 1;
-	var o$5 = e$7(e);
+	var o$4 = e$7(e);
 	//#endregion
 	//#region node_modules/lit-html/directives/unsafe-svg.js
 	/**
@@ -2475,7 +2537,7 @@
 	* SPDX-License-Identifier: BSD-3-Clause
 	*/ var t = class extends e {};
 	t.directiveName = "unsafeSVG", t.resultType = 2;
-	var o$4 = e$7(t);
+	var o$3 = e$7(t);
 	//#endregion
 	//#region src/utils/format.ts
 	/**
@@ -3139,7 +3201,7 @@
       aria-label=${this.label || A}
       aria-hidden=${this.label ? A : "true"}
       style=${style}
-      >${o$4(styledSvg)}</span
+      >${o$3(styledSvg)}</span
     >`;
 		}
 	};
@@ -3885,6 +3947,16 @@
 		logScriptVerbose("Current Settings (Local:", isSettingsLocal(), ") ", key ? settings.get()[key] : settings.get(), "\nGlobal Settings", key ? globalSettings[key] : globalSettings, "\nLocal Settings", key ? localSettings[key] : localSettings, "\nAppState", appState.get());
 	}
 	giveToWindow("MOVSettings", showSettings);
+	function getPageNavigation() {
+		const mode = getSettingsValue("pagination");
+		return {
+			pageSlider: mode === "slider" || mode === "both",
+			screenEdgeArrows: mode === "side-arrows" || mode === "both"
+		};
+	}
+	function savePageNavigation(pageSlider, screenEdgeArrows) {
+		saveSettingsValue("pagination", pageSlider ? screenEdgeArrows ? "both" : "slider" : screenEdgeArrows ? "side-arrows" : "disabled");
+	}
 	var changedSettings = (newSettings, oldSettings, changedKey) => {
 		if (changedKey && !["bookmarks", "zoomValue"].includes(changedKey)) {
 			const oldValue = oldSettings[changedKey];
@@ -3903,7 +3975,7 @@
 	* @license
 	* Copyright 2018 Google LLC
 	* SPDX-License-Identifier: BSD-3-Clause
-	*/ var o$3 = (o) => o ?? A;
+	*/ var o$2 = (o) => o ?? A;
 	//#endregion
 	//#region src/ui/styles/button.css?inline
 	var button_default = ":host {\r\n  display: inline-block;\r\n  --mov-font-size-scale: 1;\r\n  --mov-font-size-m: calc(16px * var(--mov-font-size-scale));\r\n  --mov-font-size-s: round(calc(var(--mov-font-size-m) / 1.125), 1px);\r\n  --mov-font-size-l: round(calc(var(--mov-font-size-m) * 1.125 * 1.125), 1px);\r\n  --mov-border-width-s: 0.0625rem;\r\n  --mov-border-radius-pill: 9999px;\r\n  --mov-transition-fast: 75ms;\r\n  --mov-font-weight-action: 500;\r\n  --mov-focus-ring: solid 0.1875rem var(--mov-color-fill-loud);\r\n  --mov-focus-ring-offset: 0.0625rem;\r\n  --mov-line-height-condensed: 1.2;\r\n  --mov-form-control-padding-block: 0.75em;\r\n  --mov-form-control-padding-inline: 1em;\r\n  --mov-form-control-height: round(\r\n    calc(2 * var(--mov-form-control-padding-block) + 1em * var(--mov-line-height-condensed)),\r\n    1px\r\n  );\r\n}\r\n\r\n:host([size=\"small\"]) {\r\n  font-size: var(--mov-font-size-s);\r\n}\r\n:host([size=\"medium\"]) {\r\n  font-size: var(--mov-font-size-m);\r\n}\r\n:host([size=\"large\"]) {\r\n  font-size: var(--mov-font-size-l);\r\n}\r\n\r\n.button {\r\n  box-sizing: border-box;\r\n  display: inline-flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  text-decoration: none;\r\n  user-select: none;\r\n  white-space: nowrap;\r\n  vertical-align: middle;\r\n  transition-property: background, border, box-shadow, color;\r\n  transition-duration: var(--mov-transition-fast);\r\n  cursor: pointer;\r\n  padding: 0 var(--mov-form-control-padding-inline);\r\n  font-family: inherit;\r\n  font-size: inherit;\r\n  font-weight: var(--mov-font-weight-action);\r\n  line-height: calc(var(--mov-form-control-height) - var(--mov-border-width-s) * 2);\r\n  height: var(--mov-form-control-height);\r\n  border-radius: var(--mov-border-radius-m, 0.375rem);\r\n  border-style: solid;\r\n  border-width: var(--mov-border-width-s);\r\n  background-color: var(--mov-color-fill-loud);\r\n  color: var(--mov-color-on-loud);\r\n  border-color: transparent;\r\n}\r\n\r\n/* Appearance modifiers */\r\n:host([appearance~=\"plain\"]) {\r\n  .button {\r\n    color: var(--mov-color-on-quiet);\r\n    background-color: transparent;\r\n    border-color: transparent;\r\n  }\r\n  @media (hover: hover) {\r\n    .button:not(.disabled):not(.loading):hover {\r\n      color: var(--mov-color-on-quiet);\r\n      background-color: var(--mov-color-fill-quiet);\r\n    }\r\n  }\r\n  .button:not(.disabled):not(.loading):active {\r\n    color: var(--mov-color-on-quiet);\r\n    background-color: color-mix(in oklab, var(--mov-color-fill-quiet), var(--mov-color-mix-active));\r\n  }\r\n}\r\n\r\n:host([appearance~=\"outlined\"]) {\r\n  .button {\r\n    color: var(--mov-color-on-quiet);\r\n    background-color: transparent;\r\n    border-color: var(--mov-color-border-loud);\r\n  }\r\n  @media (hover: hover) {\r\n    .button:not(.disabled):not(.loading):hover {\r\n      color: var(--mov-color-on-quiet);\r\n      background-color: var(--mov-color-fill-quiet);\r\n    }\r\n  }\r\n  .button:not(.disabled):not(.loading):active {\r\n    color: var(--mov-color-on-quiet);\r\n    background-color: color-mix(in oklab, var(--mov-color-fill-quiet), var(--mov-color-mix-active));\r\n  }\r\n}\r\n\r\n:host([appearance~=\"filled\"]) {\r\n  .button {\r\n    color: var(--mov-color-on-normal);\r\n    background-color: var(--mov-color-fill-normal);\r\n    border-color: transparent;\r\n  }\r\n  @media (hover: hover) {\r\n    .button:not(.disabled):not(.loading):hover {\r\n      color: var(--mov-color-on-normal);\r\n      background-color: color-mix(\r\n        in oklab,\r\n        var(--mov-color-fill-normal),\r\n        var(--mov-color-mix-hover)\r\n      );\r\n    }\r\n  }\r\n  .button:not(.disabled):not(.loading):active {\r\n    color: var(--mov-color-on-normal);\r\n    background-color: color-mix(\r\n      in oklab,\r\n      var(--mov-color-fill-normal),\r\n      var(--mov-color-mix-active)\r\n    );\r\n  }\r\n}\r\n\r\n:host([appearance~=\"filled\"][appearance~=\"outlined\"]) .button {\r\n  border-color: var(--mov-color-border-normal);\r\n}\r\n\r\n:host([appearance~=\"accent\"]) {\r\n  .button {\r\n    color: var(--mov-color-on-loud);\r\n    background-color: var(--mov-color-fill-loud);\r\n    border-color: transparent;\r\n  }\r\n  @media (hover: hover) {\r\n    .button:not(.disabled):not(.loading):hover {\r\n      background-color: color-mix(in oklab, var(--mov-color-fill-loud), var(--mov-color-mix-hover));\r\n    }\r\n  }\r\n  .button:not(.disabled):not(.loading):active {\r\n    background-color: color-mix(in oklab, var(--mov-color-fill-loud), var(--mov-color-mix-active));\r\n  }\r\n}\r\n/* Focus states */\r\n.button:focus {\r\n  outline: none;\r\n}\r\n.button:focus-visible {\r\n  outline: var(--mov-focus-ring);\r\n  outline-offset: var(--mov-focus-ring-offset);\r\n}\r\n\r\n/* Disabled state */\r\n.button.disabled {\r\n  opacity: 0.5;\r\n  cursor: not-allowed;\r\n}\r\n.button.disabled * {\r\n  pointer-events: none;\r\n}\r\n\r\n/* Icon buttons */\r\n.button.is-icon-button {\r\n  outline-offset: 2px;\r\n  width: var(--mov-form-control-height);\r\n  aspect-ratio: 1;\r\n}\r\n\r\n/* Pill modifier */\r\n:host([pill]) .button {\r\n  border-radius: var(--mov-border-radius-pill);\r\n}\r\n\r\n.start,\r\n.end {\r\n  flex: 0 0 auto;\r\n  display: flex;\r\n  align-items: center;\r\n  pointer-events: none;\r\n}\r\n\r\n.label {\r\n  display: inline-block;\r\n}\r\n.is-icon-button .label {\r\n  display: flex;\r\n}\r\n\r\nmov-icon[part~=\"caret\"] {\r\n  display: flex;\r\n  align-self: center;\r\n  align-items: center;\r\n}\r\nmov-icon[part~=\"caret\"]::part(svg) {\r\n  width: 0.875em;\r\n  height: 0.875em;\r\n}\r\n\r\n.loading {\r\n  position: relative;\r\n  cursor: wait;\r\n}\r\n.loading .start,\r\n.loading .label,\r\n.loading .end,\r\n.loading .caret {\r\n  visibility: hidden;\r\n}\r\n\r\n.spinner {\r\n  --indicator-color: currentColor;\r\n  --track-color: color-mix(in oklab, currentColor, transparent 90%);\r\n  position: absolute;\r\n  font-size: 1em;\r\n  height: 1em;\r\n  width: 1em;\r\n  top: calc(50% - 0.5em);\r\n  left: calc(50% - 0.5em);\r\n  border-radius: 50%;\r\n  border: 2px solid var(--track-color);\r\n  border-top-color: var(--indicator-color);\r\n  animation: spin 1s linear infinite;\r\n}\r\n\r\n@keyframes spin {\r\n  to {\r\n    transform: rotate(360deg);\r\n  }\r\n}\r\n\r\nslot[name=\"start\"]::slotted(*) {\r\n  margin-inline-end: 0.75em;\r\n}\r\nslot[name=\"end\"]::slotted(*),\r\n.button:not(.visually-hidden-label) [part~=\"caret\"] {\r\n  margin-inline-start: 0.75em;\r\n}\r\n";
@@ -3990,13 +4062,13 @@
         <a
           part="base"
           class=${e$1(classes)}
-          href=${o$3(this.href)}
-          target=${o$3(this.target)}
-          title=${o$3(this.title)}
+          href=${o$2(this.href)}
+          target=${o$2(this.target)}
+          title=${o$2(this.title)}
           role="button"
           aria-disabled=${this.disabled ? "true" : "false"}
           tabindex=${this.disabled ? "-1" : "0"}
-          download=${o$3(this.download)}
+          download=${o$2(this.download)}
           @click=${this.handleClick}
         >
           ${buttonContent}
@@ -4007,10 +4079,10 @@
           part="base"
           class=${e$1(classes)}
           ?disabled=${this.disabled || this.loading}
-          type=${o$3(this.type)}
-          title=${o$3(this.title)}
-          name=${o$3(this.name)}
-          value=${o$3(this.value)}
+          type=${o$2(this.type)}
+          title=${o$2(this.title)}
+          name=${o$2(this.name)}
+          value=${o$2(this.value)}
           aria-disabled=${this.disabled ? "true" : "false"}
           tabindex=${this.disabled ? "-1" : "0"}
         >
@@ -4263,11 +4335,11 @@
 			return b$1`
       <mov-button
         @click=${this._onClick}
-        .appearance=${o$3(this.appearance)}
-        .size=${o$3(this.size)}
-        ?disabled=${o$3(this.disabled)}
-        ?loading=${o$3(this.loading)}
-        .title=${o$3(this.title)}
+        .appearance=${o$2(this.appearance)}
+        .size=${o$2(this.size)}
+        ?disabled=${o$2(this.disabled)}
+        ?loading=${o$2(this.loading)}
+        .title=${o$2(this.title)}
         class=${e$1(classes)}
         title=${currentLabel}
         aria-label=${currentLabel}
@@ -4407,7 +4479,7 @@
 	* SPDX-License-Identifier: BSD-3-Clause
 	*/ var n = "important";
 	var i = " !" + n;
-	var o$2 = e$7(class extends i$4 {
+	var o$1 = e$7(class extends i$4 {
 		constructor(t) {
 			if (super(t), t.type !== t$3.ATTRIBUTE || "style" !== t.name || t.strings?.length > 2) throw Error("The `styleMap` directive must be used in the `style` attribute and must be the only part in the attribute.");
 		}
@@ -4783,7 +4855,7 @@
 	* Use these for direct rendering within a Lit template.
 	* @example html`${IconFileDownload}`
 	*/
-	var { IconAdjustmentsHorizontal, IconApiBook, IconArrowsHorizontal, IconArrowsLeftRight, IconArrowAutofitDown, IconArrowAutofitHeight, IconArrowAutofitLeft, IconArrowAutofitRight, IconArrowAutofitWidth, IconArrowBigLeft, IconArrowBigRight, IconArrowsMove, IconArrowsMoveVertical, IconArrowsVertical, IconBook, IconBookOff, IconBookArrowLeft, IconBookArrowRight, IconBooksReturn, IconBookUpload, IconBookmark, IconBookmarkOff, IconBookmarks, IconBoxAlignTop, IconCategory, IconCheck, IconChevronLeft, IconChevronRight, IconAlertCircle, IconCircleCheck, IconCircleX, IconHelp, IconInfoCircle, IconComic1, IconComic1Flat, IconComic2, IconComic2Flat, IconComic3, IconComic3Flat, IconDeviceDesktop, IconDeviceFloppy, IconDeviceMobile, IconDeviceTablet, IconDotsVertical, IconEReader1, IconEReader1Flat, IconEReader2, IconEReader2Flat, IconExternalLink, IconEye, IconEyeOff, IconFileDownload, IconFilePercent, IconFolderOpen, IconHandClick, IconKeyboard, IconLayoutDashboard, IconLayoutBottombar, IconLayoutBottombarInactive, IconLayoutSidebar, IconLayoutSidebarInactive, IconLayoutSidebarRight, IconLayoutSidebarRightInactive, IconListNumbers, IconLoader2, IconLocationCog, IconMenu2, IconMenuDeep, IconMessage, IconMoon, IconPage, IconPageFlat, IconPalette, IconPencil, IconPencilCog, IconPhoto, IconPhotoOff, IconPin, IconPlayerPause, IconPlayerPlay, IconRefresh, IconSettings, IconSettingsOff, IconSpacingHorizontal, IconSpacingVertical, IconSun, IconTrash, IconWorldCog, IconX, IconZoom, IconZoomCancel, IconZoomIn, IconZoomInArea, IconZoomOut, IconZoomOutArea, IconZoomPan } = _.fromPairs(_.entries(StyledIcons_exports).map(([iconKey, icon]) => [iconKey, o$4(icon)]));
+	var { IconAdjustmentsHorizontal, IconApiBook, IconArrowsHorizontal, IconArrowsLeftRight, IconArrowAutofitDown, IconArrowAutofitHeight, IconArrowAutofitLeft, IconArrowAutofitRight, IconArrowAutofitWidth, IconArrowBigLeft, IconArrowBigRight, IconArrowsMove, IconArrowsMoveVertical, IconArrowsVertical, IconBook, IconBookOff, IconBookArrowLeft, IconBookArrowRight, IconBooksReturn, IconBookUpload, IconBookmark, IconBookmarkOff, IconBookmarks, IconBoxAlignTop, IconCategory, IconCheck, IconChevronLeft, IconChevronRight, IconAlertCircle, IconCircleCheck, IconCircleX, IconHelp, IconInfoCircle, IconComic1, IconComic1Flat, IconComic2, IconComic2Flat, IconComic3, IconComic3Flat, IconDeviceDesktop, IconDeviceFloppy, IconDeviceMobile, IconDeviceTablet, IconDotsVertical, IconEReader1, IconEReader1Flat, IconEReader2, IconEReader2Flat, IconExternalLink, IconEye, IconEyeOff, IconFileDownload, IconFilePercent, IconFolderOpen, IconHandClick, IconKeyboard, IconLayoutDashboard, IconLayoutBottombar, IconLayoutBottombarInactive, IconLayoutSidebar, IconLayoutSidebarInactive, IconLayoutSidebarRight, IconLayoutSidebarRightInactive, IconListNumbers, IconLoader2, IconLocationCog, IconMenu2, IconMenuDeep, IconMessage, IconMoon, IconPage, IconPageFlat, IconPalette, IconPencil, IconPencilCog, IconPhoto, IconPhotoOff, IconPin, IconPlayerPause, IconPlayerPlay, IconRefresh, IconSettings, IconSettingsOff, IconSpacingHorizontal, IconSpacingVertical, IconSun, IconTrash, IconWorldCog, IconX, IconZoom, IconZoomCancel, IconZoomIn, IconZoomInArea, IconZoomOut, IconZoomOutArea, IconZoomPan } = _.fromPairs(_.entries(StyledIcons_exports).map(([iconKey, icon]) => [iconKey, o$3(icon)]));
 	//#endregion
 	//#region src/ui/components/ColorSwatch.ts
 	var ColorSwatch = class ColorSwatch extends i$1 {
@@ -4896,10 +4968,10 @@
 				"--contrast-color": this.contrastColor
 			};
 			return b$1`
-      <div style=${o$2(hostStyles)}>
+      <div style=${o$1(hostStyles)}>
         <div
           class="swatch"
-          style=${o$2(swatchStyles)}
+          style=${o$1(swatchStyles)}
           @click=${this.handleClick}
         >
           <slot></slot>
@@ -5670,7 +5742,7 @@
         stroke-width="3"
         stroke-linecap="round"
         stroke-linejoin="round"
-        style=${o$2({ stroke: getTextColor(color) })}
+        style=${o$1({ stroke: getTextColor(color) })}
       >
         <path d="M5 12l5 5l10 -10" />
       </svg>
@@ -5696,7 +5768,7 @@
 			return b$1`
       <div
         class="saturation-panel"
-        style=${o$2(saturationPanelStyle)}
+        style=${o$1(saturationPanelStyle)}
         @mousedown=${this.handleSaturationDragStart.bind(this)}
         @touchstart=${this.handleSaturationDragStart.bind(this)}
       >
@@ -5704,7 +5776,7 @@
         <div class="saturation-overlay-2"></div>
         <div
           class="saturation-thumb"
-          style=${o$2(saturationThumbStyle)}
+          style=${o$1(saturationThumbStyle)}
         ></div>
       </div>
 
@@ -5716,7 +5788,7 @@
         >
           <div
             class="hue-thumb"
-            style=${o$2(hueThumbStyle)}
+            style=${o$1(hueThumbStyle)}
           ></div>
         </div>
       </div>
@@ -5732,7 +5804,7 @@
             <button
               class="swatch"
               title=${color}
-              style=${o$2({ backgroundColor: color })}
+              style=${o$1({ backgroundColor: color })}
               @click=${() => this.selectSwatch(color)}
             >
               ${this.isSameColor(this.value, color) ? this.renderCheckIcon(color) : ""}
@@ -5755,7 +5827,7 @@
         >
           <div
             class="preview"
-            style=${o$2({ backgroundColor: this.value })}
+            style=${o$1({ backgroundColor: this.value })}
           ></div>
         </div>
         ${this.opened ? b$1`<div class=${e$1(pickerClasses)}>${pickerBody}</div>` : ""}
@@ -6646,449 +6718,269 @@
 	__decorate([e$2(".mov-slider__track")], Slider.prototype, "track", void 0);
 	Slider = __decorate([t$1("mov-slider")], Slider);
 	//#endregion
-	//#region node_modules/@braintree/sanitize-url/dist/constants.js
-	var require_constants = /* @__PURE__ */ __commonJSMin(((exports) => {
-		Object.defineProperty(exports, "__esModule", { value: true });
-		exports.BLANK_URL = exports.relativeFirstCharacters = exports.whitespaceEscapeCharsRegex = exports.urlSchemeRegex = exports.ctrlCharactersRegex = exports.htmlCtrlEntityRegex = exports.htmlEntitiesRegex = exports.invalidProtocolRegex = void 0;
-		exports.invalidProtocolRegex = /^([^\w]*)(javascript|data|vbscript)/im;
-		exports.htmlEntitiesRegex = /&#(\w+)(^\w|;)?/g;
-		exports.htmlCtrlEntityRegex = /&(newline|tab);/gi;
-		exports.ctrlCharactersRegex = /[\u0000-\u001F\u007F-\u009F\u2000-\u200D\uFEFF]/gim;
-		exports.urlSchemeRegex = /^.+(:|&colon;)/gim;
-		exports.whitespaceEscapeCharsRegex = /(\\|%5[cC])((%(6[eE]|72|74))|[nrt])/g;
-		exports.relativeFirstCharacters = [".", "/"];
-		exports.BLANK_URL = "about:blank";
-	}));
-	//#endregion
-	//#region src/core/download.ts
-	var import_dist = (/* @__PURE__ */ __commonJSMin(((exports) => {
-		Object.defineProperty(exports, "__esModule", { value: true });
-		exports.sanitizeUrl = sanitizeUrl;
-		var constants_1 = require_constants();
-		function isRelativeUrlWithoutProtocol(url) {
-			return constants_1.relativeFirstCharacters.indexOf(url[0]) > -1;
+	//#region src/ui/components/Drawer.ts
+	var Drawer = class Drawer extends i$1 {
+		constructor(..._args) {
+			super(..._args);
+			this.open = false;
+			this.placement = "end";
+			this.label = "";
+			this.withoutHeader = false;
+			this.lightDismiss = true;
 		}
-		function decodeHtmlCharacters(str) {
-			return str.replace(constants_1.ctrlCharactersRegex, "").replace(constants_1.htmlEntitiesRegex, function(match, dec) {
-				return String.fromCharCode(dec);
-			});
+		static {
+			this.styles = i$3`
+    :host {
+      --panel-overlay-transition: opacity linear 0.25s;
+      --panel-overlay-opacity: 0.5;
+      --panel-z-index: 1000;
+      --panel-transition: transform 0.25s ease-out;
+    }
+
+    .backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: #000;
+      opacity: 0;
+      transition: var(--panel-overlay-transition);
+      z-index: var(--panel-z-index);
+    }
+
+    :host([open]) .backdrop {
+      display: block;
+      opacity: var(--panel-overlay-opacity);
+    }
+
+    dialog {
+      all: unset;
+      background-color: var(--theme-background-color, #fff);
+      color: var(--theme-text-color, #000);
+      z-index: calc(var(--panel-z-index) + 1);
+      position: fixed;
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      visibility: hidden;
+      max-width: 100vw;
+      max-height: 100vh;
+      width: 350px;
+      top: 0;
+      bottom: 0;
+      height: 100%;
+      transition: var(--panel-transition);
+    }
+
+    :host([open]) dialog,
+    .closing {
+      visibility: visible;
+    }
+
+    /* Header Styles */
+    .header-bar {
+      display: flex;
+      align-items: center;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--theme-border-color, #e0e0e0);
+      flex-shrink: 0;
+    }
+    .action-item {
+      order: 1;
+    }
+    .header-content {
+      order: 2;
+      flex-grow: 1;
+      text-align: center;
+      font-weight: bold;
+    }
+    .close-button-container {
+      order: 3;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .action-item,
+    .close-button-container {
+      min-width: 40px;
+    }
+    .close-button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 24px;
+      line-height: 1;
+      padding: 0;
+      color: inherit;
+    }
+    .content-slot {
+      display: block;
+      padding: 1rem;
+      overflow-y: auto;
+      flex-grow: 1;
+    }
+
+    :host([placement='start']) dialog {
+      left: 0;
+      transform: translateX(-100%);
+    }
+    :host([placement='end']) dialog {
+      right: 0;
+      transform: translateX(100%);
+    }
+    :host([placement='top']) dialog {
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: auto;
+      transform: translateY(-100%);
+    }
+    :host([placement='bottom']) dialog {
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: auto;
+      top: auto;
+      transform: translateY(100%);
+    }
+    :host([open]) dialog {
+      transform: none;
+    }
+    :host([placement='end']) .action-item {
+      order: 3;
+    }
+    :host([placement='end']) .header-content {
+      order: 2;
+    }
+    :host([placement='end']) .close-button-container {
+      order: 1;
+      justify-content: flex-start;
+    }
+    .footer-slot {
+      display: block;
+      padding: 1rem;
+      border-top: 1px solid var(--theme-border-color, #e0e0e0);
+    }
+  `;
 		}
-		function isValidUrl(url) {
-			return URL.canParse(url);
+		close() {
+			this.open = false;
 		}
-		function decodeURI(uri) {
-			try {
-				return decodeURIComponent(uri);
-			} catch (e) {
-				return uri;
-			}
+		handleCancel(e) {
+			e.preventDefault();
+			this.close();
 		}
-		function sanitizeUrl(url) {
-			if (!url) return constants_1.BLANK_URL;
-			var charsToDecode;
-			var decodedUrl = decodeURI(url.trim());
-			do {
-				decodedUrl = decodeHtmlCharacters(decodedUrl).replace(constants_1.htmlCtrlEntityRegex, "").replace(constants_1.ctrlCharactersRegex, "").replace(constants_1.whitespaceEscapeCharsRegex, "").trim();
-				decodedUrl = decodeURI(decodedUrl);
-				charsToDecode = decodedUrl.match(constants_1.ctrlCharactersRegex) || decodedUrl.match(constants_1.htmlEntitiesRegex) || decodedUrl.match(constants_1.htmlCtrlEntityRegex) || decodedUrl.match(constants_1.whitespaceEscapeCharsRegex);
-			} while (charsToDecode && charsToDecode.length > 0);
-			var sanitizedUrl = decodedUrl;
-			if (!sanitizedUrl) return constants_1.BLANK_URL;
-			if (isRelativeUrlWithoutProtocol(sanitizedUrl)) return sanitizedUrl;
-			var trimmedUrl = sanitizedUrl.trimStart();
-			var urlSchemeParseResults = trimmedUrl.match(constants_1.urlSchemeRegex);
-			if (!urlSchemeParseResults) return sanitizedUrl;
-			var urlScheme = urlSchemeParseResults[0].toLowerCase().trim();
-			if (constants_1.invalidProtocolRegex.test(urlScheme)) return constants_1.BLANK_URL;
-			var backSanitized = trimmedUrl.replace(/\\/g, "/");
-			if (urlScheme === "mailto:" || urlScheme.includes("://")) return backSanitized;
-			if (urlScheme === "http:" || urlScheme === "https:") {
-				if (!isValidUrl(backSanitized)) return constants_1.BLANK_URL;
-				var url_1 = new URL(backSanitized);
-				url_1.protocol = url_1.protocol.toLowerCase();
-				url_1.hostname = url_1.hostname.toLowerCase();
-				return url_1.toString();
-			}
-			return backSanitized;
+		handleBackdropClick() {
+			if (this.lightDismiss) this.close();
 		}
-	})))();
-	/**
-	* Gets the file extension from a MIME type.
-	* @param {string} [mime] - The MIME type of the file.
-	* @returns {string} The corresponding file extension (e.g., 'jpg', 'png'). Defaults to 'png'.
-	*/
-	function extFromMime(mime) {
-		switch (mime) {
-			case "image/jpeg": return "jpg";
-			case "image/png": return "png";
-			case "image/webp": return "webp";
-			case "image/gif": return "gif";
-			case "image/bmp": return "bmp";
-			default: return "png";
+		handleClick(event) {
+			if (this.lightDismiss && event.target === this.dialog) this.close();
 		}
-	}
-	/**
-	* Fetches an image from its URL and returns it as a Blob.
-	* @param page
-	*/
-	async function getBlobFromFetch(page) {
-		if (!page.src) return null;
-		try {
-			const response = await fetch(page.src);
-			if (response.ok) {
-				logScript(`Got blob for page ${page.src} from fetch`);
-				return await response.blob();
-			}
-		} catch (error) {
-			logScript(`Failed to get blob for page ${page.src} from fetch`, error);
-		}
-		if (typeof GM_xmlhttpRequest !== "undefined") return new Promise((resolve) => {
-			GM_xmlhttpRequest({
-				method: "GET",
-				url: page.src,
-				responseType: "blob",
-				onload: (response) => {
-					if (response.status === 200) {
-						logScript(`Got blob for page ${page.src} from GM_xmlhttpRequest`);
-						resolve(response.response);
-					} else {
-						logScript(`Failed to get blob for page ${page.src} from GM_xmlhttpRequest`, response.statusText);
-						resolve(null);
-					}
-				},
-				onerror: (error) => {
-					logScript(`Failed to get blob for page ${page.src} from GM_xmlhttpRequest`, error);
-					resolve(null);
+		updated(changedProperties) {
+			if (changedProperties.has("open")) {
+				if (this.open) {
+					this.dialog.classList.remove("closing");
+					this.dialog.show();
+					this.dispatchEvent(new CustomEvent("open", {
+						bubbles: true,
+						composed: true
+					}));
+					this.dispatchEvent(new CustomEvent("wa-show", {
+						bubbles: true,
+						composed: true
+					}));
+					setTimeout(() => {
+						this.dispatchEvent(new CustomEvent("wa-after-show", {
+							bubbles: true,
+							composed: true
+						}));
+					}, 250);
+				} else if (changedProperties.get("open") === true) {
+					this.dispatchEvent(new CustomEvent("close", {
+						bubbles: true,
+						composed: true
+					}));
+					this.dispatchEvent(new CustomEvent("wa-hide", {
+						bubbles: true,
+						composed: true
+					}));
+					this.dialog.classList.add("closing");
+					setTimeout(() => {
+						this.dialog.classList.remove("closing");
+						if (this.dialog.open) this.dialog.close();
+						this.dispatchEvent(new CustomEvent("wa-after-hide", {
+							bubbles: true,
+							composed: true
+						}));
+					}, 300);
 				}
-			});
-		});
-		return null;
-	}
-	/**
-	* Draws an image onto a canvas and returns it as a Blob.
-	* @param page
-	*/
-	async function getBlobFromCanvas(page) {
-		const img = page.ref?.value;
-		if (!img) return null;
-		try {
-			const canvas = document.createElement("canvas");
-			const ctx = canvas.getContext("2d");
-			if (ctx) {
-				canvas.width = img.naturalWidth;
-				canvas.height = img.naturalHeight;
-				ctx.drawImage(img, 0, 0);
-				return await new Promise((resolve) => {
-					canvas.toBlob((blob) => {
-						if (blob) logScript(`Got blob for page ${page.src} from canvas`);
-						resolve(blob);
-					}, "image/png", 1);
-				});
-			}
-		} catch (e) {
-			logScript(`Failed to get blob for page ${page.src} from canvas`, e);
-		}
-		return null;
-	}
-	/**
-	* Tries to get the image blob from cache, fetch or canvas.
-	* @param page
-	*/
-	async function getImageBlob(page) {
-		if (page.blob) {
-			logScript(`Got blob for page ${page.src} from cache`);
-			return page.blob;
-		}
-		const blob = await getBlobFromFetch(page) || await getBlobFromCanvas(page);
-		if (!blob) logScript(`Failed to get blob for page ${page.src}`);
-		return blob;
-	}
-	/**
-	* Generates a zip file from the images stored in the application state and initiates a download.
-	* The zip file is named after the manga title.
-	* @returns {Promise<void>} A promise that resolves when the zip generation and download process is initiated.
-	*/
-	async function generateZip() {
-		setAppStateValue("download", "working");
-		const zip = new JSZip();
-		const images = getAppStateValue("images") ?? {};
-		const manga = getAppStateValue("manga");
-		const total = manga?.pages ?? 0;
-		const digits = Math.floor(Math.log10(total || 1)) + 1;
-		const imageEntries = _.sortBy(_.entries(images), ([key]) => Number(key));
-		const failedDownloads = [];
-		const updateProgress = (current) => {
-			setAppStateValue("dialog", {
-				open: true,
-				title: getLocaleString("BUTTON_DOWNLOAD"),
-				content: b$1`
-        <div style='display: flex; flex-direction: column; gap: 10px;'>
-          <p>${getLocaleString("DOWNLOAD_PROGRESS").replace("##num##", current.toString()).replace("##total##", total.toString())}</p>
-          <progress value='${current}' max='${total}' style='width: 100%; height: 20px;'></progress>
-        </div>
-      `,
-				footer: b$1`
-        <mov-button @click=${() => setAppStateValue("download", "cancelled")}>
-          ${getLocaleString("CANCEL")}
-        </mov-button>
-      `
-			});
-		};
-		updateProgress(0);
-		let count = 0;
-		for (const [key, page] of imageEntries) {
-			if (getAppStateValue("download") === "cancelled") {
-				logScript("Download cancelled");
-				setAppStateValue("dialog", null);
-				setAppStateValue("download", void 0);
-				return;
-			}
-			try {
-				const blob = await getImageBlob(page);
-				if (blob) {
-					const ext = extFromMime(blob.type);
-					const name = `Page-${Number(key).toString().padStart(digits, "0")}.${ext}`;
-					logScript(`${name} Added to Zip from Blob`);
-					zip.file(name, blob, {
-						createFolders: true,
-						compression: "DEFLATE"
-					});
-				} else failedDownloads.push(page.src ?? key);
-			} catch (error) {
-				logScript(`Error processing page ${key}`, error);
-				failedDownloads.push(page.src ?? key);
-			} finally {
-				count += 1;
-				updateProgress(count);
 			}
 		}
-		setAppStateValue("dialog", {
-			open: true,
-			title: getLocaleString("BUTTON_DOWNLOAD"),
-			content: b$1`
-      <div style='display: flex; flex-direction: column; gap: 10px;'>
-        <p>${getLocaleString("GENERATING_ZIP")}</p>
-        <progress style='width: 100%; height: 20px;'></progress>
-      </div>
-    `,
-			footer: b$1``
-		});
-		if (failedDownloads.length > 0) {
-			logScript("Some images failed to download:", failedDownloads);
-			zip.file("failed_pages.txt", failedDownloads.join("\n"));
+		render() {
+			return b$1`
+      <div
+        class="backdrop"
+        @click=${this.handleBackdropClick}
+      ></div>
+      <dialog
+        part="dialog"
+        @cancel=${this.handleCancel}
+        @click=${this.handleClick}
+      >
+        ${!this.withoutHeader ? b$1`
+          <div
+            class="header-bar"
+            part="header-bar"
+          >
+            <div class="action-item">
+              <slot name="header-actions"></slot>
+            </div>
+            <div class="header-content" part="title">
+              <slot name="label">${this.label}</slot>
+            </div>
+            <div
+              class="close-button-container"
+              part="close-button-container"
+            >
+              <button
+                class="close-button"
+                part="close-button"
+                @click=${this.close}
+                aria-label="Close"
+              >
+                ${IconX}
+              </button>
+            </div>
+          </div>
+        ` : ""}
+        <slot class="content-slot" part="body"></slot>
+        <slot name="footer" class="footer-slot" part="footer"></slot>
+      </dialog>
+    `;
 		}
-		logScript("Generating Zip");
-		zip.generateAsync({ type: "blob" }).then((content) => {
-			logScript("Download Ready");
-			const zipName = `${manga?.title ?? document.title}.zip`;
-			window.saveAs(content, zipName, { autoBom: false });
-			if (failedDownloads.length > 0) setAppStateValue("dialog", {
-				open: true,
-				title: getLocaleString("DOWNLOAD_INCOMPLETE"),
-				icon: "warning",
-				content: b$1`<p>${getLocaleString("DOWNLOAD_INCOMPLETE_MESSAGE")}</p>`,
-				footer: b$1`<mov-button @click=${() => setAppStateValue("dialog", null)}>
-            ${getLocaleString("CLOSE")}
-          </mov-button>`
-			});
-			else setAppStateValue("dialog", null);
-		}).catch((err) => {
-			logScript("Error generating zip", err);
-			setAppStateValue("dialog", {
-				open: true,
-				title: getLocaleString("WARNING"),
-				icon: "error",
-				content: b$1`<p>Error generating zip: ${err.message}</p>`,
-				footer: b$1`<mov-button @click=${() => setAppStateValue("dialog", null)}>
-          ${getLocaleString("CLOSE")}
-        </mov-button>`
-			});
-		}).finally(() => {
-			setAppStateValue("download", void 0);
-		});
-	}
-	//#endregion
-	//#region src/ui/events/globals.ts
-	/**
-	* Event handler to initiate the download of the chapter as a ZIP file.
-	* It checks if a download is already in progress to prevent multiple downloads.
-	*/
-	function buttonStartDownload() {
-		if (getAppStateValue("download") === "working") return;
-		logScript("Downloading Chapter");
-		generateZip().catch((err) => logScript("Error downloading chapter", err));
-	}
-	/**
-	* Event handler to toggle the visibility of the individual page controls globally.
-	*/
-	function buttonGlobalHideImageControls() {
-		changeSettingsValue("hidePageControls", (b) => !b);
-	}
-	/**
-	* Event handler for clickable elements that should redirect the browser.
-	* It handles normal clicks, as well as Ctrl+Click and middle-mouse clicks for opening in a new tab.
-	* It also includes a special case for the 'series' link to navigate back in history.
-	* @param {Event} event - The click event.
-	*/
-	function buttonRedirectURL(event) {
-		const element = event.currentTarget || event.target;
-		const url = element.getAttribute("value") ?? element.getAttribute("href");
-		if (event.button !== 1 && !event.ctrlKey) {
-			if (url && url !== "#") window.location.href = (0, import_dist.sanitizeUrl)(url);
-			else if (element.id === "series") {
-				if (isStandalone()) window.location.href = window.location.pathname;
-				else window.history.back();
-			}
-		}
-	}
-	//#endregion
-	//#region src/ui/events/navigation.ts
-	/**
-	* Scrolls the view to a specific element.
-	* The scrolling behavior adapts based on the current view mode:
-	* - In 'Fluid' modes, it scrolls the internal `#Chapter` container.
-	* - In other modes, it scrolls the main window.
-	* @param {HTMLElement | undefined | null} ele - The element to scroll into view.
-	*/
-	function scrollToElement(ele) {
-		if (!ele) return;
-		if (getSettingsValue("viewMode").startsWith("Fluid")) {
-			const container = getAppStateValue("chapter").value;
-			if (container) {
-				const rect = ele.getBoundingClientRect();
-				const containerRect = container.getBoundingClientRect();
-				container.scrollBy({
-					left: rect.left - containerRect.left,
-					top: rect.top - containerRect.top,
-					behavior: "instant"
-				});
-			}
-		} else {
-			const rect = ele.getBoundingClientRect();
-			window.scrollTo({
-				top: rect.top + window.scrollY,
-				left: rect.left + window.scrollX,
-				behavior: "instant"
-			});
-		}
-	}
-	/**
-	* Listens for changes to the `scrollToPage` app state value.
-	* When `scrollToPage` is set (and not undefined initially), it scrolls to the specified page.
-	*/
-	appState.listen((value, _oldValue, changedKey) => {
-		if (changedKey === "scrollToPage" && value.scrollToPage !== void 0) {
-			if (value.scrollToPage <= 0) window.scrollTo(0, 0);
-			else scrollToElement(getAppStateValue("images")?.[value.scrollToPage]?.ref?.value);
-			setTimeout(() => setAppStateValue("scrollToPage", void 0), 10);
-		}
-	});
-	/**
-	* Event handler for the "Go to Page" dropdown selector.
-	* It reads the selected page number and scrolls to the corresponding page element.
-	* @param {Event} event - The change event from the `<select>` element.
-	*/
-	function selectGoToPage(event) {
-		const target = event.detail.value;
-		setAppStateValue("scrollToPage", typeof target === "string" ? parseInt(target, 10) : target);
-	}
-	/**
-	* Event handler for clicking a page thumbnail in the navigation bar.
-	* It scrolls to the corresponding page element.
-	* @param {number} target - The page number to navigate to.
-	*/
-	function clickThumbnail(target) {
-		setAppStateValue("scrollToPage", target);
-	}
-	/**
-	* Navigates directly to a specific page number, clamped to the loaded chapter range.
-	* Updates `currentPage` so unloaded pages around the target are queued immediately.
-	* @param {number} target - The 1-based page number to jump to.
-	*/
-	function goToPage(target) {
-		const manga = getAppStateValue("manga");
-		if (!manga || !Number.isFinite(target)) return;
-		const begin = manga.begin ?? 1;
-		const page = Math.max(begin, Math.min(manga.pages, Math.trunc(target)));
-		setAppStateValue("currentPage", page);
-		setAppStateValue("scrollToPage", page);
-	}
-	//#endregion
-	//#region src/ui/events/autoscroll.ts
-	/**
-	* @file This module contains the logic for the auto-scrolling feature.
-	* It provides functions to start, stop, and intelligently pause/resume scrolling
-	* based on user interaction (e.g., manual scrolling via the mouse wheel).
-	*/
-	/**
-	* The core scrolling animation loop.
-	* It checks the current view mode to determine the scroll direction (vertical or horizontal)
-	* and scrolls the appropriate container by the amount specified in the settings.
-	* The loop continues via `requestAnimationFrame` as long as `scrollActive` is true.
-	* @internal
-	*/
-	function scroll() {
-		const chapterElement = getAppStateValue("chapter").value;
-		if (getSettingsValue("viewMode").startsWith("Fluid")) {
-			const scrollDirection = getSettingsValue("viewMode") === "FluidRTL" ? -1 : 1;
-			chapterElement?.scrollBy({
-				top: 0,
-				left: getSettingsValue("scrollHeight") * scrollDirection,
-				behavior: "smooth"
-			});
-			if (chapterElement && chapterElement.scrollLeft + chapterElement.clientWidth >= chapterElement.scrollWidth - 2) {
-				setAppStateValue("autoScroll", false);
-				logScript("Finished auto scroll");
-			}
-		} else {
-			window.scrollBy({
-				top: getSettingsValue("scrollHeight"),
-				left: 0,
-				behavior: "smooth"
-			});
-			if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight) {
-				setAppStateValue("autoScroll", false);
-				logScript("Finished auto scroll");
-			}
-		}
-		if (getAppStateValue("autoScroll")) requestAnimationFrame(scroll);
-	}
-	/**
-	* Toggles the auto-scroll feature on or off.
-	* It updates the UI state of the control button and starts or stops the `scroll` animation loop.
-	*/
-	function toggleAutoScroll() {
-		if (getAppStateValue("autoScroll")) {
-			setAppStateValue("autoScroll", false);
-			logScript("Stopped auto scroll");
-		} else {
-			setAppStateValue("autoScroll", true);
-			requestAnimationFrame(scroll);
-			logScript("Start auto scroll");
-		}
-	}
-	var resume = false;
-	var debounceAutoScroll = _.debounce(() => {
-		toggleAutoScroll();
-		resume = false;
-	}, 500);
-	/**
-	* Handles manual scroll events (e.g., from a mouse wheel) to intelligently pause and resume auto-scrolling.
-	* If auto-scroll is active, it pauses it. It then uses a debounce function to resume scrolling after the user stops.
-	*/
-	function manualScroll() {
-		if (!resume && getAppStateValue("autoScroll")) {
-			toggleAutoScroll();
-			resume = true;
-		}
-		if (resume && !getAppStateValue("autoScroll")) debounceAutoScroll();
-	}
-	/**
-	* Initializes the auto-scroll feature by attaching a throttled event listener for the `wheel` event.
-	*/
-	function autoscroll() {
-		window.addEventListener("wheel", _.throttle(manualScroll, 500));
-	}
+	};
+	__decorate([n$1({
+		type: Boolean,
+		reflect: true
+	})], Drawer.prototype, "open", void 0);
+	__decorate([n$1({
+		type: String,
+		reflect: true
+	})], Drawer.prototype, "placement", void 0);
+	__decorate([n$1({
+		type: String,
+		reflect: true
+	})], Drawer.prototype, "label", void 0);
+	__decorate([n$1({
+		type: Boolean,
+		reflect: true,
+		attribute: "without-header"
+	})], Drawer.prototype, "withoutHeader", void 0);
+	__decorate([n$1({
+		type: Boolean,
+		reflect: true,
+		attribute: "light-dismiss"
+	})], Drawer.prototype, "lightDismiss", void 0);
+	__decorate([e$2("dialog")], Drawer.prototype, "dialog", void 0);
+	Drawer = __decorate([t$1("mov-drawer")], Drawer);
 	//#endregion
 	//#region src/ui/components/Dialog.ts
 	var Dialog = class Dialog extends i$1 {
@@ -7426,7 +7318,7 @@
 			open: true,
 			icon: options.icon,
 			title: options.title,
-			content: b$1`<div style="padding: 1rem;">${o$5(options.html)}</div>`,
+			content: b$1`<div style="padding: 1rem;">${o$4(options.html)}</div>`,
 			footer: b$1`
       <div
         slot="footer"
@@ -7447,988 +7339,6 @@
 			default: return "";
 		}
 	}
-	//#endregion
-	//#region src/ui/events/options.ts
-	/**
-	* Event handler to change the settings scope between global and site-specific (local).
-	* @param {Event} event - The change event from the scope selector.
-	*/
-	function changeSettingsScope(event) {
-		const scope = event.currentTarget.value;
-		toggleLocalSettings(scope === "true");
-	}
-	/**
-	* Event handler to change and save the application's language.
-	* @param {Event} event - The change event from the locale selector.
-	*/
-	function changeLocale(event) {
-		const locale = event.currentTarget.value;
-		saveSettingsValue("locale", locale);
-	}
-	/**
-	* Event handler to change and save the default load mode for the viewer.
-	* @param {Event} event - The change event from the load mode selector.
-	*/
-	function changeLoadMode(event) {
-		const mode = event.currentTarget.value;
-		saveSettingsValue("loadMode", mode);
-	}
-	/**
-	* Event handler to toggle and save the 'fit width if oversized' setting.
-	* @param {Event} event - The change event from the checkbox.
-	*/
-	function checkFitWidthOversize(event) {
-		const checked = event.detail.checked;
-		saveSettingsValue("fitWidthIfOversize", checked);
-	}
-	/**
-	* Event handler to change and save the navigation bar's type/position.
-	* @param {Event} event - The change event from the navbar type selector.
-	*/
-	function changeNavbarType(event) {
-		const navbarType = event.currentTarget.value;
-		saveSettingsValue("navbar", navbarType);
-	}
-	/**
-	* Event handler to change and save the pagination mode.
-	* @param {Event} event - The change event from the pagination mode selector.
-	*/
-	function changePagination(event) {
-		const pagination = event.currentTarget.value;
-		saveSettingsValue("pagination", pagination);
-	}
-	/**
-	* Event handler to toggle and save the 'auto download' setting. Shows an informational popup when enabled.
-	* @param {Event} event - The change event from the checkbox.
-	*/
-	function checkAutoDownload(event) {
-		const checked = event.detail.checked;
-		saveSettingsValue("downloadZip", checked);
-		if (checked) showInfoDialog({
-			title: getLocaleString("ATTENTION"),
-			html: getLocaleString("AUTO_DOWNLOAD"),
-			timer: 1e4,
-			icon: "info"
-		});
-	}
-	/**
-	* Event handler to toggle and save the 'lazy load' setting. Shows a warning popup when enabled.
-	* @param {Event} event - The change event from the checkbox.
-	*/
-	function checkLazyLoad(event) {
-		const checked = event.detail.checked;
-		saveSettingsValue("lazyLoadImages", checked);
-		if (checked) showInfoDialog({
-			title: getLocaleString("WARNING"),
-			html: getLocaleString("LAZY_LOAD"),
-			icon: "warning"
-		});
-	}
-	/**
-	* Event handler to change and save the lazy load starting page.
-	* @param {Event} event - The change event from the range input.
-	*/
-	function changeLazyStart(event) {
-		const target = event.detail.value;
-		saveSettingsValue("lazyStart", typeof target === "string" ? parseInt(target, 10) : target);
-	}
-	/**
-	* Event handler to change and save the page loading speed. Shows a warning for high speeds.
-	* @param {Event} event - The change event from the select input.
-	*/
-	function changeLoadSpeed(event) {
-		const speed = event.currentTarget.value;
-		saveSettingsValue("loadSpeed", speed);
-		if (["Extreme", "All"].includes(speed)) showInfoDialog({
-			title: getLocaleString("SPEED_WARNING"),
-			html: getLocaleString("SPEED_WARNING_MESSAGE"),
-			icon: "warning"
-		});
-	}
-	/**
-	* Event handler to change and save the zoom step value.
-	* @param {Event} event - The change event from the range input.
-	*/
-	function changeZoomStep(event) {
-		const target = event.detail.value;
-		saveSettingsValue("zoomStep", typeof target === "string" ? parseInt(target, 10) : target);
-	}
-	/**
-	* Event handler to change and save the minimum zoom value. Also injects a stylesheet to apply the rule.
-	* @param {Event} event - The input event from the range input.
-	*/
-	function changeMinZoom(event) {
-		const target = event.detail.value;
-		const min = typeof target === "string" ? parseInt(target, 10) : target;
-		replaceStyleSheet("MinZoom", `#MangaOnlineViewer .PageContent .PageImg {min-width: ${min}vw;}`);
-		saveSettingsValue("minZoom", min);
-	}
-	/**
-	* Event handler to toggle and save the 'hide page controls' setting.
-	* @param {Event} event - The change event from the checkbox.
-	*/
-	function checkHideImageControls(event) {
-		const checked = event.detail.checked;
-		saveSettingsValue("hidePageControls", checked);
-	}
-	/**
-	* Event handler to change and save the header behavior type.
-	* @param {Event} event - The change event from the header type selector.
-	*/
-	function changeHeaderType(event) {
-		const headerType = event.currentTarget.value;
-		saveSettingsValue("header", headerType);
-	}
-	/**
-	* Event handler to change and save the auto-scroll speed.
-	* @param {Event} event - The change event from the range input.
-	*/
-	function changeScrollHeight(event) {
-		const target = event.detail.value;
-		saveSettingsValue("scrollHeight", typeof target === "string" ? parseInt(target, 10) : target);
-	}
-	function changeAutoScrollSpeed(sign) {
-		changeSettingsValue("scrollHeight", (v) => {
-			const speed = v + sign * 25;
-			if (speed <= 0) return 0;
-			const max = Math.ceil(window.innerHeight / 200) * 100;
-			if (speed >= max) return max;
-			return speed;
-		});
-	}
-	/**
-	* Event handler to change and save the device mode. Also updates the effective device in the app state.
-	* @param {Event} event - The change event from the device mode selector.
-	*/
-	function changeDeviceMode(event) {
-		const mode = event.currentTarget.value;
-		saveSettingsValue("deviceMode", mode);
-		setAppStateValue("device", getEffectiveDevice(mode));
-	}
-	//#endregion
-	//#region src/ui/events/zoom.ts
-	function getAvailableWidth() {
-		const navbar = getSettingsValue("navbar");
-		if (navbar === "left" || navbar === "right") return window.innerWidth - 34;
-		return window.innerWidth;
-	}
-	function getAvailableHeight() {
-		if (getSettingsValue("navbar") === "bottom") return window.innerHeight - 34;
-		return window.innerHeight;
-	}
-	function calculatePageZoom(page, mode = getSettingsValue("zoomMode"), value = getSettingsValue("zoomValue")) {
-		const nextWidth = getAvailableWidth();
-		const nextHeight = getAvailableHeight();
-		if (mode === "width") {
-			page.width = nextWidth;
-			page.height = void 0;
-		} else if (mode === "height") {
-			page.width = void 0;
-			page.height = nextHeight;
-		} else if (mode === "percent") {
-			const width = page.naturalWidth ?? page.ref?.value?.naturalWidth;
-			page.width = width ? width * (value / 100) : void 0;
-			page.height = void 0;
-		}
-		return page;
-	}
-	/**
-	* Applies a new zoom level to the viewer. This function updates the application's reactive state,
-	* which in turn causes the images to re-render with the new zoom settings.
-	* @param {ZoomMode} [mode=getSettingsValue('zoomMode')] - The zoom mode to apply ('percent', 'width', or 'height').
-	* @param {number} [value=getSettingsValue('zoomValue')] - The zoom value (e.g., a percentage).
-	*/
-	function applyZoom(mode = getSettingsValue("zoomMode"), value = getSettingsValue("zoomValue")) {
-		logScript("Zoom", mode, value);
-		setSettingsValue("zoomMode", mode);
-		setSettingsValue("zoomValue", value);
-		if (mode === "height") setAppStateValue("scrollToPage", getAppStateValue("currentPage"));
-		else refreshSettings("header");
-		const images = getAppStateValue("images");
-		const manga = getAppStateValue("manga");
-		const newImages = {};
-		for (let i = manga?.begin ?? 1; i <= (manga?.pages ?? 1); i++) newImages[i] = calculatePageZoom({ ...images?.[i] }, mode, value);
-		setAppStateValue("images", newImages);
-	}
-	/**
-	* Returns an event handler function that changes the global zoom settings.
-	* @param {ZoomMode} mode - The zoom mode to set.
-	* @param {number} [value=getSettingsValue('zoomValue')] - The zoom value to set.
-	* @returns {() => void} An event handler function.
-	*/
-	function changeGlobalZoom(mode, value = getSettingsValue("zoomValue")) {
-		return () => {
-			applyZoom(mode, value);
-		};
-	}
-	/**
-	* Returns an event handler function that changes the zoom by a predefined step.
-	* @param {number} [sign=1] - The direction of the zoom change (1 for zoom in, -1 for zoom out).
-	* @returns {() => void} An event handler function.
-	*/
-	function changeZoomByStep(sign = 1) {
-		return () => {
-			const ratio = getSettingsValue("zoomValue") + sign * getSettingsValue("zoomStep");
-			if (ratio > 0 && ratio < 500) applyZoom("percent", ratio);
-		};
-	}
-	/**
-	* Event handler to change and persist the default zoom mode from a settings panel.
-	* @param {Event} event - The change event from the input control.
-	*/
-	function changeDefaultZoomMode(event) {
-		const target = event.currentTarget.value;
-		saveSettingsValue("zoomMode", target);
-	}
-	/**
-	* Event handler to change and persist the default zoom value from a settings panel.
-	* @param {Event} event - The change event from the range input.
-	*/
-	function changeDefaultZoomValue(event) {
-		const target = event.detail.value;
-		const value = typeof target === "string" ? parseInt(target, 10) : target;
-		saveSettingsValue("zoomValue", value);
-		applyZoom("percent", value);
-	}
-	/**
-	* Event handler for the main zoom slider in the header to change the current zoom percentage.
-	* @param {Event} event - The input event from the range slider.
-	*/
-	function changeZoom(event) {
-		const target = event.detail.value;
-		applyZoom("percent", typeof target === "string" ? parseInt(target, 10) : target);
-	}
-	//#endregion
-	//#region src/ui/events/viewmode.ts
-	/**
-	* Returns a function that updates the current view mode in the application state.
-	* When switching to a 'Fluid' mode, it also enforces specific zoom and header settings for a better experience.
-	* When switching away from a 'Fluid' mode, it reverts those settings to their original values.
-	* @param {ViewMode} mode - The view mode to switch to.
-	* @returns {() => void} A function to be used as an event handler.
-	*/
-	function updateViewMode(mode) {
-		return () => {
-			setSettingsValue("viewMode", mode);
-			if ([
-				"FluidLTR",
-				"FluidRTL",
-				"Book",
-				"Manga"
-			].includes(mode)) {
-				setSettingsValue("zoomMode", "height");
-				setSettingsValue("header", "click");
-				applyZoom("height");
-			} else {
-				refreshSettings("zoomMode");
-				refreshSettings("zoomValue");
-				refreshSettings("header");
-			}
-			applyZoom();
-		};
-	}
-	/**
-	* Event handler to change and persist the default view mode from the settings panel.
-	* It saves the new mode and then applies it to the current session.
-	* @param {Event} event - The change event from the view mode selector.
-	*/
-	function changeDefaultViewMode(event) {
-		const mode = event.currentTarget.value;
-		saveSettingsValue("viewMode", mode);
-		updateViewMode(mode)();
-	}
-	//#endregion
-	//#region src/ui/events/keybindings.ts
-	/**
-	* Handles the logic for scrolling the page up or down.
-	* The behavior changes based on the current view and zoom modes to provide an intuitive experience.
-	* @internal
-	* @param {1 | -1} sign - The direction of the scroll (-1 for up, 1 for down).
-	*/
-	function scrollFluid(sign) {
-		const scrollDirection = getSettingsValue("viewMode") === "FluidRTL" ? -1 : 1;
-		getAppStateValue("chapter").value?.scrollBy({
-			left: .8 * window.innerWidth * sign * scrollDirection,
-			behavior: "smooth"
-		});
-	}
-	function scrollPage(sign) {
-		const target = getAppStateValue("currentPage") + sign;
-		if (target < 0) setAppStateValue("scrollToPage", 0);
-		else if (target > (getAppStateValue("manga")?.pages ?? 1)) {} else setAppStateValue("scrollToPage", target);
-	}
-	function scrollVertical(sign) {
-		window.scrollBy({
-			top: .8 * window.innerHeight * sign,
-			behavior: "smooth"
-		});
-	}
-	function scrollBook(sign) {
-		const currentPage = getAppStateValue("currentPage");
-		const manga = getAppStateValue("manga");
-		if (!manga) return;
-		const images = getAppStateValue("images") ?? {};
-		const begin = manga.begin ?? 1;
-		const pages = manga.pages ?? 1;
-		const isStartOfRow = (index) => {
-			if (index < begin || index > pages) return false;
-			if (images[index]?.doublePage) return true;
-			let singlePageCount = 0;
-			for (let i = index - 1; i >= begin; i--) {
-				if (images[i]?.doublePage) break;
-				singlePageCount++;
-			}
-			return singlePageCount % 2 === 0;
-		};
-		let target;
-		if (sign === 1) {
-			target = currentPage + 1;
-			while (target <= pages && !isStartOfRow(target)) target++;
-		} else if (!isStartOfRow(currentPage)) {
-			target = currentPage;
-			while (target > begin && !isStartOfRow(target)) target--;
-		} else {
-			target = currentPage - 1;
-			while (target > begin && !isStartOfRow(target)) target--;
-		}
-		if (target < begin) setAppStateValue("scrollToPage", 0);
-		else if (target > pages) setAppStateValue("scrollToPage", pages);
-		else setAppStateValue("scrollToPage", target);
-	}
-	function doScrolling(sign) {
-		const viewMode = getSettingsValue("viewMode");
-		const zoomMode = getSettingsValue("zoomMode");
-		logScript("Scrolling view", viewMode, "zoom", zoomMode, "sign", sign);
-		if (viewMode.match(/^(Book|Manga)$/) && zoomMode === "height") scrollBook(sign);
-		else if (viewMode.startsWith("Fluid")) scrollFluid(sign);
-		else if (zoomMode === "height") scrollPage(sign);
-		else scrollVertical(sign);
-	}
-	/**
-	* Redirects the browser to a given URL.
-	* If the URL is null, undefined, or '#', it navigates back in the browser history.
-	* @param type
-	*/
-	function redirectUrl(type) {
-		const url = getAppStateValue("manga")?.[type];
-		if (url && url !== "#") window.location.href = (0, import_dist.sanitizeUrl)(url);
-		else if (type === "series") {
-			if (isStandalone()) window.location.href = window.location.pathname;
-			else window.history.back();
-		}
-	}
-	/**
-	* A mapping of keybinding identifiers to their corresponding action functions.
-	* @internal
-	*/
-	var actions = {
-		SCROLL_UP() {
-			doScrolling(-1);
-		},
-		SCROLL_DOWN() {
-			doScrolling(1);
-		},
-		NEXT_CHAPTER() {
-			redirectUrl("next");
-		},
-		PREVIOUS_CHAPTER() {
-			redirectUrl("prev");
-		},
-		RETURN_CHAPTER_LIST() {
-			redirectUrl("series");
-		},
-		ENLARGE() {
-			changeZoomByStep(1)();
-		},
-		REDUCE() {
-			changeZoomByStep(-1)();
-		},
-		RESTORE() {
-			changeGlobalZoom("percent", 100)();
-		},
-		FIT_WIDTH() {
-			changeGlobalZoom("width")();
-		},
-		FIT_HEIGHT() {
-			changeGlobalZoom("height")();
-		},
-		SETTINGS() {
-			changeAppStateValue("panel", (p) => p === "none" ? "settings" : "none");
-		},
-		VIEW_MODE_WEBCOMIC() {
-			updateViewMode("WebComic")();
-		},
-		VIEW_MODE_VERTICAL() {
-			updateViewMode("Vertical")();
-		},
-		VIEW_MODE_LEFT() {
-			updateViewMode("FluidRTL")();
-		},
-		VIEW_MODE_RIGHT() {
-			updateViewMode("FluidLTR")();
-		},
-		VIEW_MODE_GALLERY() {
-			updateViewMode("Gallery")();
-		},
-		SCROLL_START() {
-			toggleAutoScroll();
-		},
-		INCREASE_SPEED() {
-			changeAutoScrollSpeed(1);
-		},
-		DECREASE_SPEED() {
-			changeAutoScrollSpeed(-1);
-		},
-		TOGGLE_CONTROLS() {
-			changeSettingsValue("hidePageControls", (b) => !b);
-		},
-		GO_TO_PAGE() {
-			window.dispatchEvent(new CustomEvent("mov-focus-goto-page"));
-		}
-	};
-	/**
-	* Initializes the keybinding system.
-	* It first unbinds all existing hotkeys to prevent conflicts, then re-binds them
-	* based on the current user settings. Each keybinding is throttled to prevent rapid firing.
-	*/
-	function keybindings() {
-		document.onkeydown = null;
-		document.onkeyup = null;
-		window.onkeydown = null;
-		window.onkeyup = null;
-		window.onload = null;
-		document.body.onload = null;
-		hotkeys.unbind();
-		_.keys(getSettingsValue("keybinds")).forEach((key) => {
-			hotkeys(getSettingsValue("keybinds")[key]?.join(",") ?? "", _.throttle((event) => {
-				if (getAppStateValue("panel") === "keybindingsEditor") return;
-				if (event.composedPath().some((el) => el instanceof HTMLElement && [
-					"INPUT",
-					"TEXTAREA",
-					"SELECT"
-				].includes(el.tagName))) return;
-				event.preventDefault();
-				event.stopImmediatePropagation();
-				event.stopPropagation();
-				actions[key]();
-			}, 100));
-		});
-	}
-	//#endregion
-	//#region src/ui/components/Pagination.ts
-	var Pagination = class Pagination extends i$1 {
-		constructor(..._args) {
-			super(..._args);
-			this.mode = "disabled";
-			this.currentPage = 1;
-			this.totalPages = 1;
-			this.startPage = 1;
-		}
-		static {
-			this.styles = i$3`
-    :host {
-      display: contents; /* Use contents to not interfere with layout */
-      font-family:
-        system-ui,
-        -apple-system,
-        sans-serif;
-    }
-
-    .slider-pagination {
-      display: flex;
-      position: fixed;
-      bottom: 30px;
-      left: 0;
-      right: 0;
-      background-color: transparent;
-      justify-content: center;
-      align-items: center;
-      gap: 3px;
-      width: 100%;
-      max-width: 100%;
-      z-index: 100;
-    }
-
-    .pagination-button {
-      background: var(--mov-color-fill-loud);
-      border: 1px solid var(--mov-color-fill-loud);
-      color: var(--mov-color-on-loud);
-      padding: 8px 12px;
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 14px;
-      transition: all 0.2s ease;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 36px;
-      height: 36px;
-    }
-
-    .pagination-button:hover:not(:disabled) {
-      opacity: 0.8;
-      transform: translateY(-1px);
-    }
-
-    .pagination-button:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-
-    .pagination-button mov-icon {
-      width: 16px;
-      height: 16px;
-      fill: currentColor;
-    }
-
-    .slider-container {
-      position: relative;
-      max-width: 1000px;
-      width: inherit;
-      margin: 0 5px;
-      --mov-slider-track-height: 4px;
-      --mov-slider-thumb-size: 16px;
-    }
-
-    .tooltip {
-      position: absolute;
-      bottom: 45px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--theme-body-background);
-      color: white;
-      padding: 4px 8px;
-      border-radius: 4px;
-      font-size: 12px;
-      white-space: nowrap;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-      z-index: 1001;
-    }
-
-    .pagination-button:hover .tooltip {
-      opacity: 1;
-    }
-
-    .side-arrow {
-      position: fixed;
-      top: var(--header-height, 50px);
-      bottom: 0;
-      width: 10vw;
-      height: calc(100vh - var(--header-height, 50px));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      z-index: 99;
-      opacity: 0;
-      transition: opacity 0.2s ease-in-out;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .side-arrow:hover {
-      background-color: var(--mov-color-primary-alpha-10);
-      opacity: 1;
-    }
-
-    .side-arrow.left {
-      left: 0;
-    }
-
-    .side-arrow.right {
-      right: 0;
-    }
-
-    .side-arrow:active {
-      background-color: var(--mov-color-primary-alpha-20);
-    }
-
-    .side-arrow mov-icon {
-      width: 48px;
-      height: 48px;
-      fill: var(--mov-color-on-primary);
-      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
-    }
-
-    .side-arrow:disabled {
-      display: none;
-    }
-  `;
-		}
-		get isFirstPage() {
-			return this.currentPage <= this.startPage;
-		}
-		get isLastPage() {
-			return this.currentPage >= this.totalPages - (1 - this.startPage);
-		}
-		renderSlider() {
-			return b$1`
-      <div class="slider-pagination">
-        <button
-          class="pagination-button"
-          @click=${buttonRedirectURL}
-          value="${this.prev}"
-          ?disabled=${isNothing(this.prev) || this.prev === "#"}
-        >
-          <mov-icon name="arrow-big-left"></mov-icon>
-          <div class="tooltip">Previous Chapter</div>
-        </button>
-
-        <button
-          class="pagination-button"
-          @click=${this.goToPreviousPage}
-          ?disabled=${this.isFirstPage}
-        >
-          <mov-icon name="chevron-left"></mov-icon>
-          <div class="tooltip">Previous Page</div>
-        </button>
-
-        <div class="slider-container">
-          <mov-slider
-            class="pagination-slider"
-            min="${this.startPage}"
-            max="${this.totalPages}"
-            .value="${this.currentPage}"
-            show-tooltip
-            @input="${selectGoToPage}"
-          ></mov-slider>
-        </div>
-
-        <button class="pagination-button" @click=${this.goToNextPage} ?disabled=${this.isLastPage}>
-          <mov-icon name="chevron-right"></mov-icon>
-          <div class="tooltip">Next Page</div>
-        </button>
-
-        <button
-          class="pagination-button"
-          @click=${buttonRedirectURL}
-          value="${this.next}"
-          ?disabled=${isNothing(this.next) || this.next === "#"}
-        >
-          <mov-icon name="arrow-big-right"></mov-icon>
-          <div class="tooltip">Next Chapter</div>
-        </button>
-      </div>
-    `;
-		}
-		renderSideArrows() {
-			return b$1`
-      <div class="arrows-pagination">
-        <button
-          class="side-arrow left"
-          @click=${this.handleLeftArrowClick}
-          ?disabled=${this.isFirstPage && (isNothing(this.prev) || this.prev === "#")}
-        >
-          <mov-icon name="chevron-left"></mov-icon>
-        </button>
-        <button
-          class="side-arrow right"
-          @click=${this.handleRightArrowClick}
-          ?disabled=${this.isLastPage && (isNothing(this.next) || this.next === "#")}
-        >
-          <mov-icon name="chevron-right"></mov-icon>
-        </button>
-      </div>
-    `;
-		}
-		render() {
-			if (this.mode === "disabled") return A;
-			const showSlider = this.mode === "slider" || this.mode === "both";
-			const showArrows = this.mode === "side-arrows" || this.mode === "both";
-			return b$1`
-      ${showSlider ? this.renderSlider() : A} ${showArrows ? this.renderSideArrows() : A}
-    `;
-		}
-		handleLeftArrowClick() {
-			if (this.isFirstPage) redirectUrl("prev");
-			else this.goToPreviousPage();
-		}
-		handleRightArrowClick() {
-			if (this.isLastPage) redirectUrl("next");
-			else this.goToNextPage();
-		}
-		goToPreviousPage() {
-			this.goToPage(this.currentPage - 1);
-		}
-		goToNextPage() {
-			this.goToPage(this.currentPage + 1);
-		}
-		goToPage(page) {
-			setAppStateValue("scrollToPage", page);
-		}
-	};
-	__decorate([n$1({ type: String })], Pagination.prototype, "mode", void 0);
-	__decorate([n$1({ type: Number })], Pagination.prototype, "currentPage", void 0);
-	__decorate([n$1({ type: Number })], Pagination.prototype, "totalPages", void 0);
-	__decorate([n$1({ type: Number })], Pagination.prototype, "startPage", void 0);
-	__decorate([n$1({ type: String })], Pagination.prototype, "next", void 0);
-	__decorate([n$1({ type: String })], Pagination.prototype, "prev", void 0);
-	Pagination = __decorate([t$1("manga-pagination")], Pagination);
-	//#endregion
-	//#region src/ui/components/Drawer.ts
-	var Drawer = class Drawer extends i$1 {
-		constructor(..._args) {
-			super(..._args);
-			this.open = false;
-			this.placement = "end";
-			this.label = "";
-			this.withoutHeader = false;
-			this.lightDismiss = true;
-		}
-		static {
-			this.styles = i$3`
-    :host {
-      --panel-overlay-transition: opacity linear 0.25s;
-      --panel-overlay-opacity: 0.5;
-      --panel-z-index: 1000;
-      --panel-transition: transform 0.25s ease-out;
-    }
-
-    .backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background-color: #000;
-      opacity: 0;
-      transition: var(--panel-overlay-transition);
-      z-index: var(--panel-z-index);
-    }
-
-    :host([open]) .backdrop {
-      display: block;
-      opacity: var(--panel-overlay-opacity);
-    }
-
-    dialog {
-      all: unset;
-      background-color: var(--theme-background-color, #fff);
-      color: var(--theme-text-color, #000);
-      z-index: calc(var(--panel-z-index) + 1);
-      position: fixed;
-      box-shadow: 0 0 25px rgba(0, 0, 0, 0.5);
-      display: flex;
-      flex-direction: column;
-      visibility: hidden;
-      max-width: 100vw;
-      max-height: 100vh;
-      width: 350px;
-      top: 0;
-      bottom: 0;
-      height: 100%;
-      transition: var(--panel-transition);
-    }
-
-    :host([open]) dialog,
-    .closing {
-      visibility: visible;
-    }
-
-    /* Header Styles */
-    .header-bar {
-      display: flex;
-      align-items: center;
-      padding: 0.75rem 1rem;
-      border-bottom: 1px solid var(--theme-border-color, #e0e0e0);
-      flex-shrink: 0;
-    }
-    .action-item {
-      order: 1;
-    }
-    .header-content {
-      order: 2;
-      flex-grow: 1;
-      text-align: center;
-      font-weight: bold;
-    }
-    .close-button-container {
-      order: 3;
-      display: flex;
-      justify-content: flex-end;
-    }
-    .action-item,
-    .close-button-container {
-      min-width: 40px;
-    }
-    .close-button {
-      background: none;
-      border: none;
-      cursor: pointer;
-      font-size: 24px;
-      line-height: 1;
-      padding: 0;
-      color: inherit;
-    }
-    .content-slot {
-      display: block;
-      padding: 1rem;
-      overflow-y: auto;
-      flex-grow: 1;
-    }
-
-    :host([placement='start']) dialog {
-      left: 0;
-      transform: translateX(-100%);
-    }
-    :host([placement='end']) dialog {
-      right: 0;
-      transform: translateX(100%);
-    }
-    :host([placement='top']) dialog {
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: auto;
-      transform: translateY(-100%);
-    }
-    :host([placement='bottom']) dialog {
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: auto;
-      top: auto;
-      transform: translateY(100%);
-    }
-    :host([open]) dialog {
-      transform: none;
-    }
-    :host([placement='end']) .action-item {
-      order: 3;
-    }
-    :host([placement='end']) .header-content {
-      order: 2;
-    }
-    :host([placement='end']) .close-button-container {
-      order: 1;
-      justify-content: flex-start;
-    }
-    .footer-slot {
-      display: block;
-      padding: 1rem;
-      border-top: 1px solid var(--theme-border-color, #e0e0e0);
-    }
-  `;
-		}
-		close() {
-			this.open = false;
-		}
-		handleCancel(e) {
-			e.preventDefault();
-			this.close();
-		}
-		handleBackdropClick() {
-			if (this.lightDismiss) this.close();
-		}
-		handleClick(event) {
-			if (this.lightDismiss && event.target === this.dialog) this.close();
-		}
-		updated(changedProperties) {
-			if (changedProperties.has("open")) {
-				if (this.open) {
-					this.dialog.classList.remove("closing");
-					this.dialog.show();
-					this.dispatchEvent(new CustomEvent("open", {
-						bubbles: true,
-						composed: true
-					}));
-					this.dispatchEvent(new CustomEvent("wa-show", {
-						bubbles: true,
-						composed: true
-					}));
-					setTimeout(() => {
-						this.dispatchEvent(new CustomEvent("wa-after-show", {
-							bubbles: true,
-							composed: true
-						}));
-					}, 250);
-				} else if (changedProperties.get("open") === true) {
-					this.dispatchEvent(new CustomEvent("close", {
-						bubbles: true,
-						composed: true
-					}));
-					this.dispatchEvent(new CustomEvent("wa-hide", {
-						bubbles: true,
-						composed: true
-					}));
-					this.dialog.classList.add("closing");
-					setTimeout(() => {
-						this.dialog.classList.remove("closing");
-						if (this.dialog.open) this.dialog.close();
-						this.dispatchEvent(new CustomEvent("wa-after-hide", {
-							bubbles: true,
-							composed: true
-						}));
-					}, 300);
-				}
-			}
-		}
-		render() {
-			return b$1`
-      <div
-        class="backdrop"
-        @click=${this.handleBackdropClick}
-      ></div>
-      <dialog
-        part="dialog"
-        @cancel=${this.handleCancel}
-        @click=${this.handleClick}
-      >
-        ${!this.withoutHeader ? b$1`
-          <div
-            class="header-bar"
-            part="header-bar"
-          >
-            <div class="action-item">
-              <slot name="header-actions"></slot>
-            </div>
-            <div class="header-content" part="title">
-              <slot name="label">${this.label}</slot>
-            </div>
-            <div
-              class="close-button-container"
-              part="close-button-container"
-            >
-              <button
-                class="close-button"
-                part="close-button"
-                @click=${this.close}
-                aria-label="Close"
-              >
-                ${IconX}
-              </button>
-            </div>
-          </div>
-        ` : ""}
-        <slot class="content-slot" part="body"></slot>
-        <slot name="footer" class="footer-slot" part="footer"></slot>
-      </dialog>
-    `;
-		}
-	};
-	__decorate([n$1({
-		type: Boolean,
-		reflect: true
-	})], Drawer.prototype, "open", void 0);
-	__decorate([n$1({
-		type: String,
-		reflect: true
-	})], Drawer.prototype, "placement", void 0);
-	__decorate([n$1({
-		type: String,
-		reflect: true
-	})], Drawer.prototype, "label", void 0);
-	__decorate([n$1({
-		type: Boolean,
-		reflect: true,
-		attribute: "without-header"
-	})], Drawer.prototype, "withoutHeader", void 0);
-	__decorate([n$1({
-		type: Boolean,
-		reflect: true,
-		attribute: "light-dismiss"
-	})], Drawer.prototype, "lightDismiss", void 0);
-	__decorate([e$2("dialog")], Drawer.prototype, "dialog", void 0);
-	Drawer = __decorate([t$1("mov-drawer")], Drawer);
 	//#endregion
 	//#region src/ui/components/Dropdown.ts
 	var MovDropdown = class MovDropdown extends i$1 {
@@ -9074,7 +7984,6 @@
 		}
 		isAnyDropdownOpen() {
 			if (!this.host.shadowRoot) return false;
-			if (this.host.shadowRoot.activeElement?.tagName === "INPUT") return true;
 			const allDropdowns = this.host.shadowRoot.querySelectorAll("mov-dropdown");
 			for (const dropdown of allDropdowns) if (dropdown.open) return true;
 			return false;
@@ -9137,6 +8046,82 @@
 		}
 	};
 	//#endregion
+	//#region src/ui/events/autoscroll.ts
+	/**
+	* @file This module contains the logic for the auto-scrolling feature.
+	* It provides functions to start, stop, and intelligently pause/resume scrolling
+	* based on user interaction (e.g., manual scrolling via the mouse wheel).
+	*/
+	/**
+	* The core scrolling animation loop.
+	* It checks the current view mode to determine the scroll direction (vertical or horizontal)
+	* and scrolls the appropriate container by the amount specified in the settings.
+	* The loop continues via `requestAnimationFrame` as long as `scrollActive` is true.
+	* @internal
+	*/
+	function scroll() {
+		const chapterElement = getAppStateValue("chapter").value;
+		if (getSettingsValue("viewMode").startsWith("Fluid")) {
+			const scrollDirection = getSettingsValue("viewMode") === "FluidRTL" ? -1 : 1;
+			chapterElement?.scrollBy({
+				top: 0,
+				left: getSettingsValue("scrollHeight") * scrollDirection,
+				behavior: "smooth"
+			});
+			if (chapterElement && chapterElement.scrollLeft + chapterElement.clientWidth >= chapterElement.scrollWidth - 2) {
+				setAppStateValue("autoScroll", false);
+				logScript("Finished auto scroll");
+			}
+		} else {
+			window.scrollBy({
+				top: getSettingsValue("scrollHeight"),
+				left: 0,
+				behavior: "smooth"
+			});
+			if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight) {
+				setAppStateValue("autoScroll", false);
+				logScript("Finished auto scroll");
+			}
+		}
+		if (getAppStateValue("autoScroll")) requestAnimationFrame(scroll);
+	}
+	/**
+	* Toggles the auto-scroll feature on or off.
+	* It updates the UI state of the control button and starts or stops the `scroll` animation loop.
+	*/
+	function toggleAutoScroll() {
+		if (getAppStateValue("autoScroll")) {
+			setAppStateValue("autoScroll", false);
+			logScript("Stopped auto scroll");
+		} else {
+			setAppStateValue("autoScroll", true);
+			requestAnimationFrame(scroll);
+			logScript("Start auto scroll");
+		}
+	}
+	var resume = false;
+	var debounceAutoScroll = _.debounce(() => {
+		toggleAutoScroll();
+		resume = false;
+	}, 500);
+	/**
+	* Handles manual scroll events (e.g., from a mouse wheel) to intelligently pause and resume auto-scrolling.
+	* If auto-scroll is active, it pauses it. It then uses a debounce function to resume scrolling after the user stops.
+	*/
+	function manualScroll() {
+		if (!resume && getAppStateValue("autoScroll")) {
+			toggleAutoScroll();
+			resume = true;
+		}
+		if (resume && !getAppStateValue("autoScroll")) debounceAutoScroll();
+	}
+	/**
+	* Initializes the auto-scroll feature by attaching a throttled event listener for the `wheel` event.
+	*/
+	function autoscroll() {
+		window.addEventListener("wheel", _.throttle(manualScroll, 500));
+	}
+	//#endregion
 	//#region src/ui/events/bookmarks.ts
 	/**
 	* Removes a bookmark from the settings for a given URL.
@@ -9196,6 +8181,750 @@
 		}
 	}
 	//#endregion
+	//#region node_modules/@braintree/sanitize-url/dist/constants.js
+	var require_constants = /* @__PURE__ */ __commonJSMin(((exports) => {
+		Object.defineProperty(exports, "__esModule", { value: true });
+		exports.BLANK_URL = exports.relativeFirstCharacters = exports.whitespaceEscapeCharsRegex = exports.urlSchemeRegex = exports.ctrlCharactersRegex = exports.htmlCtrlEntityRegex = exports.htmlEntitiesRegex = exports.invalidProtocolRegex = void 0;
+		exports.invalidProtocolRegex = /^([^\w]*)(javascript|data|vbscript)/im;
+		exports.htmlEntitiesRegex = /&#(\w+)(^\w|;)?/g;
+		exports.htmlCtrlEntityRegex = /&(newline|tab);/gi;
+		exports.ctrlCharactersRegex = /[\u0000-\u001F\u007F-\u009F\u2000-\u200D\uFEFF]/gim;
+		exports.urlSchemeRegex = /^.+(:|&colon;)/gim;
+		exports.whitespaceEscapeCharsRegex = /(\\|%5[cC])((%(6[eE]|72|74))|[nrt])/g;
+		exports.relativeFirstCharacters = [".", "/"];
+		exports.BLANK_URL = "about:blank";
+	}));
+	//#endregion
+	//#region src/core/download.ts
+	var import_dist = (/* @__PURE__ */ __commonJSMin(((exports) => {
+		Object.defineProperty(exports, "__esModule", { value: true });
+		exports.sanitizeUrl = sanitizeUrl;
+		var constants_1 = require_constants();
+		function isRelativeUrlWithoutProtocol(url) {
+			return constants_1.relativeFirstCharacters.indexOf(url[0]) > -1;
+		}
+		function decodeHtmlCharacters(str) {
+			return str.replace(constants_1.ctrlCharactersRegex, "").replace(constants_1.htmlEntitiesRegex, function(match, dec) {
+				return String.fromCharCode(dec);
+			});
+		}
+		function isValidUrl(url) {
+			return URL.canParse(url);
+		}
+		function decodeURI(uri) {
+			try {
+				return decodeURIComponent(uri);
+			} catch (e) {
+				return uri;
+			}
+		}
+		function sanitizeUrl(url) {
+			if (!url) return constants_1.BLANK_URL;
+			var charsToDecode;
+			var decodedUrl = decodeURI(url.trim());
+			do {
+				decodedUrl = decodeHtmlCharacters(decodedUrl).replace(constants_1.htmlCtrlEntityRegex, "").replace(constants_1.ctrlCharactersRegex, "").replace(constants_1.whitespaceEscapeCharsRegex, "").trim();
+				decodedUrl = decodeURI(decodedUrl);
+				charsToDecode = decodedUrl.match(constants_1.ctrlCharactersRegex) || decodedUrl.match(constants_1.htmlEntitiesRegex) || decodedUrl.match(constants_1.htmlCtrlEntityRegex) || decodedUrl.match(constants_1.whitespaceEscapeCharsRegex);
+			} while (charsToDecode && charsToDecode.length > 0);
+			var sanitizedUrl = decodedUrl;
+			if (!sanitizedUrl) return constants_1.BLANK_URL;
+			if (isRelativeUrlWithoutProtocol(sanitizedUrl)) return sanitizedUrl;
+			var trimmedUrl = sanitizedUrl.trimStart();
+			var urlSchemeParseResults = trimmedUrl.match(constants_1.urlSchemeRegex);
+			if (!urlSchemeParseResults) return sanitizedUrl;
+			var urlScheme = urlSchemeParseResults[0].toLowerCase().trim();
+			if (constants_1.invalidProtocolRegex.test(urlScheme)) return constants_1.BLANK_URL;
+			var backSanitized = trimmedUrl.replace(/\\/g, "/");
+			if (urlScheme === "mailto:" || urlScheme.includes("://")) return backSanitized;
+			if (urlScheme === "http:" || urlScheme === "https:") {
+				if (!isValidUrl(backSanitized)) return constants_1.BLANK_URL;
+				var url_1 = new URL(backSanitized);
+				url_1.protocol = url_1.protocol.toLowerCase();
+				url_1.hostname = url_1.hostname.toLowerCase();
+				return url_1.toString();
+			}
+			return backSanitized;
+		}
+	})))();
+	/**
+	* Gets the file extension from a MIME type.
+	* @param {string} [mime] - The MIME type of the file.
+	* @returns {string} The corresponding file extension (e.g., 'jpg', 'png'). Defaults to 'png'.
+	*/
+	function extFromMime(mime) {
+		switch (mime) {
+			case "image/jpeg": return "jpg";
+			case "image/png": return "png";
+			case "image/webp": return "webp";
+			case "image/gif": return "gif";
+			case "image/bmp": return "bmp";
+			default: return "png";
+		}
+	}
+	/**
+	* Fetches an image from its URL and returns it as a Blob.
+	* @param page
+	*/
+	async function getBlobFromFetch(page) {
+		if (!page.src) return null;
+		try {
+			const response = await fetch(page.src);
+			if (response.ok) {
+				logScript(`Got blob for page ${page.src} from fetch`);
+				return await response.blob();
+			}
+		} catch (error) {
+			logScript(`Failed to get blob for page ${page.src} from fetch`, error);
+		}
+		if (typeof GM_xmlhttpRequest !== "undefined") return new Promise((resolve) => {
+			GM_xmlhttpRequest({
+				method: "GET",
+				url: page.src,
+				responseType: "blob",
+				onload: (response) => {
+					if (response.status === 200) {
+						logScript(`Got blob for page ${page.src} from GM_xmlhttpRequest`);
+						resolve(response.response);
+					} else {
+						logScript(`Failed to get blob for page ${page.src} from GM_xmlhttpRequest`, response.statusText);
+						resolve(null);
+					}
+				},
+				onerror: (error) => {
+					logScript(`Failed to get blob for page ${page.src} from GM_xmlhttpRequest`, error);
+					resolve(null);
+				}
+			});
+		});
+		return null;
+	}
+	/**
+	* Draws an image onto a canvas and returns it as a Blob.
+	* @param page
+	*/
+	async function getBlobFromCanvas(page) {
+		const img = page.ref?.value;
+		if (!img) return null;
+		try {
+			const canvas = document.createElement("canvas");
+			const ctx = canvas.getContext("2d");
+			if (ctx) {
+				canvas.width = img.naturalWidth;
+				canvas.height = img.naturalHeight;
+				ctx.drawImage(img, 0, 0);
+				return await new Promise((resolve) => {
+					canvas.toBlob((blob) => {
+						if (blob) logScript(`Got blob for page ${page.src} from canvas`);
+						resolve(blob);
+					}, "image/png", 1);
+				});
+			}
+		} catch (e) {
+			logScript(`Failed to get blob for page ${page.src} from canvas`, e);
+		}
+		return null;
+	}
+	/**
+	* Tries to get the image blob from cache, fetch or canvas.
+	* @param page
+	*/
+	async function getImageBlob(page) {
+		if (page.blob) {
+			logScript(`Got blob for page ${page.src} from cache`);
+			return page.blob;
+		}
+		const blob = await getBlobFromFetch(page) || await getBlobFromCanvas(page);
+		if (!blob) logScript(`Failed to get blob for page ${page.src}`);
+		return blob;
+	}
+	/**
+	* Generates a zip file from the images stored in the application state and initiates a download.
+	* The zip file is named after the manga title.
+	* @returns {Promise<void>} A promise that resolves when the zip generation and download process is initiated.
+	*/
+	async function generateZip() {
+		setAppStateValue("download", "working");
+		const zip = new JSZip();
+		const images = getAppStateValue("images") ?? {};
+		const manga = getAppStateValue("manga");
+		const total = manga?.pages ?? 0;
+		const digits = Math.floor(Math.log10(total || 1)) + 1;
+		const imageEntries = _.sortBy(_.entries(images), ([key]) => Number(key));
+		const failedDownloads = [];
+		const updateProgress = (current) => {
+			setAppStateValue("dialog", {
+				open: true,
+				title: getLocaleString("BUTTON_DOWNLOAD"),
+				content: b$1`
+        <div style='display: flex; flex-direction: column; gap: 10px;'>
+          <p>${getLocaleString("DOWNLOAD_PROGRESS").replace("##num##", current.toString()).replace("##total##", total.toString())}</p>
+          <progress value='${current}' max='${total}' style='width: 100%; height: 20px;'></progress>
+        </div>
+      `,
+				footer: b$1`
+        <mov-button @click=${() => setAppStateValue("download", "cancelled")}>
+          ${getLocaleString("CANCEL")}
+        </mov-button>
+      `
+			});
+		};
+		updateProgress(0);
+		let count = 0;
+		for (const [key, page] of imageEntries) {
+			if (getAppStateValue("download") === "cancelled") {
+				logScript("Download cancelled");
+				setAppStateValue("dialog", null);
+				setAppStateValue("download", void 0);
+				return;
+			}
+			try {
+				const blob = await getImageBlob(page);
+				if (blob) {
+					const ext = extFromMime(blob.type);
+					const name = `Page-${Number(key).toString().padStart(digits, "0")}.${ext}`;
+					logScript(`${name} Added to Zip from Blob`);
+					zip.file(name, blob, {
+						createFolders: true,
+						compression: "DEFLATE"
+					});
+				} else failedDownloads.push(page.src ?? key);
+			} catch (error) {
+				logScript(`Error processing page ${key}`, error);
+				failedDownloads.push(page.src ?? key);
+			} finally {
+				count += 1;
+				updateProgress(count);
+			}
+		}
+		setAppStateValue("dialog", {
+			open: true,
+			title: getLocaleString("BUTTON_DOWNLOAD"),
+			content: b$1`
+      <div style='display: flex; flex-direction: column; gap: 10px;'>
+        <p>${getLocaleString("GENERATING_ZIP")}</p>
+        <progress style='width: 100%; height: 20px;'></progress>
+      </div>
+    `,
+			footer: b$1``
+		});
+		if (failedDownloads.length > 0) {
+			logScript("Some images failed to download:", failedDownloads);
+			zip.file("failed_pages.txt", failedDownloads.join("\n"));
+		}
+		logScript("Generating Zip");
+		zip.generateAsync({ type: "blob" }).then((content) => {
+			logScript("Download Ready");
+			const zipName = `${manga?.title ?? document.title}.zip`;
+			window.saveAs(content, zipName, { autoBom: false });
+			if (failedDownloads.length > 0) setAppStateValue("dialog", {
+				open: true,
+				title: getLocaleString("DOWNLOAD_INCOMPLETE"),
+				icon: "warning",
+				content: b$1`<p>${getLocaleString("DOWNLOAD_INCOMPLETE_MESSAGE")}</p>`,
+				footer: b$1`<mov-button @click=${() => setAppStateValue("dialog", null)}>
+            ${getLocaleString("CLOSE")}
+          </mov-button>`
+			});
+			else setAppStateValue("dialog", null);
+		}).catch((err) => {
+			logScript("Error generating zip", err);
+			setAppStateValue("dialog", {
+				open: true,
+				title: getLocaleString("WARNING"),
+				icon: "error",
+				content: b$1`<p>Error generating zip: ${err.message}</p>`,
+				footer: b$1`<mov-button @click=${() => setAppStateValue("dialog", null)}>
+          ${getLocaleString("CLOSE")}
+        </mov-button>`
+			});
+		}).finally(() => {
+			setAppStateValue("download", void 0);
+		});
+	}
+	//#endregion
+	//#region src/ui/events/globals.ts
+	/**
+	* Event handler to initiate the download of the chapter as a ZIP file.
+	* It checks if a download is already in progress to prevent multiple downloads.
+	*/
+	function buttonStartDownload() {
+		if (getAppStateValue("download") === "working") return;
+		logScript("Downloading Chapter");
+		generateZip().catch((err) => logScript("Error downloading chapter", err));
+	}
+	/**
+	* Event handler to toggle the visibility of the individual page controls globally.
+	*/
+	function buttonGlobalHideImageControls() {
+		changeSettingsValue("hidePageControls", (b) => !b);
+	}
+	/**
+	* Event handler for clickable elements that should redirect the browser.
+	* It handles normal clicks, as well as Ctrl+Click and middle-mouse clicks for opening in a new tab.
+	* It also includes a special case for the 'series' link to navigate back in history.
+	* @param {Event} event - The click event.
+	*/
+	function buttonRedirectURL(event) {
+		const element = event.currentTarget || event.target;
+		const url = element.getAttribute("value") ?? element.getAttribute("href");
+		if (event.button !== 1 && !event.ctrlKey) {
+			if (url && url !== "#") window.location.href = (0, import_dist.sanitizeUrl)(url);
+			else if (element.id === "series") {
+				if (isStandalone()) window.location.href = window.location.pathname;
+				else window.history.back();
+			}
+		}
+	}
+	//#endregion
+	//#region src/ui/events/options.ts
+	/**
+	* Event handler to change the settings scope between global and site-specific (local).
+	* @param {Event} event - The change event from the scope selector.
+	*/
+	function changeSettingsScope(event) {
+		const scope = event.currentTarget.value;
+		toggleLocalSettings(scope === "true");
+	}
+	/**
+	* Event handler to change and save the application's language.
+	* @param {Event} event - The change event from the locale selector.
+	*/
+	function changeLocale(event) {
+		const locale = event.currentTarget.value;
+		saveSettingsValue("locale", locale);
+	}
+	/**
+	* Event handler to change and save the default load mode for the viewer.
+	* @param {Event} event - The change event from the load mode selector.
+	*/
+	function changeLoadMode(event) {
+		const mode = event.currentTarget.value;
+		saveSettingsValue("loadMode", mode);
+	}
+	/**
+	* Event handler to toggle and save the 'fit width if oversized' setting.
+	* @param {Event} event - The change event from the checkbox.
+	*/
+	function checkFitWidthOversize(event) {
+		const checked = event.detail.checked;
+		saveSettingsValue("fitWidthIfOversize", checked);
+	}
+	/**
+	* Event handler to change and save the navigation bar's type/position.
+	* @param {Event} event - The change event from the navbar type selector.
+	*/
+	function changeNavbarType(event) {
+		const navbarType = event.currentTarget.value;
+		saveSettingsValue("navbar", navbarType);
+	}
+	/**
+	* Event handler to toggle and save the 'auto download' setting. Shows an informational popup when enabled.
+	* @param {Event} event - The change event from the checkbox.
+	*/
+	function checkAutoDownload(event) {
+		const checked = event.detail.checked;
+		saveSettingsValue("downloadZip", checked);
+		if (checked) showInfoDialog({
+			title: getLocaleString("ATTENTION"),
+			html: getLocaleString("AUTO_DOWNLOAD"),
+			timer: 1e4,
+			icon: "info"
+		});
+	}
+	/**
+	* Event handler to toggle and save the 'lazy load' setting. Shows a warning popup when enabled.
+	* @param {Event} event - The change event from the checkbox.
+	*/
+	function checkLazyLoad(event) {
+		const checked = event.detail.checked;
+		saveSettingsValue("lazyLoadImages", checked);
+		if (checked) showInfoDialog({
+			title: getLocaleString("WARNING"),
+			html: getLocaleString("LAZY_LOAD"),
+			icon: "warning"
+		});
+	}
+	/**
+	* Event handler to change and save the lazy load starting page.
+	* @param {Event} event - The change event from the range input.
+	*/
+	function changeLazyStart(event) {
+		const target = event.detail.value;
+		saveSettingsValue("lazyStart", typeof target === "string" ? parseInt(target, 10) : target);
+	}
+	/**
+	* Event handler to change and save the page loading speed. Shows a warning for high speeds.
+	* @param {Event} event - The change event from the select input.
+	*/
+	function changeLoadSpeed(event) {
+		const speed = event.currentTarget.value;
+		saveSettingsValue("loadSpeed", speed);
+		if (["Extreme", "All"].includes(speed)) showInfoDialog({
+			title: getLocaleString("SPEED_WARNING"),
+			html: getLocaleString("SPEED_WARNING_MESSAGE"),
+			icon: "warning"
+		});
+	}
+	/**
+	* Event handler to change and save the zoom step value.
+	* @param {Event} event - The change event from the range input.
+	*/
+	function changeZoomStep(event) {
+		const target = event.detail.value;
+		saveSettingsValue("zoomStep", typeof target === "string" ? parseInt(target, 10) : target);
+	}
+	/**
+	* Event handler to change and save the minimum zoom value. Also injects a stylesheet to apply the rule.
+	* @param {Event} event - The input event from the range input.
+	*/
+	function changeMinZoom(event) {
+		const target = event.detail.value;
+		const min = typeof target === "string" ? parseInt(target, 10) : target;
+		replaceStyleSheet("MinZoom", `#MangaOnlineViewer .PageContent .PageImg {min-width: ${min}vw;}`);
+		saveSettingsValue("minZoom", min);
+	}
+	/**
+	* Event handler to toggle and save the 'hide page controls' setting.
+	* @param {Event} event - The change event from the checkbox.
+	*/
+	function checkHideImageControls(event) {
+		const checked = event.detail.checked;
+		saveSettingsValue("hidePageControls", checked);
+	}
+	/**
+	* Event handler to change and save the header behavior type.
+	* @param {Event} event - The change event from the header type selector.
+	*/
+	function changeHeaderType(event) {
+		const headerType = event.currentTarget.value;
+		saveSettingsValue("header", headerType);
+	}
+	/**
+	* Event handler to change and save the auto-scroll speed.
+	* @param {Event} event - The change event from the range input.
+	*/
+	function changeScrollHeight(event) {
+		const target = event.detail.value;
+		saveSettingsValue("scrollHeight", typeof target === "string" ? parseInt(target, 10) : target);
+	}
+	function changeAutoScrollSpeed(sign) {
+		changeSettingsValue("scrollHeight", (v) => {
+			const speed = v + sign * 25;
+			if (speed <= 0) return 0;
+			const max = Math.ceil(window.innerHeight / 200) * 100;
+			if (speed >= max) return max;
+			return speed;
+		});
+	}
+	/**
+	* Event handler to change and save the device mode. Also updates the effective device in the app state.
+	* @param {Event} event - The change event from the device mode selector.
+	*/
+	function changeDeviceMode(event) {
+		const mode = event.currentTarget.value;
+		saveSettingsValue("deviceMode", mode);
+		setAppStateValue("device", getEffectiveDevice(mode));
+	}
+	//#endregion
+	//#region src/ui/events/zoom.ts
+	function calculatePageZoom(page, mode = getSettingsValue("zoomMode"), value = getSettingsValue("zoomValue")) {
+		if (mode === "width") {
+			page.width = window.innerWidth;
+			page.height = void 0;
+		} else if (mode === "height") {
+			page.width = void 0;
+			page.height = window.innerHeight - 52;
+		} else if (mode === "percent") {
+			const width = page.naturalWidth ?? page.ref?.value?.naturalWidth;
+			page.width = width ? width * (value / 100) : void 0;
+			page.height = void 0;
+		}
+		return page;
+	}
+	/**
+	* Applies a new zoom level to the viewer. This function updates the application's reactive state,
+	* which in turn causes the images to re-render with the new zoom settings.
+	* @param {ZoomMode} [mode=getSettingsValue('zoomMode')] - The zoom mode to apply ('percent', 'width', or 'height').
+	* @param {number} [value=getSettingsValue('zoomValue')] - The zoom value (e.g., a percentage).
+	*/
+	function applyZoom(mode = getSettingsValue("zoomMode"), value = getSettingsValue("zoomValue")) {
+		logScript("Zoom", mode, value);
+		setSettingsValue("zoomMode", mode);
+		setSettingsValue("zoomValue", value);
+		if (mode === "height") setAppStateValue("scrollToPage", getAppStateValue("currentPage"));
+		else refreshSettings("header");
+		const images = getAppStateValue("images");
+		const manga = getAppStateValue("manga");
+		const newImages = {};
+		for (let i = manga?.begin ?? 1; i <= (manga?.pages ?? 1); i++) newImages[i] = calculatePageZoom({ ...images?.[i] }, mode, value);
+		setAppStateValue("images", newImages);
+	}
+	/**
+	* Returns an event handler function that changes the global zoom settings.
+	* @param {ZoomMode} mode - The zoom mode to set.
+	* @param {number} [value=getSettingsValue('zoomValue')] - The zoom value to set.
+	* @returns {() => void} An event handler function.
+	*/
+	function changeGlobalZoom(mode, value = getSettingsValue("zoomValue")) {
+		return () => {
+			applyZoom(mode, value);
+		};
+	}
+	/**
+	* Returns an event handler function that changes the zoom by a predefined step.
+	* @param {number} [sign=1] - The direction of the zoom change (1 for zoom in, -1 for zoom out).
+	* @returns {() => void} An event handler function.
+	*/
+	function changeZoomByStep(sign = 1) {
+		return () => {
+			const ratio = getSettingsValue("zoomValue") + sign * getSettingsValue("zoomStep");
+			if (ratio > 0 && ratio < 500) applyZoom("percent", ratio);
+		};
+	}
+	/**
+	* Event handler to change and persist the default zoom mode from a settings panel.
+	* @param {Event} event - The change event from the input control.
+	*/
+	function changeDefaultZoomMode(event) {
+		const target = event.currentTarget.value;
+		saveSettingsValue("zoomMode", target);
+	}
+	/**
+	* Event handler to change and persist the default zoom value from a settings panel.
+	* @param {Event} event - The change event from the range input.
+	*/
+	function changeDefaultZoomValue(event) {
+		const target = event.detail.value;
+		const value = typeof target === "string" ? parseInt(target, 10) : target;
+		saveSettingsValue("zoomValue", value);
+		applyZoom("percent", value);
+	}
+	/**
+	* Event handler for the main zoom slider in the header to change the current zoom percentage.
+	* @param {Event} event - The input event from the range slider.
+	*/
+	function changeZoom(event) {
+		const target = event.detail.value;
+		applyZoom("percent", typeof target === "string" ? parseInt(target, 10) : target);
+	}
+	//#endregion
+	//#region src/ui/events/viewmode.ts
+	/**
+	* Returns a function that updates the current view mode in the application state.
+	* When switching to a 'Fluid' mode, it also enforces specific zoom and header settings for a better experience.
+	* When switching away from a 'Fluid' mode, it reverts those settings to their original values.
+	* @param {ViewMode} mode - The view mode to switch to.
+	* @returns {() => void} A function to be used as an event handler.
+	*/
+	function updateViewMode(mode) {
+		return () => {
+			setSettingsValue("viewMode", mode);
+			if ([
+				"FluidLTR",
+				"FluidRTL",
+				"Book",
+				"Manga"
+			].includes(mode)) {
+				setSettingsValue("zoomMode", "height");
+				setSettingsValue("header", "click");
+				applyZoom("height");
+			} else {
+				refreshSettings("zoomMode");
+				refreshSettings("zoomValue");
+				refreshSettings("header");
+			}
+			applyZoom();
+		};
+	}
+	/**
+	* Event handler to change and persist the default view mode from the settings panel.
+	* It saves the new mode and then applies it to the current session.
+	* @param {Event} event - The change event from the view mode selector.
+	*/
+	function changeDefaultViewMode(event) {
+		const mode = event.currentTarget.value;
+		saveSettingsValue("viewMode", mode);
+		updateViewMode(mode)();
+	}
+	//#endregion
+	//#region src/ui/events/keybindings.ts
+	/**
+	* Handles the logic for scrolling the page up or down.
+	* The behavior changes based on the current view and zoom modes to provide an intuitive experience.
+	* @internal
+	* @param {1 | -1} sign - The direction of the scroll (-1 for up, 1 for down).
+	*/
+	function scrollFluid(sign) {
+		const scrollDirection = getSettingsValue("viewMode") === "FluidRTL" ? -1 : 1;
+		getAppStateValue("chapter").value?.scrollBy({
+			left: .8 * window.innerWidth * sign * scrollDirection,
+			behavior: "smooth"
+		});
+	}
+	function scrollPage(sign) {
+		const target = getAppStateValue("currentPage") + sign;
+		if (target < 0) setAppStateValue("scrollToPage", 0);
+		else if (target > (getAppStateValue("manga")?.pages ?? 1)) {} else setAppStateValue("scrollToPage", target);
+	}
+	function scrollVertical(sign) {
+		window.scrollBy({
+			top: .8 * window.innerHeight * sign,
+			behavior: "smooth"
+		});
+	}
+	function scrollBook(sign) {
+		const currentPage = getAppStateValue("currentPage");
+		const manga = getAppStateValue("manga");
+		if (!manga) return;
+		const images = getAppStateValue("images") ?? {};
+		const begin = manga.begin ?? 1;
+		const pages = manga.pages ?? 1;
+		const isStartOfRow = (index) => {
+			if (index < begin || index > pages) return false;
+			if (images[index]?.doublePage) return true;
+			let singlePageCount = 0;
+			for (let i = index - 1; i >= begin; i--) {
+				if (images[i]?.doublePage) break;
+				singlePageCount++;
+			}
+			return singlePageCount % 2 === 0;
+		};
+		let target;
+		if (sign === 1) {
+			target = currentPage + 1;
+			while (target <= pages && !isStartOfRow(target)) target++;
+		} else if (!isStartOfRow(currentPage)) {
+			target = currentPage;
+			while (target > begin && !isStartOfRow(target)) target--;
+		} else {
+			target = currentPage - 1;
+			while (target > begin && !isStartOfRow(target)) target--;
+		}
+		if (target < begin) setAppStateValue("scrollToPage", 0);
+		else if (target > pages) setAppStateValue("scrollToPage", pages);
+		else setAppStateValue("scrollToPage", target);
+	}
+	function doScrolling(sign) {
+		const viewMode = getSettingsValue("viewMode");
+		const zoomMode = getSettingsValue("zoomMode");
+		logScript("Scrolling view", viewMode, "zoom", zoomMode, "sign", sign);
+		if (viewMode.match(/^(Book|Manga)$/) && zoomMode === "height") scrollBook(sign);
+		else if (viewMode.startsWith("Fluid")) scrollFluid(sign);
+		else if (zoomMode === "height") scrollPage(sign);
+		else scrollVertical(sign);
+	}
+	/**
+	* Redirects the browser to a given URL.
+	* If the URL is null, undefined, or '#', it navigates back in the browser history.
+	* @param type
+	*/
+	function redirectUrl(type) {
+		const url = getAppStateValue("manga")?.[type];
+		if (url && url !== "#") window.location.href = (0, import_dist.sanitizeUrl)(url);
+		else if (type === "series") {
+			if (isStandalone()) window.location.href = window.location.pathname;
+			else window.history.back();
+		}
+	}
+	/**
+	* A mapping of keybinding identifiers to their corresponding action functions.
+	* @internal
+	*/
+	var actions = {
+		SCROLL_UP() {
+			doScrolling(-1);
+		},
+		SCROLL_DOWN() {
+			doScrolling(1);
+		},
+		NEXT_CHAPTER() {
+			redirectUrl("next");
+		},
+		PREVIOUS_CHAPTER() {
+			redirectUrl("prev");
+		},
+		RETURN_CHAPTER_LIST() {
+			redirectUrl("series");
+		},
+		ENLARGE() {
+			changeZoomByStep(1)();
+		},
+		REDUCE() {
+			changeZoomByStep(-1)();
+		},
+		RESTORE() {
+			changeGlobalZoom("percent", 100)();
+		},
+		FIT_WIDTH() {
+			changeGlobalZoom("width")();
+		},
+		FIT_HEIGHT() {
+			changeGlobalZoom("height")();
+		},
+		SETTINGS() {
+			changeAppStateValue("panel", (p) => p === "none" ? "settings" : "none");
+		},
+		VIEW_MODE_WEBCOMIC() {
+			updateViewMode("WebComic")();
+		},
+		VIEW_MODE_VERTICAL() {
+			updateViewMode("Vertical")();
+		},
+		VIEW_MODE_LEFT() {
+			updateViewMode("FluidRTL")();
+		},
+		VIEW_MODE_RIGHT() {
+			updateViewMode("FluidLTR")();
+		},
+		VIEW_MODE_GALLERY() {
+			updateViewMode("Gallery")();
+		},
+		SCROLL_START() {
+			toggleAutoScroll();
+		},
+		INCREASE_SPEED() {
+			changeAutoScrollSpeed(1);
+		},
+		DECREASE_SPEED() {
+			changeAutoScrollSpeed(-1);
+		},
+		TOGGLE_CONTROLS() {
+			changeSettingsValue("hidePageControls", (b) => !b);
+		},
+		GO_TO_PAGE() {
+			window.dispatchEvent(new CustomEvent("mov-focus-goto-page"));
+		}
+	};
+	/**
+	* Initializes the keybinding system.
+	* It first unbinds all existing hotkeys to prevent conflicts, then re-binds them
+	* based on the current user settings. Each keybinding is throttled to prevent rapid firing.
+	*/
+	function keybindings() {
+		document.onkeydown = null;
+		document.onkeyup = null;
+		window.onkeydown = null;
+		window.onkeyup = null;
+		window.onload = null;
+		document.body.onload = null;
+		hotkeys.unbind();
+		_.keys(getSettingsValue("keybinds")).forEach((key) => {
+			hotkeys(getSettingsValue("keybinds")[key]?.join(",") ?? "", _.throttle((event) => {
+				if (getAppStateValue("panel") === "keybindingsEditor") return;
+				if (event.composedPath().some((el) => el instanceof HTMLElement && [
+					"INPUT",
+					"TEXTAREA",
+					"SELECT"
+				].includes(el.tagName))) return;
+				event.preventDefault();
+				event.stopImmediatePropagation();
+				event.stopPropagation();
+				actions[key]();
+			}, 100));
+		});
+	}
+	//#endregion
 	//#region src/ui/events/panels.ts
 	/**
 	* Event handler to close any currently open panel by setting the application state.
@@ -9240,7 +8969,7 @@
 	}
 	//#endregion
 	//#region src/ui/styles/header.css?inline
-	var header_default = "#Header {\r\n  display: flex;\r\n  justify-content: space-around;\r\n  align-items: center;\r\n  flex-flow: row nowrap;\r\n  gap: 10px;\r\n  padding: 0 20px;\r\n  transition: transform 0.3s ease-in;\r\n  position: sticky;\r\n  top: 0;\r\n  left: 0;\r\n  right: 0;\r\n  background-color: var(--theme-background-color);\r\n  box-shadow: 0 0 25px rgba(0, 0, 0, 0.5);\r\n  z-index: 900;\r\n}\r\n\r\n#Header.click {\r\n  padding-left: 60px;\r\n}\r\n\r\n@keyframes headroom {\r\n  from {\r\n    transform: translateY(-100%);\r\n  }\r\n  to {\r\n    transform: translateY(0%);\r\n  }\r\n}\r\n\r\n#Header:not(.visible, .headroom-top, .fixed, .simple) {\r\n  animation: headroom 0.3s ease-in reverse;\r\n  transform: translateY(-100%);\r\n  position: sticky;\r\n  top: 0;\r\n}\r\n\r\n#Header.scroll.headroom-hide:not(.visible) {\r\n  animation: none;\r\n  transform: translateY(-100%);\r\n  position: sticky;\r\n  top: 0;\r\n}\r\n\r\n#Header.scroll.headroom-show,\r\n#Header.headroom-end,\r\n#Header.visible {\r\n  animation: headroom 0.3s ease-in;\r\n  transform: translateY(0%);\r\n  position: sticky;\r\n  top: 0;\r\n}\r\n\r\n#Header.headroom-top {\r\n  animation: none;\r\n}\r\n\r\n#Header.fixed {\r\n  position: sticky;\r\n  animation: none;\r\n  top: 0;\r\n  transform: translateY(0%);\r\n}\r\n\r\n#Header.simple {\r\n  position: static;\r\n  animation: none;\r\n  top: 0;\r\n  transform: translateY(0%);\r\n}\r\n\r\n#menu {\r\n  position: fixed;\r\n  z-index: 1;\r\n  color: var(--theme-body-text-color);\r\n  height: 40px;\r\n  width: 40px;\r\n}\r\n\r\n#menu:not(.click),\r\n#menu.hide {\r\n  display: none;\r\n}\r\n\r\n#menu.click {\r\n  z-index: 901;\r\n  top: 25px;\r\n  left: 5px;\r\n  opacity: 0.8;\r\n}\r\n\r\n#Toolbar {\r\n  order: 1;\r\n}\r\n\r\n#GlobalFunctions {\r\n  order: 4;\r\n}\r\n\r\n#ViewerTitle {\r\n  order: 2;\r\n  display: flex;\r\n  justify-content: center;\r\n}\r\n\r\n#GoToPageControl {\r\n  order: 3;\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 4px;\r\n  padding: 4px 6px;\r\n}\r\n\r\n#GoToPageInput {\r\n  width: 56px;\r\n  padding: 4px 6px;\r\n  border-radius: 4px;\r\n  border: 1px solid var(--theme-border-color);\r\n  background-color: var(--theme-hightlight-color);\r\n  color: var(--theme-text-color);\r\n  font-size: 14px;\r\n  text-align: center;\r\n  box-sizing: border-box;\r\n}\r\n\r\n#GoToPageInput:focus {\r\n  outline: 2px solid var(--mov-color-fill-loud);\r\n  outline-offset: 1px;\r\n}\r\n\r\n#GoToPageTotal {\r\n  font-size: 14px;\r\n  white-space: nowrap;\r\n  opacity: 0.85;\r\n}\r\n\r\n#ZoomControl {\r\n  order: 3;\r\n  display: flex;\r\n  align-items: center;\r\n  flex-direction: column;\r\n  gap: 3px;\r\n  padding: 10px 5px;\r\n  min-width: 100px;\r\n}\r\n\r\n#MangaTitle {\r\n  padding: 2px;\r\n  margin: 0;\r\n  font-size: 19px;\r\n  font-weight: 400;\r\n  word-wrap: anywhere;\r\n  white-space: nowrap;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n  min-width: 200px;\r\n  max-width: 40vw;\r\n}\r\n";
+	var header_default = "#Header {\r\n  display: flex;\r\n  justify-content: space-around;\r\n  align-items: center;\r\n  flex-flow: row nowrap;\r\n  gap: 10px;\r\n  padding: 0 20px;\r\n  transition: transform 0.3s ease-in;\r\n  position: sticky;\r\n  top: 0;\r\n  left: 0;\r\n  right: 0;\r\n  background-color: var(--theme-background-color);\r\n  box-shadow: 0 0 25px rgba(0, 0, 0, 0.5);\r\n  z-index: 900;\r\n}\r\n\r\n#Header.click {\r\n  padding-left: 60px;\r\n}\r\n\r\n@keyframes headroom {\r\n  from {\r\n    transform: translateY(-100%);\r\n  }\r\n  to {\r\n    transform: translateY(0%);\r\n  }\r\n}\r\n\r\n#Header:not(.visible, .headroom-top, .fixed, .simple) {\r\n  animation: headroom 0.3s ease-in reverse;\r\n  transform: translateY(-100%);\r\n  position: sticky;\r\n  top: 0;\r\n}\r\n\r\n#Header.scroll.headroom-hide:not(.visible) {\r\n  animation: none;\r\n  transform: translateY(-100%);\r\n  position: sticky;\r\n  top: 0;\r\n}\r\n\r\n#Header.scroll.headroom-show,\r\n#Header.headroom-end,\r\n#Header.visible {\r\n  animation: headroom 0.3s ease-in;\r\n  transform: translateY(0%);\r\n  position: sticky;\r\n  top: 0;\r\n}\r\n\r\n#Header.headroom-top {\r\n  animation: none;\r\n}\r\n\r\n#Header.fixed {\r\n  position: sticky;\r\n  animation: none;\r\n  top: 0;\r\n  transform: translateY(0%);\r\n}\r\n\r\n#Header.simple {\r\n  position: static;\r\n  animation: none;\r\n  top: 0;\r\n  transform: translateY(0%);\r\n}\r\n\r\n#menu {\r\n  position: fixed;\r\n  z-index: 1;\r\n  color: var(--theme-body-text-color);\r\n  height: 40px;\r\n  width: 40px;\r\n}\r\n\r\n#menu:not(.click),\r\n#menu.hide {\r\n  display: none;\r\n}\r\n\r\n#menu.click {\r\n  z-index: 901;\r\n  top: 25px;\r\n  left: 5px;\r\n  opacity: 0.8;\r\n}\r\n\r\n#Toolbar {\r\n  order: 1;\r\n}\r\n\r\n#GlobalFunctions {\r\n  order: 4;\r\n}\r\n\r\n#ViewerTitle {\r\n  order: 2;\r\n  display: flex;\r\n  justify-content: center;\r\n}\r\n\r\n#ZoomControl {\r\n  order: 3;\r\n  display: flex;\r\n  align-items: center;\r\n  flex-direction: column;\r\n  gap: 3px;\r\n  padding: 10px 5px;\r\n  min-width: 100px;\r\n}\r\n\r\n#MangaTitle {\r\n  padding: 2px;\r\n  margin: 0;\r\n  font-size: 19px;\r\n  font-weight: 400;\r\n  word-wrap: anywhere;\r\n  white-space: nowrap;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n  min-width: 200px;\r\n  max-width: 40vw;\r\n}\r\n";
 	//#endregion
 	//#region src/ui/styles/media.css?inline
 	var media_default = "#Header.mobile,\r\n#Header.tablet {\r\n  display: flex;\r\n  flex-direction: row;\r\n  flex-wrap: wrap;\r\n  gap: 0;\r\n  justify-content: center;\r\n}\r\n\r\n.mobile #ViewerTitle,\r\n.tablet #ViewerTitle {\r\n  order: 4;\r\n  min-height: auto;\r\n}\r\n\r\n.mobile #GlobalFunctions,\r\n.tablet #GlobalFunctions {\r\n  order: 2;\r\n}\r\n\r\n.mobile #Toolbar,\r\n.tablet #Toolbar {\r\n  order: 1;\r\n}\r\n\r\n#Header.mobile {\r\n  flex-direction: row;\r\n  flex-wrap: wrap;\r\n  justify-content: center;\r\n  align-items: center;\r\n}\r\n\r\n#Header.mobile.click + #Chapter:not(.webcomic, .vertical) {\r\n  position: sticky;\r\n}\r\n\r\n.tablet #MangaTitle,\r\n.mobile #MangaTitle {\r\n  max-width: 90vw;\r\n}\r\n\r\n.mobile #ViewerTitle {\r\n  order: 3;\r\n  margin-top: 0;\r\n  height: auto;\r\n  padding: 0;\r\n}\r\n\r\n.mobile #GlobalFunctions,\r\n.tablet #GlobalFunctions {\r\n  order: 2;\r\n}\r\n\r\n.mobile .PageFunctions {\r\n  padding: 0;\r\n}\r\n\r\n.mobile .PageFunctions .PageButton.Bookmark {\r\n  opacity: 1;\r\n}\r\n\r\n.mobile #GlobalFunctions #ZoomSlider,\r\n.tablet #GlobalFunctions #ZoomSlider,\r\n.mobile .PageFunctions .PageButton:not(.Bookmark),\r\n.tablet #Counters,\r\n.mobile #ZoomControl,\r\n.mobile #ZoomDropdown,\r\n.mobile #ViewDropdown,\r\n.mobile #FileDropdown :where(:nth-child(3), :nth-child(4)),\r\n.mobile #BookMode,\r\n.mobile #MangaMode,\r\n.tablet #BookMode,\r\n.tablet #MangaMode {\r\n  display: none;\r\n}\r\n";
@@ -9257,53 +8986,8 @@
 		}
 		constructor() {
 			super();
-			this.pageInputValue = null;
-			this.handleFocusGoToPage = () => {
-				this.headroomController.headerVisible = true;
-				this.requestUpdate();
-				this.updateComplete.then(() => {
-					if (this.goToPageInput) {
-						this.goToPageInput.focus();
-						this.goToPageInput.select();
-					}
-				});
-			};
 			this.headroomController = new HeadroomController(this);
 			this.titleController = new TitleController(this);
-		}
-		connectedCallback() {
-			super.connectedCallback();
-			window.addEventListener("mov-focus-goto-page", this.handleFocusGoToPage);
-		}
-		disconnectedCallback() {
-			super.disconnectedCallback();
-			window.removeEventListener("mov-focus-goto-page", this.handleFocusGoToPage);
-		}
-		handlePageInputFocus(event) {
-			const input = event.currentTarget;
-			this.pageInputValue = input.value;
-			input.select();
-		}
-		handlePageInput(event) {
-			this.pageInputValue = event.currentTarget.value;
-		}
-		handlePageInputBlur() {
-			this.pageInputValue = null;
-		}
-		handlePageKeydown(event) {
-			event.stopPropagation();
-			if (event.key === "Escape") {
-				this.pageInputValue = null;
-				event.currentTarget.blur();
-			}
-		}
-		submitGoToPage(event) {
-			event?.preventDefault();
-			const raw = this.pageInputValue ?? this.goToPageInput?.value ?? "";
-			const parsed = parseInt(raw, 10);
-			if (Number.isFinite(parsed)) goToPage(parsed);
-			this.pageInputValue = null;
-			this.goToPageInput?.blur();
 		}
 		updated(changedProperties) {
 			super.updated(changedProperties);
@@ -9628,39 +9312,6 @@
             ${this.titleController.value ?? this.manga.title}
           </h1>
         </div>
-        <form
-          id="GoToPageControl"
-          @submit=${this.submitGoToPage}
-        >
-          <input
-            id="GoToPageInput"
-            type="number"
-            inputmode="numeric"
-            min="${this.manga.begin ?? 1}"
-            max="${this.manga.pages}"
-            .value=${this.pageInputValue ?? String(getAppStateValue("currentPage") || (this.manga.begin ?? 1))}
-            title="${getLocaleString("GO_TO_PAGE")}${keybinds.GO_TO_PAGE?.length ? ` (${keybinds.GO_TO_PAGE.join(" / ")})` : ""}"
-            aria-label="${getLocaleString("GO_TO_PAGE")}"
-            @focus=${this.handlePageInputFocus}
-            @input=${this.handlePageInput}
-            @blur=${this.handlePageInputBlur}
-            @keydown=${this.handlePageKeydown}
-          />
-          <span id="GoToPageTotal">/ ${this.manga.pages}</span>
-          <mov-button
-            id="GoToPageButton"
-            type="button"
-            size="small"
-            title="${getLocaleString("GO_TO_PAGE")}"
-            @mousedown=${(e) => e.preventDefault()}
-            @click=${this.submitGoToPage}
-          >
-            <mov-icon
-              name="IconArrowBigRight"
-              size="14px"
-            ></mov-icon>
-          </mov-button>
-        </form>
         <div id="ZoomControl">
           <output id="ZoomVal">
             Zoom:
@@ -9681,9 +9332,7 @@
 		}
 	};
 	__decorate([e$2("#MangaTitle")], Header.prototype, "mangaTitleElement", void 0);
-	__decorate([e$2("#GoToPageInput")], Header.prototype, "goToPageInput", void 0);
 	__decorate([n$1({ type: Object })], Header.prototype, "manga", void 0);
-	__decorate([r$1()], Header.prototype, "pageInputValue", void 0);
 	Header = __decorate([t$1("reader-header"), (0, import_lib.useStores)(settings, locale, appState)], Header);
 	//#endregion
 	//#region src/ui/styles/bookmarks.css?inline
@@ -9785,7 +9434,7 @@
 	* Copyright 2021 Google LLC
 	* SPDX-License-Identifier: BSD-3-Clause
 	*/
-	function* o$1(o, t) {
+	function* o(o, t) {
 		const f = "function" == typeof t;
 		if (void 0 !== o) {
 			let i = -1;
@@ -9817,7 +9466,7 @@
 		keybindList() {
 			const keybinds = getSettingsValue("keybinds");
 			return _.keys(keybinds).map((kb) => {
-				const keys = keybinds[kb]?.length ? o$1(keybinds[kb]?.map((key) => b$1`<kbd class="dark">${key}</kbd>`), " / ") : "";
+				const keys = keybinds[kb]?.length ? o(keybinds[kb]?.map((key) => b$1`<kbd class="dark">${key}</kbd>`), " / ") : "";
 				return b$1`<span>${getLocaleString(kb)}:</span> <span>${keys}</span>`;
 			});
 		}
@@ -9882,25 +9531,98 @@
         <div id="KeybindingsList">
           ${getAppStateValue("panel") === "keybindingsEditor" ? this.keybindEditor() : this.keybindList()}
         </div>
-        <div id="HotKeysRules">${o$5(getLocaleString("KEYBIND_RULES"))}</div>
+        <div id="HotKeysRules">${o$4(getLocaleString("KEYBIND_RULES"))}</div>
       </mov-drawer>
     `;
 		}
 	};
 	KeybindingsPanel = __decorate([t$1("keybindings-panel"), (0, import_lib.useStores)(settings, locale, appState)], KeybindingsPanel);
 	//#endregion
-	//#region node_modules/lit-html/directives/map.js
+	//#region node_modules/lit-html/directives/live.js
 	/**
 	* @license
-	* Copyright 2021 Google LLC
+	* Copyright 2020 Google LLC
+	* SPDX-License-Identifier: BSD-3-Clause
+	*/ var l = e$7(class extends i$4 {
+		constructor(r) {
+			if (super(r), r.type !== t$3.PROPERTY && r.type !== t$3.ATTRIBUTE && r.type !== t$3.BOOLEAN_ATTRIBUTE) throw Error("The `live` directive is not allowed on child or event bindings");
+			if (!r$6(r)) throw Error("`live` bindings can only contain a single expression");
+		}
+		render(r) {
+			return r;
+		}
+		update(i, [t]) {
+			if (t === E || t === A) return t;
+			const o = i.element, l = i.name;
+			if (i.type === t$3.PROPERTY) {
+				if (t === o[l]) return E;
+			} else if (i.type === t$3.BOOLEAN_ATTRIBUTE) {
+				if (!!t === o.hasAttribute(l)) return E;
+			} else if (i.type === t$3.ATTRIBUTE && o.getAttribute(l) === t + "") return E;
+			return p$1(i), t;
+		}
+	});
+	//#endregion
+	//#region node_modules/lit-html/directives/repeat.js
+	/**
+	* @license
+	* Copyright 2017 Google LLC
 	* SPDX-License-Identifier: BSD-3-Clause
 	*/
-	function* o(o, f) {
-		if (void 0 !== o) {
-			let i = 0;
-			for (const t of o) yield f(t, i++);
+	var u = (e, s, t) => {
+		const r = /* @__PURE__ */ new Map();
+		for (let l = s; l <= t; l++) r.set(e[l], l);
+		return r;
+	};
+	var c = e$7(class extends i$4 {
+		constructor(e) {
+			if (super(e), e.type !== t$3.CHILD) throw Error("repeat() can only be used in text expressions");
 		}
-	}
+		dt(e, s, t) {
+			let r;
+			void 0 === t ? t = s : void 0 !== s && (r = s);
+			const l = [], o = [];
+			let i = 0;
+			for (const s of e) l[i] = r ? r(s, i) : i, o[i] = t(s, i), i++;
+			return {
+				values: o,
+				keys: l
+			};
+		}
+		render(e, s, t) {
+			return this.dt(e, s, t).values;
+		}
+		update(s, [t, r, c]) {
+			const d = M(s), { values: p, keys: a } = this.dt(t, r, c);
+			if (!Array.isArray(d)) return this.ut = a, p;
+			const h = this.ut ??= [], v$2 = [];
+			let m, y, x = 0, j = d.length - 1, k = 0, w = p.length - 1;
+			for (; x <= j && k <= w;) if (null === d[x]) x++;
+			else if (null === d[j]) j--;
+			else if (h[x] === a[k]) v$2[k] = u$2(d[x], p[k]), x++, k++;
+			else if (h[j] === a[w]) v$2[w] = u$2(d[j], p[w]), j--, w--;
+			else if (h[x] === a[w]) v$2[w] = u$2(d[x], p[w]), v(s, v$2[w + 1], d[x]), x++, w--;
+			else if (h[j] === a[k]) v$2[k] = u$2(d[j], p[k]), v(s, d[x], d[j]), j--, k++;
+			else if (void 0 === m && (m = u(a, k, w), y = u(h, x, j)), m.has(h[x])) if (m.has(h[j])) {
+				const e = y.get(a[k]), t = void 0 !== e ? d[e] : null;
+				if (null === t) {
+					const e = v(s, d[x]);
+					u$2(e, p[k]), v$2[k] = e;
+				} else v$2[k] = u$2(t, p[k]), v(s, d[x], t), d[e] = null;
+				k++;
+			} else h$3(d[j]), j--;
+			else h$3(d[x]), x++;
+			for (; k <= w;) {
+				const e = v(s, v$2[w + 1]);
+				u$2(e, p[k]), v$2[k++] = e;
+			}
+			for (; x <= j;) {
+				const e = d[x++];
+				null !== e && h$3(e);
+			}
+			return this.ut = a, p$1(s, v$2), E;
+		}
+	});
 	//#endregion
 	//#region src/utils/sequence.ts
 	/**
@@ -9915,155 +9637,6 @@
 	*/
 	function sequence(repeat, begin = 1) {
 		return Array(repeat).fill(0).map((_, i) => i + 1).filter((i) => i >= begin);
-	}
-	//#endregion
-	//#region src/utils/svgs.ts
-	/**
-	* Converts a raw SVG string into a data URL that can be used in CSS or as an image source.
-	* @param {string} str - The raw SVG string to convert.
-	* @returns {string} A data URL representation of the SVG.
-	*/
-	function svgToUrl(str) {
-		const cleaned = str.replace(/[\t\n\r]/gim, "").replace(/\s\s+/g, " ");
-		return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(cleaned).replace(/\(/g, "%28").replace(/\)/g, "%29")}`;
-	}
-	/**
-	* Determines the length of a ruler tick mark based on its position.
-	* @internal
-	* @param {number} len - The position (in pixels) of the tick mark.
-	* @returns {number} The length of the tick mark.
-	*/
-	var rulerMarkerLength = (len) => {
-		if (len % 100 === 0) return 15;
-		if (len % 50 === 0) return 10;
-		if (len % 25 === 0) return 5;
-		return 2.5;
-	};
-	/**
-	* Generates an SVG of a rectangle with rulers along the horizontal and vertical axes.
-	* @param {number} width - The width of the rectangle.
-	* @param {number} height - The height of the rectangle.
-	* @param {string} bgColor - The background color.
-	* @param {string} textColor - The color for the text and ruler markings.
-	* @returns A Lit template for the SVG with rulers.
-	*/
-	function rectangleRuler(width, height, bgColor, textColor) {
-		let markers = "";
-		for (let x = 0; x <= width; x += 5) {
-			const tick = html` <line
-      x1="${x}"
-      y1="0"
-      x2="${x}"
-      y2="${rulerMarkerLength(x)}"
-    />`;
-			markers += tick;
-			if (x !== 0 && x % 50 === 0) {
-				const label = html` <text
-        x="${x}"
-        y="25"
-        text-anchor="middle"
-        font-size="${rulerMarkerLength(x)}px"
-      >
-        ${x}
-      </text>`;
-				markers += label;
-			}
-		}
-		for (let y = 0; y <= height; y += 5) {
-			const tick = html` <line
-      x1="0"
-      y1="${y}"
-      x2="${rulerMarkerLength(y)}"
-      y2="${y}"
-    />`;
-			markers += tick;
-			if (y !== 0 && y % 50 === 0) {
-				const label = html` <text
-        x="25"
-        y="${y}"
-        text-anchor="middle"
-        dominant-baseline="middle"
-        font-size="${rulerMarkerLength(y)}px"
-      >
-        ${y}
-      </text>`;
-				markers += label;
-			}
-		}
-		return html` <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="${width}"
-    height="${height}"
-    viewBox="0 0 ${width} ${height}"
-  >
-    <rect
-      width="${width}"
-      height="${height}"
-      fill="${bgColor}"
-    />
-    <text
-      fill="${textColor}"
-      font-family="Verdana, Arial, Helvetica, sans-serif"
-      font-size="30"
-      dy="10.5"
-      font-weight="bold"
-      x="50%"
-      y="50%"
-      text-anchor="middle"
-    >
-      ${width}x${height}
-    </text>
-    <g
-      stroke-width="1"
-      font-family="Verdana, Arial, Helvetica, sans-serif"
-      font-size="10px"
-      font-weight="100"
-      fill="${textColor}"
-      stroke="${textColor}"
-    >
-      ${markers}
-    </g>
-  </svg>`;
-	}
-	/**
-	* Creates a data URL for a placeholder image with specified dimensions and colors.
-	* @param {number} width - The width of the placeholder.
-	* @param {number} height - The height of the placeholder.
-	* @param {string} [bgColor='#0F1C3F'] - The background color.
-	* @param {string} [textColor='#ECEAD9'] - The text and ruler color.
-	* @returns {string} A data URL for the generated placeholder SVG.
-	*/
-	function placeholder(width, height, bgColor = "#0F1C3F", textColor = "#ECEAD9") {
-		return svgToUrl(rectangleRuler(width, height, bgColor, textColor));
-	}
-	var backgrounds = _.values(colors).map((i) => i["900"]);
-	var widths = [
-		400,
-		600,
-		900,
-		1200,
-		1400,
-		1600,
-		1970
-	];
-	var heights = [
-		600,
-		800,
-		1e3,
-		1200,
-		1400,
-		2e3,
-		2600
-	];
-	/**
-	* Generates a placeholder image data URL with random dimensions and a random background color.
-	* @returns {string} A data URL for the randomly generated placeholder SVG.
-	*/
-	function randomPlaceholder() {
-		const randomWidth = Math.floor(Math.random() * widths.length);
-		const randomHeight = Math.floor(Math.random() * heights.length);
-		const randomColor = Math.floor(Math.random() * backgrounds.length);
-		return placeholder(widths[randomWidth], heights[randomHeight], backgrounds[randomColor]);
 	}
 	//#endregion
 	//#region src/ui/events/common.ts
@@ -10088,117 +9661,240 @@
 		event.preventDefault();
 	}
 	//#endregion
+	//#region src/ui/events/navigation.ts
+	/**
+	* Scrolls the view to a specific element.
+	* The scrolling behavior adapts based on the current view mode:
+	* - In 'Fluid' modes, it scrolls the internal `#Chapter` container.
+	* - In other modes, it scrolls the main window.
+	* @param {HTMLElement | undefined | null} ele - The element to scroll into view.
+	*/
+	function scrollToElement(ele) {
+		if (!ele) return;
+		if (getSettingsValue("viewMode").startsWith("Fluid")) {
+			const container = getAppStateValue("chapter").value;
+			if (container) {
+				const rect = ele.getBoundingClientRect();
+				const containerRect = container.getBoundingClientRect();
+				container.scrollBy({
+					left: rect.left - containerRect.left,
+					top: rect.top - containerRect.top,
+					behavior: "instant"
+				});
+			}
+		} else {
+			const rect = ele.getBoundingClientRect();
+			window.scrollTo({
+				top: rect.top + window.scrollY,
+				left: rect.left + window.scrollX,
+				behavior: "instant"
+			});
+		}
+	}
+	/**
+	* Listens for changes to the `scrollToPage` app state value.
+	* When `scrollToPage` is set (and not undefined initially), it scrolls to the specified page.
+	*/
+	appState.listen((value, _oldValue, changedKey) => {
+		if (changedKey === "scrollToPage" && value.scrollToPage !== void 0) {
+			if (value.scrollToPage <= 0) window.scrollTo(0, 0);
+			else scrollToElement(getAppStateValue("images")?.[value.scrollToPage]?.ref?.value);
+			setTimeout(() => setAppStateValue("scrollToPage", void 0), 10);
+		}
+	});
+	/**
+	* Navigates directly to a specific page number, clamped to the loaded chapter range.
+	* Updates `currentPage` so unloaded pages around the target are queued immediately.
+	* @param {number} target - The 1-based page number to jump to.
+	*/
+	function goToPage(target) {
+		const manga = getAppStateValue("manga");
+		if (!manga || !Number.isFinite(target)) return;
+		const begin = manga.begin ?? 1;
+		const page = Math.max(begin, Math.min(manga.pages, Math.trunc(target)));
+		setAppStateValue("currentPage", page);
+		setAppStateValue("scrollToPage", page);
+	}
+	//#endregion
 	//#region src/ui/styles/navbar.css?inline
-	var navbar_default = ":host {\r\n  --nav-collapsed-size: 34px;\r\n  --nav-expanded-size: 200px;\r\n  --header-height: 80px;\r\n}\r\n#Navigation {\r\n  color: var(--theme-text-color);\r\n  background-color: var(--theme-hightlight-color);\r\n  overflow: hidden;\r\n  display: flex;\r\n  box-sizing: border-box;\r\n  gap: 5px;\r\n  white-space: nowrap;\r\n  text-align: center;\r\n  line-height: 0;\r\n  transition: all 0.3s ease;\r\n  position: fixed;\r\n  z-index: 1000;\r\n}\r\n#Thumbnails {\r\n  flex-grow: 1;\r\n  display: flex;\r\n  gap: 5px;\r\n  justify-content: flex-start;\r\n}\r\n#Navigation.horizontal #Thumbnails {\r\n  flex-direction: row;\r\n  overflow-x: auto;\r\n  overflow-y: hidden;\r\n}\r\n#Navigation.vertical #Thumbnails {\r\n  flex-direction: column;\r\n  overflow-y: auto;\r\n  overflow-x: hidden;\r\n  justify-content: flex-start;\r\n}\r\n#Navigation.left #Thumbnails {\r\n  direction: rtl;\r\n}\r\n:host(:not([forceExpanded])) #Navigation:not(:hover) #Thumbnails {\r\n  display: none;\r\n}\r\n#NavigationCounters {\r\n  flex-shrink: 0; /* Prevent this from shrinking */\r\n  padding: 5px;\r\n  line-height: 1rem;\r\n  text-align: center;\r\n  white-space: nowrap;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  gap: 0.5rem;\r\n}\r\n/* == Horizontal Orientation (for top/bottom position) == */\r\n#Navigation.horizontal {\r\n  flex-direction: column;\r\n  height: var(--nav-collapsed-size);\r\n  width: 100%;\r\n  left: 0;\r\n  right: 0;\r\n}\r\n:host([forceExpanded]) #Navigation.horizontal,\r\n#Navigation.horizontal:hover {\r\n  height: var(--nav-expanded-size);\r\n}\r\n#Navigation.bottom {\r\n  bottom: 0;\r\n}\r\n/* == Vertical Orientation (for left/right position) == */\r\n#Navigation.vertical {\r\n  flex-direction: row;\r\n  width: var(--nav-collapsed-size);\r\n  height: 100%;\r\n  bottom: 0;\r\n  transition:\r\n    top 0.3s ease,\r\n    height 0.3s ease,\r\n    width 0.3s ease;\r\n}\r\n:host([forceExpanded]) #Navigation.vertical,\r\n#Navigation.vertical:hover {\r\n  width: var(--nav-expanded-size);\r\n}\r\n#Navigation.left {\r\n  left: 0;\r\n  flex-direction: row-reverse;\r\n}\r\n#Navigation.right {\r\n  right: 0;\r\n}\r\n#Navigation.vertical #NavigationCounters {\r\n  writing-mode: vertical-rl;\r\n  transform: rotate(180deg);\r\n}\r\n#Navigation.right #NavigationCounters {\r\n  transform: rotate(0deg);\r\n}\r\n/* Adjust for header visibility */\r\n#Navigation.vertical.header {\r\n  top: var(--header-height);\r\n  height: calc(100% - var(--header-height));\r\n}\r\n\r\n#Navigation .Thumbnail {\r\n  display: inline-flex;\r\n  height: 150px;\r\n  width: 150px;\r\n  margin: 0 5px;\r\n  position: relative;\r\n  justify-content: center;\r\n  align-items: center;\r\n}\r\n\r\n.ThumbnailIndex {\r\n  color: var(--mov-color-on-loud);\r\n  background-color: var(--mov-color-fill-loud);\r\n  display: block;\r\n  opacity: 0.9;\r\n  position: absolute;\r\n  left: 0;\r\n  bottom: 30%;\r\n  width: 100%;\r\n  line-height: 1.2rem;\r\n  text-align: center;\r\n  font-weight: 600;\r\n  z-index: 1;\r\n}\r\n.ThumbnailImg {\r\n  cursor: pointer;\r\n  display: inline-block;\r\n  max-height: 150px;\r\n  min-height: 150px;\r\n  min-width: 80px;\r\n  max-width: 150px;\r\n  background-repeat: no-repeat;\r\n  background-position: center;\r\n  background-size: 48px 48px;\r\n}\r\n";
+	var navbar_default = ":host {\r\n  --toolbar-height: var(--reader-toolbar-height, 52px);\r\n  font:\r\n    14px system-ui,\r\n    sans-serif;\r\n  color: var(--theme-text-color);\r\n}\r\n\r\n.dock {\r\n  position: fixed;\r\n  inset: auto 0 0;\r\n  z-index: 940;\r\n  background: var(--theme-hightlight-color);\r\n  border-top: 1px solid var(--theme-border-color);\r\n}\r\n\r\nform {\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  gap: 4px;\r\n  box-sizing: border-box;\r\n  height: calc(var(--toolbar-height) - 1px);\r\n  max-width: 850px;\r\n  margin: 0 auto;\r\n  padding: 0 8px;\r\n}\r\n\r\nbutton {\r\n  display: inline-grid;\r\n  place-items: center;\r\n  box-sizing: border-box;\r\n  min-width: 44px;\r\n  min-height: 44px;\r\n  padding: 4px;\r\n  border: 1px solid transparent;\r\n  border-radius: 6px;\r\n  background: transparent;\r\n  color: inherit;\r\n  font: inherit;\r\n  cursor: pointer;\r\n}\r\n\r\nbutton:disabled {\r\n  opacity: 0.4;\r\n  cursor: default;\r\n}\r\n\r\nbutton:enabled:hover,\r\n.thumbnails-toggle[aria-expanded=\"true\"] {\r\n  background: var(--theme-secondary-color);\r\n  border-color: var(--theme-border-color);\r\n}\r\n\r\nbutton:focus-visible,\r\ninput:focus-visible {\r\n  outline: 2px solid var(--mov-color-fill-loud);\r\n  outline-offset: -2px;\r\n}\r\n\r\nbutton svg {\r\n  width: 19px;\r\n  height: 19px;\r\n}\r\n\r\n.counter {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 4px;\r\n  white-space: nowrap;\r\n  font-variant-numeric: tabular-nums;\r\n}\r\n\r\n#PageNumber {\r\n  box-sizing: border-box;\r\n  width: 54px;\r\n  min-height: 44px;\r\n  padding: 0 3px;\r\n  border: 1px solid var(--theme-border-color);\r\n  border-radius: 5px;\r\n  background: var(--theme-body-background);\r\n  color: inherit;\r\n  text-align: center;\r\n  font: inherit;\r\n  font-size: 16px;\r\n}\r\n\r\n.page-slider {\r\n  flex: 1;\r\n  width: 0;\r\n  min-width: 32px;\r\n  min-height: 44px;\r\n  margin: 0 2px;\r\n  accent-color: var(--mov-color-fill-loud);\r\n}\r\n\r\n#Thumbnails {\r\n  position: fixed;\r\n  display: flex;\r\n  gap: 5px;\r\n  padding: 6px;\r\n  bottom: var(--toolbar-height);\r\n  box-sizing: border-box;\r\n  overscroll-behavior: contain;\r\n  background: var(--theme-hightlight-color);\r\n  border: 1px solid var(--theme-border-color);\r\n}\r\n\r\n#Thumbnails.bottom {\r\n  left: 0;\r\n  right: 0;\r\n  overflow-x: auto;\r\n}\r\n\r\n#Thumbnails.left,\r\n#Thumbnails.right {\r\n  flex-direction: column;\r\n  max-height: calc(100dvh - var(--toolbar-height) - 80px);\r\n  overflow-y: auto;\r\n}\r\n\r\n#Thumbnails.left {\r\n  left: 0;\r\n}\r\n\r\n#Thumbnails.right {\r\n  right: 0;\r\n}\r\n\r\n.thumbnail {\r\n  flex: 0 0 auto;\r\n  width: 70px;\r\n  height: 92px;\r\n  grid-template-rows: minmax(0, 1fr) auto;\r\n  gap: 3px;\r\n  font-variant-numeric: tabular-nums;\r\n}\r\n\r\n.thumbnail img {\r\n  width: 100%;\r\n  height: 100%;\r\n  object-fit: contain;\r\n}\r\n\r\n.thumbnail[aria-current=\"page\"] {\r\n  border-color: var(--mov-color-fill-loud);\r\n  box-shadow: inset 0 0 0 1px var(--mov-color-fill-loud);\r\n  font-weight: 600;\r\n}\r\n\r\n.edge {\r\n  position: fixed;\r\n  z-index: 100;\r\n  top: max(80px, calc(50% - 22px));\r\n  width: min(10vw, 96px);\r\n  opacity: 0;\r\n}\r\n\r\n.edge.left {\r\n  left: 0;\r\n}\r\n\r\n.edge.right {\r\n  right: 0;\r\n}\r\n\r\n.edge:disabled {\r\n  display: none;\r\n}\r\n\r\n.edge:enabled:hover,\r\n.edge:focus-visible {\r\n  opacity: 1;\r\n  background: var(--theme-hightlight-color);\r\n}\r\n\r\n@media (hover: none) {\r\n  .edge:enabled {\r\n    opacity: 1;\r\n    background: var(--theme-hightlight-color);\r\n    width: 44px;\r\n  }\r\n}\r\n";
 	//#endregion
 	//#region src/ui/Navbar.ts
 	var Navbar = class Navbar extends i$1 {
 		constructor(..._args) {
 			super(..._args);
 			this.mode = "bottom";
-			this.forceExpanded = false;
-			this.isHiding = false;
+			this.showSlider = false;
+			this.showEdgeArrows = false;
+			this.thumbnailsOpen = false;
+			this.pageInputValue = null;
+			this.focusPageInput = () => {
+				this.pageInput?.focus();
+				this.pageInput?.select();
+			};
 		}
 		static {
-			this.styles = [r$4(navbar_default), i$3`
-      #Navigation {
-        transition: opacity 0.2s ease-in-out;
-      }
-      #Navigation.hiding {
-        opacity: 0;
-        /* Disable transition during position change to avoid animating the hide */
-        transition: none;
-      }
-
-      .Thumbnail .ThumbnailImg[src=''],
-      .Thumbnail .ThumbnailImg:not([src]) {
-        background-image: url('${r$4(svgToUrl(IconPhoto$1))}');
-      }
-
-      .Thumbnail .ThumbnailImg.imgBroken {
-        background-image: url('${r$4(svgToUrl(IconPhotoOff$1))}');
-      }
-    `];
+			this.styles = r$4(navbar_default);
 		}
-		/**
-		* Lit-element lifecycle method.
-		* Hides the navbar just before its position is about to change.
-		*/
-		willUpdate(changedProperties) {
-			if (changedProperties.has("mode")) this.isHiding = true;
+		connectedCallback() {
+			super.connectedCallback();
+			window.addEventListener("mov-focus-goto-page", this.focusPageInput);
 		}
-		/**
-		* Lit-element lifecycle method.
-		* Fades the navbar back in after it has been re-rendered in the new position.
-		*/
-		updated(changedProperties) {
-			if (changedProperties.has("mode") && this.isHiding) setTimeout(() => {
-				this.isHiding = false;
-			}, 50);
+		disconnectedCallback() {
+			super.disconnectedCallback();
+			window.removeEventListener("mov-focus-goto-page", this.focusPageInput);
 		}
-		/**
-		* Renders the navigation bar, including page counters and thumbnails.
-		* @returns The rendered template.
-		*/
-		render() {
-			if (this.mode === "disabled") return A;
-			const manga = getAppStateValue("manga");
-			const navClasses = {
-				horizontal: this.mode === "bottom",
-				vertical: this.mode !== "bottom",
-				left: this.mode === "left",
-				right: this.mode === "right",
-				bottom: this.mode === "bottom",
-				hiding: this.isHiding
-			};
-			const images = getAppStateValue("images") || {};
-			const loaded = _.keys(images).filter((key) => {
-				const idx = parseInt(key, 10);
-				return idx >= (manga?.begin ?? 1) && idx <= (manga?.pages ?? 1) && images[idx]?.status === "loaded";
-			}).length;
+		updated(changed) {
+			const strip = this.thumbnailStrip;
+			const active = strip?.querySelector("[aria-current=\"page\"]") ?? void 0;
+			const positionChanged = changed.has("mode");
+			if (strip && active && (this.activeThumbnail !== active || positionChanged)) {
+				const stripRect = strip.getBoundingClientRect();
+				const thumbnailRect = active.getBoundingClientRect();
+				if (this.mode === "bottom") strip.scrollLeft += (thumbnailRect.left + thumbnailRect.right - stripRect.left - stripRect.right) / 2;
+				else strip.scrollTop += (thumbnailRect.top + thumbnailRect.bottom - stripRect.top - stripRect.bottom) / 2;
+			}
+			this.activeThumbnail = active;
+		}
+		handlePageInput(event) {
+			this.pageInputValue = event.currentTarget.value;
+		}
+		resetPageInput() {
+			this.pageInputValue = null;
+			this.requestUpdate();
+		}
+		handlePageKeydown(event) {
+			event.stopPropagation();
+			if (event.key === "Escape") this.pageInput?.blur();
+		}
+		submitPage(event) {
+			event.preventDefault();
+			const value = this.pageInput?.value.trim();
+			if (value && /^\d+$/.test(value)) goToPage(Number(value));
+			this.pageInput?.blur();
+		}
+		changePageFromSlider(event) {
+			goToPage(event.currentTarget.valueAsNumber);
+		}
+		renderThumbnails(first, last, current) {
+			const images = getAppStateValue("images");
 			return b$1`
-      <nav
-        id="Navigation"
-        class="${e$1(navClasses)}"
+      <div
+        id="Thumbnails"
+        class=${this.mode}
+        role="group"
+        aria-label=${getLocaleString("THUMBNAILS")}
+        @wheel=${this.mode === "bottom" ? transformScrollToHorizontal : null}
       >
-        <div
-          id="NavigationCounters"
-          class="ControlLabel"
-        >
-          ${IconCategory}
-          <i>${loaded}</i> /
-          <b> ${(manga?.pages ?? 1) - ((manga?.begin ?? 1) - 1)} </b>
-          ${getLocaleString("PAGES_LOADED")}
-          <span>: ${getAppStateValue("currentPage")}</span>
-        </div>
-        <div
-          id="Thumbnails"
-          @wheel=${this.mode === "bottom" ? transformScrollToHorizontal : null}
-        >
-          ${o(sequence(manga?.pages ?? 1, manga?.begin ?? 1), (index) => b$1` <figure
-                id="Thumbnail${index}"
-                class="Thumbnail"
-                role="button"
-                tabindex="0"
-                title="Go to page ${index}"
-                @click=${() => clickThumbnail(index)}
-              >
-                <img
-                  id="ThumbnailImg${index}"
-                  alt=""
-                  class="ThumbnailImg"
-                  src=${getAppStateValue("images")?.[index]?.src ?? A}
-                />
-                <figcaption class="ThumbnailIndex">${index}</figcaption>
-              </figure>`)}
+        ${c(sequence(last, first), (page) => page, (page) => {
+				const image = images?.[page];
+				const label = `${getLocaleString("GO_TO_PAGE")} ${page}`;
+				return b$1`
+            <button
+              class="thumbnail"
+              type="button"
+              aria-label=${label}
+              title=${label}
+              aria-current=${page === current ? "page" : A}
+              @click=${() => goToPage(page)}
+            >
+              ${image?.src && image.status !== "error" ? b$1`<img src=${image.src} alt="" loading="lazy" />` : image?.status === "error" ? IconPhotoOff : IconPhoto}
+              <span>${page}</span>
+            </button>
+          `;
+			})}
+      </div>
+    `;
+		}
+		render() {
+			const manga = getAppStateValue("manga");
+			if (!manga) return A;
+			const first = manga.begin ?? 1;
+			const last = Math.max(first, manga.pages);
+			const current = Math.max(first, Math.min(last, getAppStateValue("currentPage")));
+			const thumbnailsEnabled = this.mode !== "disabled";
+			const thumbnailsVisible = thumbnailsEnabled && this.thumbnailsOpen;
+			const previous = getLocaleString("PREVIOUS_PAGE");
+			const next = getLocaleString("NEXT_PAGE");
+			const jump = getLocaleString("GO_TO_PAGE");
+			const shortcut = getSettingsValue("keybinds").GO_TO_PAGE?.join(" / ");
+			const thumbnailLabel = getLocaleString("THUMBNAILS");
+			return b$1`
+      <nav aria-label=${getLocaleString("READER_NAVIGATION")}>
+        ${this.showEdgeArrows ? b$1`
+          <button class="edge left" type="button" ?disabled=${current <= first}
+            aria-label=${previous} title=${previous} @click=${() => goToPage(current - 1)}>
+            ${IconChevronLeft}
+          </button>
+          <button class="edge right" type="button" ?disabled=${current >= last}
+            aria-label=${next} title=${next} @click=${() => goToPage(current + 1)}>
+            ${IconChevronRight}
+          </button>
+        ` : A}
+        <div class="dock">
+          <form @submit=${this.submitPage}>
+            <button class="step" type="button" ?disabled=${current <= first}
+              aria-label=${previous} title=${previous} @click=${() => goToPage(current - 1)}>
+              ${IconChevronLeft}
+            </button>
+            <label class="counter">
+              <input
+                id="PageNumber"
+                type="text"
+                inputmode="numeric"
+                .value=${l(this.pageInputValue ?? String(current))}
+                aria-label=${jump}
+                title=${shortcut ? `${jump} (${shortcut})` : jump}
+                @focus=${(event) => event.currentTarget.select()}
+                @input=${this.handlePageInput}
+                @blur=${this.resetPageInput}
+                @keydown=${this.handlePageKeydown}
+              />
+              <span>/ ${last}</span>
+            </label>
+            ${this.showSlider ? b$1`
+              <input
+                class="page-slider"
+                type="range"
+                min=${first}
+                max=${last}
+                .value=${String(current)}
+                ?disabled=${first === last}
+                aria-label=${getLocaleString("PAGE_SLIDER")}
+                @change=${this.changePageFromSlider}
+              />
+            ` : A}
+            <button class="step" type="button" ?disabled=${current >= last}
+              aria-label=${next} title=${next} @click=${() => goToPage(current + 1)}>
+              ${IconChevronRight}
+            </button>
+            ${thumbnailsEnabled ? b$1`
+              <button
+                class="thumbnails-toggle"
+                type="button"
+                aria-label=${thumbnailLabel}
+                title=${thumbnailLabel}
+                aria-expanded=${thumbnailsVisible}
+                aria-controls=${thumbnailsVisible ? "Thumbnails" : A}
+                @click=${() => {
+				this.thumbnailsOpen = !this.thumbnailsOpen;
+			}}
+              >${IconCategory}</button>
+            ` : A}
+          </form>
+          ${thumbnailsVisible ? this.renderThumbnails(first, last, current) : A}
         </div>
       </nav>
     `;
 		}
 	};
 	__decorate([n$1({ type: String })], Navbar.prototype, "mode", void 0);
-	__decorate([n$1({ type: Boolean })], Navbar.prototype, "forceExpanded", void 0);
-	__decorate([r$1()], Navbar.prototype, "isHiding", void 0);
+	__decorate([n$1({ type: Boolean })], Navbar.prototype, "showSlider", void 0);
+	__decorate([n$1({ type: Boolean })], Navbar.prototype, "showEdgeArrows", void 0);
+	__decorate([n$1({ type: Boolean })], Navbar.prototype, "thumbnailsOpen", void 0);
+	__decorate([r$1()], Navbar.prototype, "pageInputValue", void 0);
+	__decorate([e$2("#PageNumber")], Navbar.prototype, "pageInput", void 0);
+	__decorate([e$2("#Thumbnails")], Navbar.prototype, "thumbnailStrip", void 0);
 	Navbar = __decorate([t$1("navbar-thumbnails"), (0, import_lib.useStores)(settings, locale, appState)], Navbar);
 	//#endregion
 	//#region src/ui/SettingsPanelGeneral.ts
@@ -10352,6 +10048,62 @@
 	}
 	var SettingsPanelLoading_default = () => b$1`${loadMode()} ${loadSpeed()}`;
 	//#endregion
+	//#region src/ui/SettingsPanelNavigation.ts
+	function SettingsPanelNavigation() {
+		const { pageSlider, screenEdgeArrows } = getPageNavigation();
+		return b$1`
+    <div class="ControlLabel">
+      ${getLocaleString("THUMBNAILS")}
+      <segmented-control
+        .value=${getSettingsValue("navbar")}
+        @change=${changeNavbarType}
+        labelPosition="bottom"
+      >
+        <segmented-control-option
+          value="bottom"
+          label=${getLocaleString("NAVBAR_BOTTOM")}
+          icon="layout-bottombar"
+        ></segmented-control-option>
+        <segmented-control-option
+          value="left"
+          label=${getLocaleString("NAVBAR_LEFT")}
+          icon="layout-sidebar"
+        ></segmented-control-option>
+        <segmented-control-option
+          value="right"
+          label=${getLocaleString("NAVBAR_RIGHT")}
+          icon="layout-sidebar-right"
+        ></segmented-control-option>
+        <segmented-control-option
+          value="disabled"
+          label=${getLocaleString("THUMBNAILS_OFF")}
+          icon="x"
+        ></segmented-control-option>
+      </segmented-control>
+    </div>
+    <label class="ControlLabel">
+      ${getLocaleString("PAGE_SLIDER")}
+      <input
+        type="checkbox"
+        role="switch"
+        name="pageSlider"
+        .checked=${pageSlider}
+        @change=${(event) => savePageNavigation(event.currentTarget.checked, getPageNavigation().screenEdgeArrows)}
+      />
+    </label>
+    <label class="ControlLabel">
+      ${getLocaleString("SCREEN_EDGE_ARROWS")}
+      <input
+        type="checkbox"
+        role="switch"
+        name="screenEdgeArrows"
+        .checked=${screenEdgeArrows}
+        @change=${(event) => savePageNavigation(getPageNavigation().pageSlider, event.currentTarget.checked)}
+      />
+    </label>
+  `;
+	}
+	//#endregion
 	//#region src/ui/SettingsPanelOthers.ts
 	function checkboxOptions() {
 		return b$1`
@@ -10462,72 +10214,6 @@
     </div>
   `;
 	}
-	function pagination() {
-		return b$1`
-    <div class="ControlLabel pagination">
-      ${getLocaleString("PAGINATION_TYPE")}
-      <segmented-control
-        .value=${getSettingsValue("pagination")}
-        @change=${changePagination}
-        labelPosition="side"
-      >
-        <segmented-control-option
-          value="disabled"
-          label=${getLocaleString("PAGINATION_DISABLED")}
-          icon="x"
-        ></segmented-control-option>
-        <segmented-control-option
-          value="slider"
-          label=${getLocaleString("PAGINATION_SLIDER")}
-          icon="adjustments-horizontal"
-        ></segmented-control-option>
-        <segmented-control-option
-          value="side-arrows"
-          label=${getLocaleString("PAGINATION_ARROWS")}
-          icon="arrows-left-right"
-        ></segmented-control-option>
-        <segmented-control-option
-          value="both"
-          label=${getLocaleString("PAGINATION_BOTH")}
-          icon="arrows-horizontal"
-        ></segmented-control-option>
-      </segmented-control>
-    </div>
-  `;
-	}
-	function navbarType() {
-		return b$1`
-    <div class="ControlLabel navbarType">
-      ${getLocaleString("NAVBAR_TYPE")}
-      <segmented-control
-        .value=${getSettingsValue("navbar")}
-        @change=${changeNavbarType}
-        labelPosition="tooltip"
-      >
-        <segmented-control-option
-          value="bottom"
-          label=${getLocaleString("NAVBAR_BOTTOM")}
-          icon="layout-bottombar"
-        ></segmented-control-option>
-        <segmented-control-option
-          value="left"
-          label=${getLocaleString("NAVBAR_LEFT")}
-          icon="layout-sidebar"
-        ></segmented-control-option>
-        <segmented-control-option
-          value="right"
-          label=${getLocaleString("NAVBAR_RIGHT")}
-          icon="layout-sidebar-right"
-        ></segmented-control-option>
-        <segmented-control-option
-          value="disabled"
-          label=${getLocaleString("NAVBAR_DISABLED")}
-          icon="x"
-        ></segmented-control-option>
-      </segmented-control>
-    </div>
-  `;
-	}
 	function autoScroll() {
 		return b$1`
     <div class="ControlLabel autoScroll">
@@ -10556,7 +10242,7 @@
     </div>
   `;
 	}
-	var SettingsPanelOthers_default = () => b$1`${checkboxOptions()} ${pagination()} ${lazyLoad()} ${headerType()} ${navbarType()} ${autoScroll()}`;
+	var SettingsPanelOthers_default = () => b$1`${checkboxOptions()} ${lazyLoad()} ${headerType()} ${autoScroll()}`;
 	//#endregion
 	//#region src/ui/events/theming.ts
 	/**
@@ -10816,7 +10502,7 @@
 	var SettingsPanelZoom_default = () => b$1`${defaultZoomMode()} ${zoomValue()} ${minZoom()} ${zoomStep()} ${viewMode()}`;
 	//#endregion
 	//#region src/ui/styles/settings.css?inline
-	var settings_default = "#SettingsPanel {\r\n  color: var(--theme-text-color);\r\n}\r\n\r\n#SettingsPanel fieldset {\r\n  border: 1px solid var(--theme-body-text-color);\r\n  padding: 3px;\r\n  border-radius: 10px;\r\n}\r\n\r\n#SettingsPanel .ControlLabel {\r\n  display: flex;\r\n  flex-flow: row wrap;\r\n  justify-content: space-between;\r\n  align-items: center;\r\n  padding: 2px;\r\n}\r\n\r\n#SettingsPanel .ControlLabelItem {\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: space-between;\r\n}\r\n\r\n#SettingsPanel .ControlLabelItem:not(.show) {\r\n  display: none;\r\n}\r\n\r\n#SettingsPanel input[type=\"range\"] {\r\n  width: 100%;\r\n}\r\n\r\n#SettingsPanel .RangeValue {\r\n  display: inline-block;\r\n  color: var(--mov-color-on-loud);\r\n  line-height: 20px;\r\n  text-align: center;\r\n  border-radius: 3px;\r\n  background: var(--mov-color-fill-loud);\r\n  padding: 2px 5px;\r\n  margin-left: 8px;\r\n}\r\n\r\n#SettingsPanel datalist {\r\n  display: flex;\r\n  flex-direction: row;\r\n  justify-content: space-between;\r\n  width: 100%;\r\n}\r\n\r\n#SettingsPanel datalist option {\r\n  padding: 0;\r\n  writing-mode: vertical-lr;\r\n}\r\n\r\n#ThemeSelector {\r\n  width: 110px;\r\n}\r\n\r\n#ColorRecommendations {\r\n  display: flex;\r\n  flex-direction: row;\r\n  flex-wrap: wrap;\r\n  gap: 2px;\r\n}\r\n#Chapter:not(.Vertical) ~ #SettingsPanel .verticalSeparator {\r\n  display: none;\r\n}\r\n\r\n#ColorScheme {\r\n  padding: 5px;\r\n  min-height: 28px;\r\n  min-width: 28px;\r\n}\r\n\r\n#ResetSettings,\r\n#ResetSettings::part(base) {\r\n  width: 100%;\r\n}\r\n";
+	var settings_default = "#SettingsPanel {\r\n  color: var(--theme-text-color);\r\n}\r\n\r\n#SettingsPanel fieldset {\r\n  border: 1px solid var(--theme-body-text-color);\r\n  padding: 3px;\r\n  border-radius: 10px;\r\n}\r\n\r\n#SettingsPanel .ControlLabel {\r\n  display: flex;\r\n  flex-flow: row wrap;\r\n  justify-content: space-between;\r\n  align-items: center;\r\n  padding: 2px;\r\n}\r\n\r\n#SettingsPanelNavigation label {\r\n  min-height: 40px;\r\n  cursor: pointer;\r\n  gap: 6px;\r\n}\r\n\r\n#SettingsPanelNavigation input[role=\"switch\"] {\r\n  appearance: none;\r\n  display: inline-flex;\r\n  align-items: center;\r\n  box-sizing: border-box;\r\n  width: 42px;\r\n  height: 24px;\r\n  margin: 0;\r\n  padding: 2px;\r\n  border: 1px solid var(--theme-border-color);\r\n  border-radius: 20px;\r\n  background: var(--theme-hightlight-color);\r\n  color: var(--theme-text-color);\r\n  cursor: inherit;\r\n}\r\n\r\n#SettingsPanelNavigation input[role=\"switch\"]::before {\r\n  content: \"\";\r\n  width: 18px;\r\n  height: 18px;\r\n  border-radius: 50%;\r\n  background: currentColor;\r\n}\r\n\r\n#SettingsPanelNavigation input[role=\"switch\"]:checked {\r\n  justify-content: flex-end;\r\n  background: var(--mov-color-fill-loud);\r\n  color: var(--mov-color-on-loud);\r\n}\r\n\r\n#SettingsPanel .ControlLabelItem {\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: space-between;\r\n}\r\n\r\n#SettingsPanel .ControlLabelItem:not(.show) {\r\n  display: none;\r\n}\r\n\r\n#SettingsPanel input[type=\"range\"] {\r\n  width: 100%;\r\n}\r\n\r\n#SettingsPanel .RangeValue {\r\n  display: inline-block;\r\n  color: var(--mov-color-on-loud);\r\n  line-height: 20px;\r\n  text-align: center;\r\n  border-radius: 3px;\r\n  background: var(--mov-color-fill-loud);\r\n  padding: 2px 5px;\r\n  margin-left: 8px;\r\n}\r\n\r\n#SettingsPanel datalist {\r\n  display: flex;\r\n  flex-direction: row;\r\n  justify-content: space-between;\r\n  width: 100%;\r\n}\r\n\r\n#SettingsPanel datalist option {\r\n  padding: 0;\r\n  writing-mode: vertical-lr;\r\n}\r\n\r\n#ThemeSelector {\r\n  width: 110px;\r\n}\r\n\r\n#ColorRecommendations {\r\n  display: flex;\r\n  flex-direction: row;\r\n  flex-wrap: wrap;\r\n  gap: 2px;\r\n}\r\n#Chapter:not(.Vertical) ~ #SettingsPanel .verticalSeparator {\r\n  display: none;\r\n}\r\n\r\n#ColorScheme {\r\n  padding: 5px;\r\n  min-height: 28px;\r\n  min-width: 28px;\r\n}\r\n\r\n#ResetSettings,\r\n#ResetSettings::part(base) {\r\n  width: 100%;\r\n}\r\n";
 	//#endregion
 	//#region src/ui/SettingsPanel.ts
 	var SettingsPanel = class SettingsPanel extends i$1 {
@@ -10830,7 +10516,6 @@
       #SettingsPanel.mobile .minZoom,
       #SettingsPanel.mobile .zoomStep,
       #SettingsPanel.mobile .headerType,
-      #SettingsPanel.mobile .navbarType,
       #SettingsPanel.mobile .autoScroll {
         display: none;
       }
@@ -10874,6 +10559,10 @@
           <fieldset id="SettingsPanelZoom">
             <legend>${getLocaleString("ZOOM")}</legend>
             ${SettingsPanelZoom_default()}
+          </fieldset>
+          <fieldset id="SettingsPanelNavigation">
+            <legend>${getLocaleString("READER_NAVIGATION")}</legend>
+            ${SettingsPanelNavigation()}
           </fieldset>
           <fieldset id="SettingsPanelOthers">
             <legend>${getLocaleString("OTHERS")}</legend>
@@ -11453,7 +11142,7 @@
 			...images,
 			[index]: {
 				...img,
-				width: window.innerWidth + (getSettingsValue("navbar") === "left" || getSettingsValue("navbar") === "right" ? -34 : 0),
+				width: window.innerWidth,
 				height: void 0
 			}
 		});
@@ -11472,7 +11161,7 @@
 			[index]: {
 				...img,
 				width: void 0,
-				height: window.innerHeight + (getSettingsValue("navbar") === "bottom" ? -34 : 0)
+				height: window.innerHeight - 52
 			}
 		});
 	}
@@ -11491,11 +11180,10 @@
 		const isBook = getSettingsValue("viewMode").match(/^(Book|Manga)$/);
 		const isGallery = getSettingsValue("viewMode") === "Gallery";
 		const isFluid = getSettingsValue("viewMode").startsWith("Fluid");
-		const withNavbar = getSettingsValue("navbar") === "bottom";
 		return {
 			width: image?.width ? `${image.width}px` : "auto",
 			height: image?.height ? `${image.height}px` : "auto",
-			"max-height": isFluid ? `${window.innerHeight + (withNavbar ? -34 : 0)}px` : void 0,
+			"max-height": isFluid ? `${window.innerHeight - 52}px` : void 0,
 			"min-width": !isBook && !isGallery ? `${getSettingsValue("minZoom")}vw` : void 0
 		};
 	}
@@ -11618,7 +11306,7 @@
 				imgBroken: getAppStateValue("images")?.[index]?.status === "error"
 			})}"
             src=${getAppStateValue("images")?.[index]?.src ?? A}
-            style="${o$2(getImageStyle(index))}"
+            style="${o$1(getImageStyle(index))}"
             @load=${imageLoaded}
             @error=${imageLoadError}
             ${n$4(getAppStateValue("images")?.[index].ref)}
@@ -11659,6 +11347,155 @@
   </main>
 `;
 	//#endregion
+	//#region src/utils/svgs.ts
+	/**
+	* Converts a raw SVG string into a data URL that can be used in CSS or as an image source.
+	* @param {string} str - The raw SVG string to convert.
+	* @returns {string} A data URL representation of the SVG.
+	*/
+	function svgToUrl(str) {
+		const cleaned = str.replace(/[\t\n\r]/gim, "").replace(/\s\s+/g, " ");
+		return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(cleaned).replace(/\(/g, "%28").replace(/\)/g, "%29")}`;
+	}
+	/**
+	* Determines the length of a ruler tick mark based on its position.
+	* @internal
+	* @param {number} len - The position (in pixels) of the tick mark.
+	* @returns {number} The length of the tick mark.
+	*/
+	var rulerMarkerLength = (len) => {
+		if (len % 100 === 0) return 15;
+		if (len % 50 === 0) return 10;
+		if (len % 25 === 0) return 5;
+		return 2.5;
+	};
+	/**
+	* Generates an SVG of a rectangle with rulers along the horizontal and vertical axes.
+	* @param {number} width - The width of the rectangle.
+	* @param {number} height - The height of the rectangle.
+	* @param {string} bgColor - The background color.
+	* @param {string} textColor - The color for the text and ruler markings.
+	* @returns A Lit template for the SVG with rulers.
+	*/
+	function rectangleRuler(width, height, bgColor, textColor) {
+		let markers = "";
+		for (let x = 0; x <= width; x += 5) {
+			const tick = html` <line
+      x1="${x}"
+      y1="0"
+      x2="${x}"
+      y2="${rulerMarkerLength(x)}"
+    />`;
+			markers += tick;
+			if (x !== 0 && x % 50 === 0) {
+				const label = html` <text
+        x="${x}"
+        y="25"
+        text-anchor="middle"
+        font-size="${rulerMarkerLength(x)}px"
+      >
+        ${x}
+      </text>`;
+				markers += label;
+			}
+		}
+		for (let y = 0; y <= height; y += 5) {
+			const tick = html` <line
+      x1="0"
+      y1="${y}"
+      x2="${rulerMarkerLength(y)}"
+      y2="${y}"
+    />`;
+			markers += tick;
+			if (y !== 0 && y % 50 === 0) {
+				const label = html` <text
+        x="25"
+        y="${y}"
+        text-anchor="middle"
+        dominant-baseline="middle"
+        font-size="${rulerMarkerLength(y)}px"
+      >
+        ${y}
+      </text>`;
+				markers += label;
+			}
+		}
+		return html` <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="${width}"
+    height="${height}"
+    viewBox="0 0 ${width} ${height}"
+  >
+    <rect
+      width="${width}"
+      height="${height}"
+      fill="${bgColor}"
+    />
+    <text
+      fill="${textColor}"
+      font-family="Verdana, Arial, Helvetica, sans-serif"
+      font-size="30"
+      dy="10.5"
+      font-weight="bold"
+      x="50%"
+      y="50%"
+      text-anchor="middle"
+    >
+      ${width}x${height}
+    </text>
+    <g
+      stroke-width="1"
+      font-family="Verdana, Arial, Helvetica, sans-serif"
+      font-size="10px"
+      font-weight="100"
+      fill="${textColor}"
+      stroke="${textColor}"
+    >
+      ${markers}
+    </g>
+  </svg>`;
+	}
+	/**
+	* Creates a data URL for a placeholder image with specified dimensions and colors.
+	* @param {number} width - The width of the placeholder.
+	* @param {number} height - The height of the placeholder.
+	* @param {string} [bgColor='#0F1C3F'] - The background color.
+	* @param {string} [textColor='#ECEAD9'] - The text and ruler color.
+	* @returns {string} A data URL for the generated placeholder SVG.
+	*/
+	function placeholder(width, height, bgColor = "#0F1C3F", textColor = "#ECEAD9") {
+		return svgToUrl(rectangleRuler(width, height, bgColor, textColor));
+	}
+	var backgrounds = _.values(colors).map((i) => i["900"]);
+	var widths = [
+		400,
+		600,
+		900,
+		1200,
+		1400,
+		1600,
+		1970
+	];
+	var heights = [
+		600,
+		800,
+		1e3,
+		1200,
+		1400,
+		2e3,
+		2600
+	];
+	/**
+	* Generates a placeholder image data URL with random dimensions and a random background color.
+	* @returns {string} A data URL for the randomly generated placeholder SVG.
+	*/
+	function randomPlaceholder() {
+		const randomWidth = Math.floor(Math.random() * widths.length);
+		const randomHeight = Math.floor(Math.random() * heights.length);
+		const randomColor = Math.floor(Math.random() * backgrounds.length);
+		return placeholder(widths[randomWidth], heights[randomHeight], backgrounds[randomColor]);
+	}
+	//#endregion
 	//#region src/ui/styles/index.ts
 	/**
 	* @file This module serves as the central aggregator for all the application's CSS styles.
@@ -11677,7 +11514,7 @@
 
   ${r$4(":root {\r\n  /* Theme Colors */\r\n  --theme-primary-color: #007bff; /* Example primary color */\r\n  --theme-primary-text-color: #ffffff; /* Example primary text color */\r\n  --theme-secondary-color: #6c757d; /* Example secondary color */\r\n  --theme-secondary-text-color: #ffffff; /* Example secondary text color */\r\n\r\n  /* Dark Theme */\r\n  --theme-body-background: #212529;\r\n  --theme-body-text-color: #f8f9fa;\r\n  --theme-text-color: #f8f9fa;\r\n  --theme-background-color: #212529;\r\n  --theme-hightlight-color: #343a40;\r\n  --theme-border-color: #495057;\r\n\r\n  /* Custom Color Scales (based on gradient) */\r\n  --mov-color-fill-quiet: #ced4da;\r\n  --mov-color-fill-normal: #adb5bd;\r\n  --mov-color-fill-loud: #007bff;\r\n  --mov-color-border-quiet: #adb5bd;\r\n  --mov-color-border-normal: #6c757d;\r\n  --mov-color-border-loud: #495057;\r\n  --mov-color-on-quiet: #343a40;\r\n  --mov-color-on-normal: #ffffff;\r\n  --mov-color-on-loud: #ffffff;\r\n\r\n  --mov-color-mix-hover: rgba(0, 0, 0, 0.08);\r\n  --mov-color-mix-active: rgba(0, 0, 0, 0.16);\r\n}\r\n\r\n.light {\r\n  /* Light Theme */\r\n  --theme-body-background: #f8f9fa;\r\n  --theme-body-text-color: #212529;\r\n  --theme-text-color: #212529;\r\n  --theme-background-color: #f8f9fa;\r\n  --theme-hightlight-color: #e9ecef;\r\n  --theme-border-color: #dee2e6;\r\n\r\n  /* Custom Color Scales (based on gradient) */\r\n  --mov-color-fill-quiet: #f8f9fa;\r\n  --mov-color-fill-normal: #e9ecef;\r\n  --mov-color-fill-loud: #007bff;\r\n  --mov-color-border-quiet: #e9ecef;\r\n  --mov-color-border-normal: #dee2e6;\r\n  --mov-color-border-loud: #adb5bd;\r\n  --mov-color-on-quiet: #6c757d;\r\n  --mov-color-on-normal: #ffffff;\r\n  --mov-color-on-loud: #ffffff;\r\n\r\n  --mov-color-mix-hover: rgba(0, 0, 0, 0.1);\r\n  --mov-color-mix-active: rgba(0, 0, 0, 0.2);\r\n}\r\n")}
   ${r$4("/*  Simple Normalizer */\r\n#MangaOnlineViewer {\r\n  margin: 0;\r\n  font-family: \"Helvetica Neue\", Helvetica, Arial, sans-serif;\r\n  font-size: 16px;\r\n  line-height: 20px;\r\n  color: var(--theme-body-text-color);\r\n  background-color: var(--theme-body-background);\r\n  padding: 0;\r\n}\r\n\r\na,\r\na:link,\r\na:visited,\r\na:active,\r\na:focus {\r\n  color: var(--theme-body-text-color);\r\n  text-decoration: none;\r\n}\r\n\r\nimg {\r\n  height: auto;\r\n  vertical-align: middle;\r\n  border: 0 none;\r\n}\r\n")}
-  ${r$4(":root:not(.light, .dark) {\r\n  --theme-body-background: #25262b;\r\n  --theme-body-text-color: #c1c2c5;\r\n  --theme-text-color: #c1c2c5;\r\n  --theme-primary-color: #1a1b1e;\r\n  --theme-primary-text-color: #c1c2c5;\r\n  --theme-background-color: #25262b;\r\n  --theme-hightlight-color: #2c2e33;\r\n  --theme-border-color: #373a40;\r\n  --theme-secondary-color: #2c2e33;\r\n  --theme-secondary-text-color: #c1c2c5;\r\n}\r\n\r\n:host {\r\n  all: initial;\r\n  display: block;\r\n  box-sizing: border-box;\r\n}\r\n\r\n#MangaOnlineViewer {\r\n  text-decoration: none;\r\n  color: var(--theme-body-text-color);\r\n  background-color: var(--theme-body-background);\r\n  box-sizing: border-box;\r\n  min-height: 100vh;\r\n  --mov-font-size-m: 16px;\r\n}\r\n\r\n#Chapter {\r\n  display: grid;\r\n  grid-template-columns: repeat(1, 1fr);\r\n  min-width: 225px;\r\n  box-sizing: border-box;\r\n}\r\n\r\n#Chapter.Vertical:has(+ #Navigation:not(.disabled)),\r\n#Chapter.WebComic:has(+ #Navigation:not(.disabled)) {\r\n  padding-bottom: 31px;\r\n}\r\n\r\n#Chapter.Vertical .PageContent {\r\n  margin-bottom: 8px;\r\n  margin-top: 8px;\r\n}\r\n\r\n.closeButton {\r\n  width: fit-content;\r\n  height: fit-content;\r\n  position: absolute;\r\n  right: 10px;\r\n  top: 10px;\r\n}\r\n\r\n.overlay {\r\n  position: fixed;\r\n  display: none;\r\n  width: 100%;\r\n  height: 100%;\r\n  top: 0;\r\n  left: 0;\r\n  right: 0;\r\n  bottom: 0;\r\n  background-color: rgba(0, 0, 0, 0.5);\r\n  z-index: 950;\r\n  cursor: pointer;\r\n}\r\n\r\n.overlay.visible {\r\n  display: block;\r\n}\r\n\r\nselect {\r\n  height: 20px;\r\n  margin: 2px;\r\n}\r\n\r\n:not(.FluidRTL, .FluidLTR).fitWidthIfOversize .PageContent .PageImg {\r\n  max-width: 100%;\r\n  object-fit: contain;\r\n}\r\n\r\n.hideControls .PageFunctions {\r\n  visibility: hidden;\r\n}\r\n")}
+  ${r$4(":root:not(.light, .dark) {\r\n  --theme-body-background: #25262b;\r\n  --theme-body-text-color: #c1c2c5;\r\n  --theme-text-color: #c1c2c5;\r\n  --theme-primary-color: #1a1b1e;\r\n  --theme-primary-text-color: #c1c2c5;\r\n  --theme-background-color: #25262b;\r\n  --theme-hightlight-color: #2c2e33;\r\n  --theme-border-color: #373a40;\r\n  --theme-secondary-color: #2c2e33;\r\n  --theme-secondary-text-color: #c1c2c5;\r\n}\r\n\r\n:host {\r\n  all: initial;\r\n  display: block;\r\n  box-sizing: border-box;\r\n}\r\n\r\n#MangaOnlineViewer {\r\n  text-decoration: none;\r\n  color: var(--theme-body-text-color);\r\n  background-color: var(--theme-body-background);\r\n  box-sizing: border-box;\r\n  min-height: 100vh;\r\n  --mov-font-size-m: 16px;\r\n}\r\n\r\n#Chapter {\r\n  display: grid;\r\n  grid-template-columns: repeat(1, 1fr);\r\n  min-width: 225px;\r\n  box-sizing: border-box;\r\n}\r\n\r\n#Chapter.Vertical .PageContent {\r\n  margin-bottom: 8px;\r\n  margin-top: 8px;\r\n}\r\n\r\n.closeButton {\r\n  width: fit-content;\r\n  height: fit-content;\r\n  position: absolute;\r\n  right: 10px;\r\n  top: 10px;\r\n}\r\n\r\n.overlay {\r\n  position: fixed;\r\n  display: none;\r\n  width: 100%;\r\n  height: 100%;\r\n  top: 0;\r\n  left: 0;\r\n  right: 0;\r\n  bottom: 0;\r\n  background-color: rgba(0, 0, 0, 0.5);\r\n  z-index: 950;\r\n  cursor: pointer;\r\n}\r\n\r\n.overlay.visible {\r\n  display: block;\r\n}\r\n\r\nselect {\r\n  height: 20px;\r\n  margin: 2px;\r\n}\r\n\r\n:not(.FluidRTL, .FluidLTR).fitWidthIfOversize .PageContent .PageImg {\r\n  max-width: 100%;\r\n  object-fit: contain;\r\n}\r\n\r\n.hideControls .PageFunctions {\r\n  visibility: hidden;\r\n}\r\n")}
   ${r$4(".PageButton .icon-tabler {\r\n  height: 1rem;\r\n  width: 1rem;\r\n  vertical-align: sub;\r\n}\r\n\r\n.PageButton,\r\n.PageButton:visited,\r\n.PageButton:link {\r\n  cursor: pointer;\r\n  border-radius: 5px;\r\n  border-width: 1px;\r\n  border-style: solid;\r\n  padding: 2px;\r\n  min-height: 32px;\r\n  color: var(--mov-color-on-loud);\r\n  background-color: var(--mov-color-fill-loud);\r\n  border-color: var(--theme-border-color);\r\n  text-decoration: none;\r\n}\r\n\r\n.PageButton:active,\r\n.PageButton:hover {\r\n  opacity: 0.8;\r\n}\r\n\r\n.PageButton[selected] {\r\n  background-color: var(--mov-color-fill-normal);\r\n  color: var(--mov-color-on-normal);\r\n  border: 1px solid var(--theme-border-color);\r\n}\r\n\r\n.PageButton.hidden {\r\n  display: none;\r\n}\r\n\r\n.MangaPage {\r\n  width: 100%;\r\n  display: inline-block;\r\n  text-align: center;\r\n  line-height: 0;\r\n  min-height: 22px;\r\n  min-width: 100%;\r\n}\r\n\r\n.PageContent {\r\n  text-align: center;\r\n  display: inline-block;\r\n  overflow-x: auto;\r\n  max-width: 100%;\r\n  transition: all 0.3s ease-in-out;\r\n  height: 100%;\r\n  overflow-y: hidden;\r\n}\r\n\r\n.MangaPage.hide .PageContent {\r\n  height: 0;\r\n}\r\n\r\n.PageContent .PageImg[src=\"\"],\r\n.PageContent .PageImg:not([src]),\r\n.PageContent .PageImg.imgBroken {\r\n  width: 40vw;\r\n  height: 80vh;\r\n  display: inline-block;\r\n  background-position: center;\r\n  background-repeat: no-repeat;\r\n  background-size: 20%;\r\n  background-color: var(--theme-hightlight-color);\r\n  position: relative;\r\n  text-align: center;\r\n  line-height: 80vh;\r\n  vertical-align: top;\r\n  color: var(--theme-text-color);\r\n  font-size: 16px;\r\n  min-width: 40vw;\r\n  min-height: 50vh;\r\n  max-width: 100%;\r\n  max-height: 100%;\r\n  margin: 0;\r\n}\r\n\r\n.PageContent .PageImg[src=\"\"]:before,\r\n.PageContent .PageImg:not([src]):before,\r\n.PageContent .PageImg.imgBroken:before {\r\n  content: attr(alt);\r\n  position: absolute;\r\n  top: 40%;\r\n  left: 50%;\r\n  transform: translate(-50%, -50%);\r\n  white-space: pre-wrap;\r\n  text-align: center;\r\n  color: var(--theme-text-color);\r\n  font-size: 16px;\r\n}\r\n\r\n.PageFunctions {\r\n  font-family: monospace;\r\n  display: flex;\r\n  justify-content: flex-end;\r\n  align-items: center;\r\n  margin: 0;\r\n  padding: 0;\r\n  gap: 3px;\r\n  position: absolute;\r\n  right: 0;\r\n}\r\n\r\n.PageFunctions > .PageIndex {\r\n  background-color: var(--mov-color-fill-loud);\r\n  color: var(--mov-color-on-loud);\r\n  min-width: 20px;\r\n  text-align: center;\r\n  display: inline-block;\r\n  padding: 3px 5px;\r\n  line-height: 1rem;\r\n  border-radius: 5px;\r\n}\r\n\r\n.PageFunctions .PageButton {\r\n  padding: 3px;\r\n  display: flex;\r\n  justify-content: center;\r\n  align-items: center;\r\n  margin: 0;\r\n  border-width: 0;\r\n  min-height: auto;\r\n  opacity: 0.5;\r\n}\r\n\r\n.PageFunctions:hover .PageButton {\r\n  opacity: 1;\r\n}\r\n\r\n.PageFunctions .PageButton:hover {\r\n  opacity: 0.9;\r\n}\r\n\r\n#Chapter.Vertical .separator {\r\n  display: flex;\r\n  align-items: center;\r\n  text-align: center;\r\n  font-style: italic;\r\n}\r\n\r\n#Chapter.Vertical .separator::before,\r\n#Chapter.Vertical .separator::after {\r\n  content: \"\";\r\n  flex: 1;\r\n  border-bottom: 1px solid var(--theme-text-color);\r\n}\r\n\r\n#Chapter.Vertical.separator:not(:empty)::before {\r\n  margin-right: 0.25em;\r\n}\r\n\r\n#Chapter.Vertical.separator:not(:empty)::after {\r\n  margin-left: 0.25em;\r\n}\r\n\r\n#Chapter:not(.separator) .separator,\r\n#Chapter:not(.Vertical) .separator {\r\n  display: none;\r\n}\r\n")}
   ${r$4("#Chapter.FluidLTR,\r\n#Chapter.FluidRTL {\r\n  display: flex;\r\n  overflow-x: auto;\r\n  min-width: auto;\r\n\r\n  .ZoomWidth {\r\n    display: none;\r\n  }\r\n\r\n  .PageImg {\r\n    min-width: unset;\r\n  }\r\n\r\n  .MangaPage {\r\n    width: initial;\r\n    min-width: fit-content;\r\n    position: relative;\r\n  }\r\n\r\n  .MangaPage.DoublePage {\r\n    grid-column: span 2;\r\n  }\r\n}\r\n\r\n#Chapter.FluidLTR {\r\n  flex-direction: row;\r\n\r\n  .MangaPage .PageFunctions {\r\n    right: auto;\r\n    left: 0;\r\n    direction: rtl;\r\n  }\r\n}\r\n\r\n#Chapter.FluidRTL {\r\n  flex-direction: row-reverse;\r\n}\r\n")}
   ${r$4("/* Book mode - Left to Right (Western comic/manga style) */\r\n#Chapter:where(.Book, .Manga) {\r\n  display: grid;\r\n  grid-template-columns: 1fr 1fr;\r\n  grid-auto-flow: row;\r\n  width: 100%;\r\n  min-width: auto;\r\n  gap: 0;\r\n}\r\n\r\n#Chapter:where(.Book, .Manga) .MangaPage {\r\n  width: 100%;\r\n  display: block;\r\n  position: relative;\r\n  min-height: 22px;\r\n  overflow: hidden;\r\n}\r\n\r\n/* Default positioning for all controls in Book mode - top right */\r\n#Chapter:where(.Book, .Manga) .MangaPage .PageFunctions {\r\n  top: 0;\r\n  right: 0;\r\n  left: auto;\r\n  flex-direction: row;\r\n  border-radius: 0 0 0 4px;\r\n}\r\n\r\n/* Left-side images - controls at top left with reversed order */\r\n#Chapter:where(.Book, .Manga) .MangaPage.LeftPage .PageFunctions {\r\n  right: auto;\r\n  left: 0;\r\n  flex-direction: row-reverse;\r\n  border-radius: 0 0 4px 0;\r\n}\r\n\r\n#Chapter:where(.Book, .Manga) .MangaPage.DoublePage {\r\n  grid-column: span 2;\r\n}\r\n\r\n#Chapter:where(.Book, .Manga) .MangaPage .PageContent {\r\n  display: flex;\r\n  justify-content: center;\r\n  align-items: center;\r\n  flex-shrink: 0;\r\n  overflow: hidden;\r\n}\r\n\r\n/* Left page - align image to the right (toward middle) */\r\n#Chapter:where(.Book, .Manga) .MangaPage.LeftPage .PageContent {\r\n  justify-content: flex-end;\r\n  padding-right: 0;\r\n}\r\n\r\n/* Right page - align image to the left (toward middle) */\r\n#Chapter:where(.Book, .Manga) .MangaPage.RightPage .PageContent {\r\n  justify-content: flex-start;\r\n  padding-left: 0;\r\n}\r\n\r\n/* Double page - center the image */\r\n#Chapter:where(.Book, .Manga) .MangaPage.DoublePage .PageContent {\r\n  justify-content: center;\r\n}\r\n\r\n/* Manga mode - Right to Left (Traditional manga/comic style) */\r\n#Chapter.Manga {\r\n  direction: rtl;\r\n}\r\n\r\n#Chapter.Manga .MangaPage {\r\n  direction: ltr; /* Reset text direction for page contents */\r\n}\r\n")}
@@ -12027,6 +11864,7 @@
 		render() {
 			const manga = getAppStateValue("manga");
 			const dialog = getAppStateValue("dialog");
+			const { pageSlider, screenEdgeArrows } = getPageNavigation();
 			return b$1`
       <style>
         ${themesCSS()}
@@ -12039,20 +11877,19 @@
 				bookmarked: !!isBookmarked(),
 				[getAppStateValue("device")]: true
 			})}"
-        style="${o$2({ [`padding-${getSettingsValue("navbar")}`]: `34px` })}"
+        style="${o$1({
+				paddingBottom: manga ? `52px` : void 0,
+				"--reader-toolbar-height": `52px`
+			})}"
         .locale="${getSettingsValue("locale")}"
       >
         ${manga ? b$1` <reader-header .manga=${manga}></reader-header>
               ${Reader(manga)}
-              <navbar-thumbnails .mode=${getSettingsValue("navbar")}></navbar-thumbnails>
-              <manga-pagination
-                .mode="${getSettingsValue("pagination")}"
-                .startPage=${manga.begin}
-                .totalPages=${manga.pages}
-                .currentPage=${getAppStateValue("currentPage")}
-                .next=${manga.next}
-                .prev=${manga.prev}
-              ></manga-pagination>
+              <navbar-thumbnails
+                .mode=${getSettingsValue("navbar")}
+                .showSlider=${pageSlider}
+                .showEdgeArrows=${screenEdgeArrows}
+              ></navbar-thumbnails>
               <keybindings-panel></keybindings-panel>
               <bookmark-panel></bookmark-panel>
               <settings-panel></settings-panel>

@@ -1,7 +1,7 @@
 import keycss from '@gerhobbelt/keyscss/keys.css?inline';
 import { useStores } from '@nanostores/lit';
 import { css, html, LitElement, nothing, unsafeCSS } from 'lit';
-import { customElement, property, query, state } from 'lit/decorators.js';
+import { customElement, property, query } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import {
   appState,
@@ -23,7 +23,6 @@ import {
   buttonRedirectURL,
   buttonStartDownload,
 } from './events/globals.ts';
-import { goToPage } from './events/navigation.ts';
 import { buttonKeybindingsOpen, buttonSettingsOpen } from './events/panels.ts';
 import { updateViewMode } from './events/viewmode.ts';
 import { changeGlobalZoom, changeZoom, changeZoomByStep } from './events/zoom.ts';
@@ -40,7 +39,6 @@ export class Header extends LitElement {
   private readonly titleController: TitleController;
 
   @query('#MangaTitle') private readonly mangaTitleElement!: HTMLElement;
-  @query('#GoToPageInput') private readonly goToPageInput?: HTMLInputElement;
 
   constructor() {
     super();
@@ -50,63 +48,6 @@ export class Header extends LitElement {
 
   @property({ type: Object })
   manga?: IManga;
-
-  @state()
-  private pageInputValue: string | null = null;
-
-  private readonly handleFocusGoToPage = () => {
-    this.headroomController.headerVisible = true;
-    this.requestUpdate();
-    this.updateComplete.then(() => {
-      if (this.goToPageInput) {
-        this.goToPageInput.focus();
-        this.goToPageInput.select();
-      }
-    });
-  };
-
-  connectedCallback() {
-    super.connectedCallback();
-    window.addEventListener('mov-focus-goto-page', this.handleFocusGoToPage);
-  }
-
-  disconnectedCallback() {
-    super.disconnectedCallback();
-    window.removeEventListener('mov-focus-goto-page', this.handleFocusGoToPage);
-  }
-
-  private handlePageInputFocus(event: FocusEvent) {
-    const input = event.currentTarget as HTMLInputElement;
-    this.pageInputValue = input.value;
-    input.select();
-  }
-
-  private handlePageInput(event: InputEvent) {
-    this.pageInputValue = (event.currentTarget as HTMLInputElement).value;
-  }
-
-  private handlePageInputBlur() {
-    this.pageInputValue = null;
-  }
-
-  private handlePageKeydown(event: KeyboardEvent) {
-    event.stopPropagation();
-    if (event.key === 'Escape') {
-      this.pageInputValue = null;
-      (event.currentTarget as HTMLInputElement).blur();
-    }
-  }
-
-  private submitGoToPage(event?: Event) {
-    event?.preventDefault();
-    const raw = this.pageInputValue ?? this.goToPageInput?.value ?? '';
-    const parsed = parseInt(raw, 10);
-    if (Number.isFinite(parsed)) {
-      goToPage(parsed);
-    }
-    this.pageInputValue = null;
-    this.goToPageInput?.blur();
-  }
 
   protected updated(changedProperties: Map<string | number | symbol, unknown>) {
     super.updated(changedProperties);
@@ -448,39 +389,6 @@ export class Header extends LitElement {
             ${this.titleController.value ?? this.manga.title}
           </h1>
         </div>
-        <form
-          id="GoToPageControl"
-          @submit=${this.submitGoToPage}
-        >
-          <input
-            id="GoToPageInput"
-            type="number"
-            inputmode="numeric"
-            min="${this.manga.begin ?? 1}"
-            max="${this.manga.pages}"
-            .value=${this.pageInputValue ?? String(getAppStateValue('currentPage') || (this.manga.begin ?? 1))}
-            title="${getLocaleString('GO_TO_PAGE')}${keybinds.GO_TO_PAGE?.length ? ` (${keybinds.GO_TO_PAGE.join(' / ')})` : ''}"
-            aria-label="${getLocaleString('GO_TO_PAGE')}"
-            @focus=${this.handlePageInputFocus}
-            @input=${this.handlePageInput}
-            @blur=${this.handlePageInputBlur}
-            @keydown=${this.handlePageKeydown}
-          />
-          <span id="GoToPageTotal">/ ${this.manga.pages}</span>
-          <mov-button
-            id="GoToPageButton"
-            type="button"
-            size="small"
-            title="${getLocaleString('GO_TO_PAGE')}"
-            @mousedown=${(e: MouseEvent) => e.preventDefault()}
-            @click=${this.submitGoToPage}
-          >
-            <mov-icon
-              name="IconArrowBigRight"
-              size="14px"
-            ></mov-icon>
-          </mov-button>
-        </form>
         <div id="ZoomControl">
           <output id="ZoomVal">
             Zoom:
