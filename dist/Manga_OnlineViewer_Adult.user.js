@@ -6,7 +6,7 @@
 // @supportURL    https://github.com/tnhs97/MangaOnlineViewer/issues
 // @namespace     https://github.com/TagoDR
 // @description   Shows all pages at once in online view for these sites: AkumaMoe, BestPornComix, DoujinMoeNM, Dragon Translation, 8Muses.com, 8Muses.io, ExHentai, e-Hentai, FSIComics, FreeAdultComix, GNTAI.net, HDoujin, Hentai2Read, HentaiEra, HentaiForce, HentaiFox, HentaiHand, nHentai.com, HentaIHere, HentaiNexus, HenTalk, Hitomi, Imhentai, KingComix, Chochox, Comics18, Luscious, MultPorn, MyHentaiGallery, nHentai.net, nHentai.to, nHentai.xxx, 9Hentai, PornComicsHD, Pururin, SchaleNetwork, Simply-Hentai, TMOHentai, 3Hentai, HentaiVox, Tsumino, vermangasporno, vercomicsporno, wnacg, XlecxOne, xyzcomics, Yabai, Madara WordPress Plugin, AllPornComic, Manytoon, Manga District
-// @version       2026.12.02.build-1618
+// @version       2026.12.03.build-1752
 // @license       MIT
 // @icon          https://cdn-icons-png.flaticon.com/32/9824/9824312.png
 // @run-at        document-end
@@ -1901,7 +1901,7 @@
 		await testCondition(site.waitTime, (waitTime) => new Promise((resolve) => setTimeout(resolve, waitTime)), `Waiting for ${site.waitTime} milliseconds`, "Continuing after timer");
 	}
 	//#endregion
-	//#region node_modules/nanostores/atom/index.js
+	//#region ../../MangaOnlineViewer/node_modules/nanostores/atom/index.js
 	var listenerQueue = [];
 	var lqIndex = 0;
 	var batchSeen = null;
@@ -1982,7 +1982,7 @@
 		return $atom;
 	};
 	//#endregion
-	//#region node_modules/nanostores/lifecycle/index.js
+	//#region ../../MangaOnlineViewer/node_modules/nanostores/lifecycle/index.js
 	var MOUNT = 5;
 	var UNMOUNT = 6;
 	var REVERT_MUTATION = 10;
@@ -2042,7 +2042,7 @@
 		});
 	};
 	//#endregion
-	//#region node_modules/nanostores/computed/index.js
+	//#region ../../MangaOnlineViewer/node_modules/nanostores/computed/index.js
 	var computedStore = (stores, cb, batched) => {
 		if (!Array.isArray(stores)) stores = [stores];
 		let previousArgs;
@@ -2085,7 +2085,7 @@
 	};
 	var computed = /* @__NO_SIDE_EFFECTS__ */ (stores, fn) => computedStore(stores, fn);
 	//#endregion
-	//#region node_modules/nanostores/map/index.js
+	//#region ../../MangaOnlineViewer/node_modules/nanostores/map/index.js
 	var map = /* @__NO_SIDE_EFFECTS__ */ (initial = {}) => {
 		let $map = /* @__PURE__ */ atom(initial);
 		$map.eqKey = Object.is;
@@ -2106,7 +2106,7 @@
 		return $map;
 	};
 	//#endregion
-	//#region node_modules/lit-html/lit-html.js
+	//#region ../../MangaOnlineViewer/node_modules/lit-html/lit-html.js
 	/**
 	* @license
 	* Copyright 2017 Google LLC
@@ -2425,7 +2425,7 @@
 		o._$AR(), o._$AA.remove();
 	};
 	//#endregion
-	//#region node_modules/lit-html/directive.js
+	//#region ../../MangaOnlineViewer/node_modules/lit-html/directive.js
 	/**
 	* @license
 	* Copyright 2017 Google LLC
@@ -2459,7 +2459,7 @@
 		}
 	};
 	//#endregion
-	//#region node_modules/lit-html/async-directive.js
+	//#region ../../MangaOnlineViewer/node_modules/lit-html/async-directive.js
 	/**
 	* @license
 	* Copyright 2017 Google LLC
@@ -2518,7 +2518,7 @@
 		reconnected() {}
 	};
 	//#endregion
-	//#region node_modules/lit-html/directives/ref.js
+	//#region ../../MangaOnlineViewer/node_modules/lit-html/directives/ref.js
 	/**
 	* @license
 	* Copyright 2020 Google LLC
@@ -3443,7 +3443,7 @@
 		}
 	];
 	//#endregion
-	//#region node_modules/@lit/reactive-element/css-tag.js
+	//#region ../../MangaOnlineViewer/node_modules/@lit/reactive-element/css-tag.js
 	/**
 	* @license
 	* Copyright 2019 Google LLC
@@ -3492,7 +3492,7 @@
 		return r$4(e);
 	})(t) : t;
 	//#endregion
-	//#region node_modules/@lit/reactive-element/reactive-element.js
+	//#region ../../MangaOnlineViewer/node_modules/@lit/reactive-element/reactive-element.js
 	/**
 	* @license
 	* Copyright 2017 Google LLC
@@ -3722,7 +3722,7 @@
 	};
 	y.elementStyles = [], y.shadowRootOptions = { mode: "open" }, y[d("elementProperties")] = /* @__PURE__ */ new Map(), y[d("finalized")] = /* @__PURE__ */ new Map(), p?.({ ReactiveElement: y }), (a.reactiveElementVersions ??= []).push("2.1.2");
 	//#endregion
-	//#region node_modules/lit-element/lit-element.js
+	//#region ../../MangaOnlineViewer/node_modules/lit-element/lit-element.js
 	/**
 	* @license
 	* Copyright 2017 Google LLC
@@ -3755,7 +3755,7 @@
 	o$6?.({ LitElement: i$1 });
 	(s.litElementVersions ??= []).push("4.2.2");
 	//#endregion
-	//#region node_modules/@lit/reactive-element/decorators/custom-element.js
+	//#region ../../MangaOnlineViewer/node_modules/@lit/reactive-element/decorators/custom-element.js
 	/**
 	* @license
 	* Copyright 2017 Google LLC
@@ -3767,7 +3767,7 @@
 		}) : customElements.define(t, e);
 	};
 	//#endregion
-	//#region node_modules/@lit/reactive-element/decorators/property.js
+	//#region ../../MangaOnlineViewer/node_modules/@lit/reactive-element/decorators/property.js
 	/**
 	* @license
 	* Copyright 2017 Google LLC
@@ -3810,7 +3810,7 @@
 		})(t, e, o);
 	}
 	//#endregion
-	//#region node_modules/@lit/reactive-element/decorators/state.js
+	//#region ../../MangaOnlineViewer/node_modules/@lit/reactive-element/decorators/state.js
 	/**
 	* @license
 	* Copyright 2017 Google LLC
@@ -3823,7 +3823,7 @@
 		});
 	}
 	//#endregion
-	//#region node_modules/@lit/reactive-element/decorators/base.js
+	//#region ../../MangaOnlineViewer/node_modules/@lit/reactive-element/decorators/base.js
 	/**
 	* @license
 	* Copyright 2017 Google LLC
@@ -3831,7 +3831,7 @@
 	*/
 	var e$3 = (e, t, c) => (c.configurable = !0, c.enumerable = !0, Reflect.decorate && "object" != typeof t && Object.defineProperty(e, t, c), c);
 	//#endregion
-	//#region node_modules/@lit/reactive-element/decorators/query.js
+	//#region ../../MangaOnlineViewer/node_modules/@lit/reactive-element/decorators/query.js
 	/**
 	* @license
 	* Copyright 2017 Google LLC
@@ -3862,7 +3862,7 @@
 		};
 	}
 	//#endregion
-	//#region node_modules/lit-html/directives/class-map.js
+	//#region ../../MangaOnlineViewer/node_modules/lit-html/directives/class-map.js
 	/**
 	* @license
 	* Copyright 2018 Google LLC
@@ -3890,7 +3890,7 @@
 		}
 	});
 	//#endregion
-	//#region node_modules/lit-html/directives/unsafe-html.js
+	//#region ../../MangaOnlineViewer/node_modules/lit-html/directives/unsafe-html.js
 	/**
 	* @license
 	* Copyright 2017 Google LLC
@@ -3916,7 +3916,7 @@
 	e.directiveName = "unsafeHTML", e.resultType = 1;
 	var o$4 = e$7(e);
 	//#endregion
-	//#region node_modules/lit-html/directives/unsafe-svg.js
+	//#region ../../MangaOnlineViewer/node_modules/lit-html/directives/unsafe-svg.js
 	/**
 	* @license
 	* Copyright 2017 Google LLC
@@ -5356,7 +5356,7 @@
 	};
 	settings.listen(_.debounce(changedSettings, 300));
 	//#endregion
-	//#region node_modules/lit-html/directives/if-defined.js
+	//#region ../../MangaOnlineViewer/node_modules/lit-html/directives/if-defined.js
 	/**
 	* @license
 	* Copyright 2018 Google LLC
@@ -5858,7 +5858,7 @@
 	})], ToggleButton.prototype, "loading", void 0);
 	ToggleButton = __decorate([t$1("toggle-button")], ToggleButton);
 	//#endregion
-	//#region node_modules/lit-html/directives/style-map.js
+	//#region ../../MangaOnlineViewer/node_modules/lit-html/directives/style-map.js
 	/**
 	* @license
 	* Copyright 2018 Google LLC
@@ -7399,7 +7399,7 @@
 	__decorate([r$1()], ColorPicker.prototype, "hueThumbPosition", void 0);
 	ColorPicker = __decorate([t$1("mov-color-picker")], ColorPicker);
 	//#endregion
-	//#region node_modules/lit-html/directives/choose.js
+	//#region ../../MangaOnlineViewer/node_modules/lit-html/directives/choose.js
 	/**
 	* @license
 	* Copyright 2021 Google LLC
@@ -9007,10 +9007,10 @@
 	})], MovDivider.prototype, "orientation", void 0);
 	MovDivider = __decorate([t$1("mov-divider")], MovDivider);
 	//#endregion
-	//#region node_modules/@gerhobbelt/keyscss/keys.css?inline
+	//#region ../../MangaOnlineViewer/node_modules/@gerhobbelt/keyscss/keys.css?inline
 	var keys_default = "/**\r\n * KEYS.css\r\n *\r\n * A simple stylesheet for rendering beautiful keyboard-style elements.\r\n *\r\n * Author:  Michael Hüneburg\r\n * Website: http://michaelhue.com/keyscss\r\n * License: MIT License (see LICENSE.txt)\r\n */\r\n\r\nkbd,\r\n.key {\r\n  display: inline;\r\n  display: inline-block;\r\n  white-space: nowrap;\r\n  min-width: 1em;\r\n  padding: .3em .4em .2em .3em;\r\n  font-style: normal;\r\n  font-family: \"Lucida Grande\", Lucida, Arial, sans-serif;\r\n  text-align: center;\r\n  text-decoration: none;\r\n  border-radius: .3em;\r\n  border: none;\r\n  background-color: #505050;\r\n  background-color: gradient(linear, left top, left bottom, from(#3c3c3c), to(#505050));\r\n  color: #fafafa;\r\n  text-shadow: -1px -1px 0 #464646;\r\n  -webkit-box-shadow: inset 0 0 1px #969696, inset 0 -0.05em 0.4em #505050, 0 0.1em 0 #1e1e1e, 0 0.1em 0.1em rgba(0, 0, 0, 0.3);\r\n          box-shadow: inset 0 0 1px #969696, inset 0 -0.05em 0.4em #505050, 0 0.1em 0 #1e1e1e, 0 0.1em 0.1em rgba(0, 0, 0, 0.3);\r\n  font-size: .85em;\r\n  line-height: 1;\r\n  cursor: default;\r\n  -webkit-user-select: none;\r\n     -moz-user-select: none;\r\n      -ms-user-select: none;\r\n          user-select: none;\r\n}\r\nkbd[title],\r\n.key[title] {\r\n  cursor: help;\r\n}\r\nkbd.dark,\r\n.dark-keys kbd,\r\n.key.dark,\r\n.dark-keys .key {\r\n  display: inline;\r\n  display: inline-block;\r\n  white-space: nowrap;\r\n  min-width: 1em;\r\n  padding: .3em .4em .2em .3em;\r\n  font-style: normal;\r\n  font-family: \"Lucida Grande\", Lucida, Arial, sans-serif;\r\n  text-align: center;\r\n  text-decoration: none;\r\n  border-radius: .3em;\r\n  border: none;\r\n  background-color: #505050;\r\n  background-color: gradient(linear, left top, left bottom, from(#3c3c3c), to(#505050));\r\n  color: #fafafa;\r\n  text-shadow: -1px -1px 0 #464646;\r\n  -webkit-box-shadow: inset 0 0 1px #969696, inset 0 -0.05em 0.4em #505050, 0 0.1em 0 #1e1e1e, 0 0.1em 0.1em rgba(0, 0, 0, 0.3);\r\n          box-shadow: inset 0 0 1px #969696, inset 0 -0.05em 0.4em #505050, 0 0.1em 0 #1e1e1e, 0 0.1em 0.1em rgba(0, 0, 0, 0.3);\r\n}\r\nkbd.light,\r\n.light-keys kbd,\r\n.key.light,\r\n.light-keys .key {\r\n  display: inline;\r\n  display: inline-block;\r\n  white-space: nowrap;\r\n  min-width: 1em;\r\n  padding: .3em .4em .2em .3em;\r\n  font-style: normal;\r\n  font-family: \"Lucida Grande\", Lucida, Arial, sans-serif;\r\n  text-align: center;\r\n  text-decoration: none;\r\n  border-radius: .3em;\r\n  border: none;\r\n  background-color: #fafafa;\r\n  background-color: gradient(linear, left top, left bottom, from(#d2d2d2), to(#ffffff));\r\n  color: #323232;\r\n  text-shadow: 0 0 2px #ffffff;\r\n  -webkit-box-shadow: inset 0 0 1px #ffffff, inset 0 0 0.4em #c8c8c8, 0 0.1em 0 #828282, 0 0.11em 0 rgba(0, 0, 0, 0.4), 0 0.1em 0.11em rgba(0, 0, 0, 0.9);\r\n          box-shadow: inset 0 0 1px #ffffff, inset 0 0 0.4em #c8c8c8, 0 0.1em 0 #828282, 0 0.11em 0 rgba(0, 0, 0, 0.4), 0 0.1em 0.11em rgba(0, 0, 0, 0.9);\r\n}\r\nkbd.so,\r\n.so-keys kbd,\r\n.key.so,\r\n.so-keys .key {\r\n  display: inline;\r\n  display: inline-block;\r\n  white-space: nowrap;\r\n  min-width: 1em;\r\n  padding: .3em .4em .2em .3em;\r\n  font-style: normal;\r\n  font-family: \"Lucida Grande\", Lucida, Arial, sans-serif;\r\n  text-align: center;\r\n  text-decoration: none;\r\n  border-radius: .3em;\r\n  border: none;\r\n  margin: 0 .1em;\r\n  padding: .1em .6em;\r\n  font-family: Arial, \"Helvetica Neue\", Helvetica, sans-serif;\r\n  line-height: 1.4;\r\n  color: #242729;\r\n  text-shadow: 0 1px 0 #FFF;\r\n  background-color: #e1e3e5;\r\n  border: 1px solid #adb3b9;\r\n  border-radius: 0.27272727em;\r\n  -webkit-box-shadow: 0 1px 0 rgba(12, 13, 14, 0.2), 0 0 0 2px #FFF inset;\r\n          box-shadow: 0 1px 0 rgba(12, 13, 14, 0.2), 0 0 0 2px #FFF inset;\r\n}\r\nkbd.github,\r\n.github-keys kbd,\r\n.key.github,\r\n.github-keys .key {\r\n  display: inline;\r\n  display: inline-block;\r\n  white-space: nowrap;\r\n  min-width: 1em;\r\n  padding: .3em .4em .2em .3em;\r\n  font-style: normal;\r\n  font-family: \"Lucida Grande\", Lucida, Arial, sans-serif;\r\n  text-align: center;\r\n  text-decoration: none;\r\n  border-radius: .3em;\r\n  border: none;\r\n  padding: 0.27272727em 0.45454545em;\r\n  font-size: 68.75%;\r\n  line-height: 0.90909091;\r\n  color: #444d56;\r\n  vertical-align: middle;\r\n  background-color: #fafbfc;\r\n  border: solid 1px #c6cbd1;\r\n  border-bottom-color: #959da5;\r\n  border-radius: 0.27272727em;\r\n  -webkit-box-shadow: inset 0 -1px 0 #959da5;\r\n          box-shadow: inset 0 -1px 0 #959da5;\r\n  font-family: \"SFMono-Regular\", Consolas, \"Liberation Mono\", Menlo, Courier, monospace;\r\n  -webkit-box-sizing: border-box;\r\n          box-sizing: border-box;\r\n  text-shadow: none;\r\n}\r\n\r\n/*# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbImtleXMuY3NzIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBOztFQUVFLGdCQUFnQjtFQUNoQixzQkFBc0I7RUFDdEIsb0JBQW9CO0VBQ3BCLGVBQWU7RUFDZiw2QkFBNkI7RUFDN0IsbUJBQW1CO0VBQ25CLHdEQUF3RDtFQUN4RCxtQkFBbUI7RUFDbkIsc0JBQXNCO0VBQ3RCLG9CQUFvQjtFQUNwQixhQUFhO0VBQ2IsMEJBQTBCO0VBQzFCLHNGQUFzRjtFQUN0RixlQUFlO0VBQ2YsaUNBQWlDO0VBQ2pDLDhIQUFzSDtVQUF0SCxzSEFBc0g7RUFDdEgsaUJBQWlCO0VBQ2pCLGVBQWU7RUFDZixnQkFBZ0I7RUFDaEIsMEJBQWtCO0tBQWxCLHVCQUFrQjtNQUFsQixzQkFBa0I7VUFBbEIsa0JBQWtCO0NBQ25CO0FBQ0Q7O0VBRUUsYUFBYTtDQUNkO0FBQ0Q7Ozs7RUFJRSxnQkFBZ0I7RUFDaEIsc0JBQXNCO0VBQ3RCLG9CQUFvQjtFQUNwQixlQUFlO0VBQ2YsNkJBQTZCO0VBQzdCLG1CQUFtQjtFQUNuQix3REFBd0Q7RUFDeEQsbUJBQW1CO0VBQ25CLHNCQUFzQjtFQUN0QixvQkFBb0I7RUFDcEIsYUFBYTtFQUNiLDBCQUEwQjtFQUMxQixzRkFBc0Y7RUFDdEYsZUFBZTtFQUNmLGlDQUFpQztFQUNqQyw4SEFBc0g7VUFBdEgsc0hBQXNIO0NBQ3ZIO0FBQ0Q7Ozs7RUFJRSxnQkFBZ0I7RUFDaEIsc0JBQXNCO0VBQ3RCLG9CQUFvQjtFQUNwQixlQUFlO0VBQ2YsNkJBQTZCO0VBQzdCLG1CQUFtQjtFQUNuQix3REFBd0Q7RUFDeEQsbUJBQW1CO0VBQ25CLHNCQUFzQjtFQUN0QixvQkFBb0I7RUFDcEIsYUFBYTtFQUNiLDBCQUEwQjtFQUMxQixzRkFBc0Y7RUFDdEYsZUFBZTtFQUNmLDZCQUE2QjtFQUM3Qix3SkFBZ0o7VUFBaEosZ0pBQWdKO0NBQ2pKO0FBQ0Q7Ozs7RUFJRSxnQkFBZ0I7RUFDaEIsc0JBQXNCO0VBQ3RCLG9CQUFvQjtFQUNwQixlQUFlO0VBQ2YsNkJBQTZCO0VBQzdCLG1CQUFtQjtFQUNuQix3REFBd0Q7RUFDeEQsbUJBQW1CO0VBQ25CLHNCQUFzQjtFQUN0QixvQkFBb0I7RUFDcEIsYUFBYTtFQUNiLGVBQWU7RUFDZixtQkFBbUI7RUFDbkIsNERBQTREO0VBQzVELGlCQUFpQjtFQUNqQixlQUFlO0VBQ2YsMEJBQTBCO0VBQzFCLDBCQUEwQjtFQUMxQiwwQkFBMEI7RUFDMUIsNEJBQTRCO0VBQzVCLHdFQUFnRTtVQUFoRSxnRUFBZ0U7Q0FDakU7QUFDRDs7OztFQUlFLGdCQUFnQjtFQUNoQixzQkFBc0I7RUFDdEIsb0JBQW9CO0VBQ3BCLGVBQWU7RUFDZiw2QkFBNkI7RUFDN0IsbUJBQW1CO0VBQ25CLHdEQUF3RDtFQUN4RCxtQkFBbUI7RUFDbkIsc0JBQXNCO0VBQ3RCLG9CQUFvQjtFQUNwQixhQUFhO0VBQ2IsbUNBQW1DO0VBQ25DLGtCQUFrQjtFQUNsQix3QkFBd0I7RUFDeEIsZUFBZTtFQUNmLHVCQUF1QjtFQUN2QiwwQkFBMEI7RUFDMUIsMEJBQTBCO0VBQzFCLDZCQUE2QjtFQUM3Qiw0QkFBNEI7RUFDNUIsMkNBQW1DO1VBQW5DLG1DQUFtQztFQUNuQyxzRkFBc0Y7RUFDdEYsK0JBQXVCO1VBQXZCLHVCQUF1QjtFQUN2QixrQkFBa0I7Q0FDbkIiLCJmaWxlIjoidG1wMi5jc3MiLCJzb3VyY2VzQ29udGVudCI6WyJrYmQsXG4ua2V5IHtcbiAgZGlzcGxheTogaW5saW5lO1xuICBkaXNwbGF5OiBpbmxpbmUtYmxvY2s7XG4gIHdoaXRlLXNwYWNlOiBub3dyYXA7XG4gIG1pbi13aWR0aDogMWVtO1xuICBwYWRkaW5nOiAuM2VtIC40ZW0gLjJlbSAuM2VtO1xuICBmb250LXN0eWxlOiBub3JtYWw7XG4gIGZvbnQtZmFtaWx5OiBcIkx1Y2lkYSBHcmFuZGVcIiwgTHVjaWRhLCBBcmlhbCwgc2Fucy1zZXJpZjtcbiAgdGV4dC1hbGlnbjogY2VudGVyO1xuICB0ZXh0LWRlY29yYXRpb246IG5vbmU7XG4gIGJvcmRlci1yYWRpdXM6IC4zZW07XG4gIGJvcmRlcjogbm9uZTtcbiAgYmFja2dyb3VuZC1jb2xvcjogIzUwNTA1MDtcbiAgYmFja2dyb3VuZC1jb2xvcjogZ3JhZGllbnQobGluZWFyLCBsZWZ0IHRvcCwgbGVmdCBib3R0b20sIGZyb20oIzNjM2MzYyksIHRvKCM1MDUwNTApKTtcbiAgY29sb3I6ICNmYWZhZmE7XG4gIHRleHQtc2hhZG93OiAtMXB4IC0xcHggMCAjNDY0NjQ2O1xuICBib3gtc2hhZG93OiBpbnNldCAwIDAgMXB4ICM5Njk2OTYsIGluc2V0IDAgLTAuMDVlbSAwLjRlbSAjNTA1MDUwLCAwIDAuMWVtIDAgIzFlMWUxZSwgMCAwLjFlbSAwLjFlbSByZ2JhKDAsIDAsIDAsIDAuMyk7XG4gIGZvbnQtc2l6ZTogLjg1ZW07XG4gIGxpbmUtaGVpZ2h0OiAxO1xuICBjdXJzb3I6IGRlZmF1bHQ7XG4gIHVzZXItc2VsZWN0OiBub25lO1xufVxua2JkW3RpdGxlXSxcbi5rZXlbdGl0bGVdIHtcbiAgY3Vyc29yOiBoZWxwO1xufVxua2JkLmRhcmssXG4uZGFyay1rZXlzIGtiZCxcbi5rZXkuZGFyayxcbi5kYXJrLWtleXMgLmtleSB7XG4gIGRpc3BsYXk6IGlubGluZTtcbiAgZGlzcGxheTogaW5saW5lLWJsb2NrO1xuICB3aGl0ZS1zcGFjZTogbm93cmFwO1xuICBtaW4td2lkdGg6IDFlbTtcbiAgcGFkZGluZzogLjNlbSAuNGVtIC4yZW0gLjNlbTtcbiAgZm9udC1zdHlsZTogbm9ybWFsO1xuICBmb250LWZhbWlseTogXCJMdWNpZGEgR3JhbmRlXCIsIEx1Y2lkYSwgQXJpYWwsIHNhbnMtc2VyaWY7XG4gIHRleHQtYWxpZ246IGNlbnRlcjtcbiAgdGV4dC1kZWNvcmF0aW9uOiBub25lO1xuICBib3JkZXItcmFkaXVzOiAuM2VtO1xuICBib3JkZXI6IG5vbmU7XG4gIGJhY2tncm91bmQtY29sb3I6ICM1MDUwNTA7XG4gIGJhY2tncm91bmQtY29sb3I6IGdyYWRpZW50KGxpbmVhciwgbGVmdCB0b3AsIGxlZnQgYm90dG9tLCBmcm9tKCMzYzNjM2MpLCB0bygjNTA1MDUwKSk7XG4gIGNvbG9yOiAjZmFmYWZhO1xuICB0ZXh0LXNoYWRvdzogLTFweCAtMXB4IDAgIzQ2NDY0NjtcbiAgYm94LXNoYWRvdzogaW5zZXQgMCAwIDFweCAjOTY5Njk2LCBpbnNldCAwIC0wLjA1ZW0gMC40ZW0gIzUwNTA1MCwgMCAwLjFlbSAwICMxZTFlMWUsIDAgMC4xZW0gMC4xZW0gcmdiYSgwLCAwLCAwLCAwLjMpO1xufVxua2JkLmxpZ2h0LFxuLmxpZ2h0LWtleXMga2JkLFxuLmtleS5saWdodCxcbi5saWdodC1rZXlzIC5rZXkge1xuICBkaXNwbGF5OiBpbmxpbmU7XG4gIGRpc3BsYXk6IGlubGluZS1ibG9jaztcbiAgd2hpdGUtc3BhY2U6IG5vd3JhcDtcbiAgbWluLXdpZHRoOiAxZW07XG4gIHBhZGRpbmc6IC4zZW0gLjRlbSAuMmVtIC4zZW07XG4gIGZvbnQtc3R5bGU6IG5vcm1hbDtcbiAgZm9udC1mYW1pbHk6IFwiTHVjaWRhIEdyYW5kZVwiLCBMdWNpZGEsIEFyaWFsLCBzYW5zLXNlcmlmO1xuICB0ZXh0LWFsaWduOiBjZW50ZXI7XG4gIHRleHQtZGVjb3JhdGlvbjogbm9uZTtcbiAgYm9yZGVyLXJhZGl1czogLjNlbTtcbiAgYm9yZGVyOiBub25lO1xuICBiYWNrZ3JvdW5kLWNvbG9yOiAjZmFmYWZhO1xuICBiYWNrZ3JvdW5kLWNvbG9yOiBncmFkaWVudChsaW5lYXIsIGxlZnQgdG9wLCBsZWZ0IGJvdHRvbSwgZnJvbSgjZDJkMmQyKSwgdG8oI2ZmZmZmZikpO1xuICBjb2xvcjogIzMyMzIzMjtcbiAgdGV4dC1zaGFkb3c6IDAgMCAycHggI2ZmZmZmZjtcbiAgYm94LXNoYWRvdzogaW5zZXQgMCAwIDFweCAjZmZmZmZmLCBpbnNldCAwIDAgMC40ZW0gI2M4YzhjOCwgMCAwLjFlbSAwICM4MjgyODIsIDAgMC4xMWVtIDAgcmdiYSgwLCAwLCAwLCAwLjQpLCAwIDAuMWVtIDAuMTFlbSByZ2JhKDAsIDAsIDAsIDAuOSk7XG59XG5rYmQuc28sXG4uc28ta2V5cyBrYmQsXG4ua2V5LnNvLFxuLnNvLWtleXMgLmtleSB7XG4gIGRpc3BsYXk6IGlubGluZTtcbiAgZGlzcGxheTogaW5saW5lLWJsb2NrO1xuICB3aGl0ZS1zcGFjZTogbm93cmFwO1xuICBtaW4td2lkdGg6IDFlbTtcbiAgcGFkZGluZzogLjNlbSAuNGVtIC4yZW0gLjNlbTtcbiAgZm9udC1zdHlsZTogbm9ybWFsO1xuICBmb250LWZhbWlseTogXCJMdWNpZGEgR3JhbmRlXCIsIEx1Y2lkYSwgQXJpYWwsIHNhbnMtc2VyaWY7XG4gIHRleHQtYWxpZ246IGNlbnRlcjtcbiAgdGV4dC1kZWNvcmF0aW9uOiBub25lO1xuICBib3JkZXItcmFkaXVzOiAuM2VtO1xuICBib3JkZXI6IG5vbmU7XG4gIG1hcmdpbjogMCAuMWVtO1xuICBwYWRkaW5nOiAuMWVtIC42ZW07XG4gIGZvbnQtZmFtaWx5OiBBcmlhbCwgXCJIZWx2ZXRpY2EgTmV1ZVwiLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWY7XG4gIGxpbmUtaGVpZ2h0OiAxLjQ7XG4gIGNvbG9yOiAjMjQyNzI5O1xuICB0ZXh0LXNoYWRvdzogMCAxcHggMCAjRkZGO1xuICBiYWNrZ3JvdW5kLWNvbG9yOiAjZTFlM2U1O1xuICBib3JkZXI6IDFweCBzb2xpZCAjYWRiM2I5O1xuICBib3JkZXItcmFkaXVzOiAwLjI3MjcyNzI3ZW07XG4gIGJveC1zaGFkb3c6IDAgMXB4IDAgcmdiYSgxMiwgMTMsIDE0LCAwLjIpLCAwIDAgMCAycHggI0ZGRiBpbnNldDtcbn1cbmtiZC5naXRodWIsXG4uZ2l0aHViLWtleXMga2JkLFxuLmtleS5naXRodWIsXG4uZ2l0aHViLWtleXMgLmtleSB7XG4gIGRpc3BsYXk6IGlubGluZTtcbiAgZGlzcGxheTogaW5saW5lLWJsb2NrO1xuICB3aGl0ZS1zcGFjZTogbm93cmFwO1xuICBtaW4td2lkdGg6IDFlbTtcbiAgcGFkZGluZzogLjNlbSAuNGVtIC4yZW0gLjNlbTtcbiAgZm9udC1zdHlsZTogbm9ybWFsO1xuICBmb250LWZhbWlseTogXCJMdWNpZGEgR3JhbmRlXCIsIEx1Y2lkYSwgQXJpYWwsIHNhbnMtc2VyaWY7XG4gIHRleHQtYWxpZ246IGNlbnRlcjtcbiAgdGV4dC1kZWNvcmF0aW9uOiBub25lO1xuICBib3JkZXItcmFkaXVzOiAuM2VtO1xuICBib3JkZXI6IG5vbmU7XG4gIHBhZGRpbmc6IDAuMjcyNzI3MjdlbSAwLjQ1NDU0NTQ1ZW07XG4gIGZvbnQtc2l6ZTogNjguNzUlO1xuICBsaW5lLWhlaWdodDogMC45MDkwOTA5MTtcbiAgY29sb3I6ICM0NDRkNTY7XG4gIHZlcnRpY2FsLWFsaWduOiBtaWRkbGU7XG4gIGJhY2tncm91bmQtY29sb3I6ICNmYWZiZmM7XG4gIGJvcmRlcjogc29saWQgMXB4ICNjNmNiZDE7XG4gIGJvcmRlci1ib3R0b20tY29sb3I6ICM5NTlkYTU7XG4gIGJvcmRlci1yYWRpdXM6IDAuMjcyNzI3MjdlbTtcbiAgYm94LXNoYWRvdzogaW5zZXQgMCAtMXB4IDAgIzk1OWRhNTtcbiAgZm9udC1mYW1pbHk6IFwiU0ZNb25vLVJlZ3VsYXJcIiwgQ29uc29sYXMsIFwiTGliZXJhdGlvbiBNb25vXCIsIE1lbmxvLCBDb3VyaWVyLCBtb25vc3BhY2U7XG4gIGJveC1zaXppbmc6IGJvcmRlci1ib3g7XG4gIHRleHQtc2hhZG93OiBub25lO1xufVxuIl19 */";
 	//#endregion
-	//#region node_modules/@nanostores/lit/lib/StoreController.js
+	//#region ../../MangaOnlineViewer/node_modules/@nanostores/lit/lib/StoreController.js
 	var require_StoreController = /* @__PURE__ */ __commonJSMin(((exports) => {
 		Object.defineProperty(exports, "__esModule", { value: true });
 		exports.StoreController = void 0;
@@ -9062,7 +9062,7 @@
 		exports.StoreController = StoreController;
 	}));
 	//#endregion
-	//#region node_modules/@nanostores/lit/lib/MultiStoreController.js
+	//#region ../../MangaOnlineViewer/node_modules/@nanostores/lit/lib/MultiStoreController.js
 	var require_MultiStoreController = /* @__PURE__ */ __commonJSMin(((exports) => {
 		Object.defineProperty(exports, "__esModule", { value: true });
 		exports.MultiStoreController = void 0;
@@ -9113,7 +9113,7 @@
 		exports.MultiStoreController = MultiStoreController;
 	}));
 	//#endregion
-	//#region node_modules/@nanostores/lit/lib/useStores.js
+	//#region ../../MangaOnlineViewer/node_modules/@nanostores/lit/lib/useStores.js
 	var require_useStores = /* @__PURE__ */ __commonJSMin(((exports) => {
 		Object.defineProperty(exports, "__esModule", { value: true });
 		exports.useStores = void 0;
@@ -9154,7 +9154,7 @@
 		exports.useStores = useStores;
 	}));
 	//#endregion
-	//#region node_modules/@nanostores/lit/lib/withStores.js
+	//#region ../../MangaOnlineViewer/node_modules/@nanostores/lit/lib/withStores.js
 	var require_withStores = /* @__PURE__ */ __commonJSMin(((exports) => {
 		Object.defineProperty(exports, "__esModule", { value: true });
 		exports.withStores = void 0;
@@ -9567,7 +9567,7 @@
 		}
 	}
 	//#endregion
-	//#region node_modules/@braintree/sanitize-url/dist/constants.js
+	//#region ../../MangaOnlineViewer/node_modules/@braintree/sanitize-url/dist/constants.js
 	var require_constants = /* @__PURE__ */ __commonJSMin(((exports) => {
 		Object.defineProperty(exports, "__esModule", { value: true });
 		exports.BLANK_URL = exports.relativeFirstCharacters = exports.whitespaceEscapeCharsRegex = exports.urlSchemeRegex = exports.ctrlCharactersRegex = exports.htmlCtrlEntityRegex = exports.htmlEntitiesRegex = exports.invalidProtocolRegex = void 0;
@@ -10814,7 +10814,7 @@
 	};
 	BookmarkPanel = __decorate([t$1("bookmark-panel"), (0, import_lib.useStores)(settings, locale, appState)], BookmarkPanel);
 	//#endregion
-	//#region node_modules/lit-html/directives/join.js
+	//#region ../../MangaOnlineViewer/node_modules/lit-html/directives/join.js
 	/**
 	* @license
 	* Copyright 2021 Google LLC
@@ -10924,7 +10924,7 @@
 	};
 	KeybindingsPanel = __decorate([t$1("keybindings-panel"), (0, import_lib.useStores)(settings, locale, appState)], KeybindingsPanel);
 	//#endregion
-	//#region node_modules/lit-html/directives/live.js
+	//#region ../../MangaOnlineViewer/node_modules/lit-html/directives/live.js
 	/**
 	* @license
 	* Copyright 2020 Google LLC
@@ -10949,7 +10949,7 @@
 		}
 	});
 	//#endregion
-	//#region node_modules/lit-html/directives/repeat.js
+	//#region ../../MangaOnlineViewer/node_modules/lit-html/directives/repeat.js
 	/**
 	* @license
 	* Copyright 2017 Google LLC
@@ -11103,7 +11103,7 @@
 	}
 	//#endregion
 	//#region src/ui/styles/navbar.css?inline
-	var navbar_default = ":host {\r\n  --toolbar-height: var(--reader-toolbar-height, 52px);\r\n  font:\r\n    14px system-ui,\r\n    sans-serif;\r\n  color: var(--theme-text-color);\r\n}\r\n\r\n.dock {\r\n  position: fixed;\r\n  inset: auto 0 0;\r\n  z-index: 940;\r\n  background: var(--theme-hightlight-color);\r\n  border-top: 1px solid var(--theme-border-color);\r\n}\r\n\r\nform {\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  gap: 4px;\r\n  box-sizing: border-box;\r\n  height: calc(var(--toolbar-height) - 1px);\r\n  max-width: 850px;\r\n  margin: 0 auto;\r\n  padding: 0 8px;\r\n}\r\n\r\nbutton {\r\n  display: inline-grid;\r\n  place-items: center;\r\n  box-sizing: border-box;\r\n  min-width: 44px;\r\n  min-height: 44px;\r\n  padding: 4px;\r\n  border: 1px solid transparent;\r\n  border-radius: 6px;\r\n  background: transparent;\r\n  color: inherit;\r\n  font: inherit;\r\n  cursor: pointer;\r\n}\r\n\r\nbutton:disabled {\r\n  opacity: 0.4;\r\n  cursor: default;\r\n}\r\n\r\nbutton:enabled:hover,\r\n.thumbnails-toggle[aria-expanded=\"true\"] {\r\n  background: var(--theme-secondary-color);\r\n  border-color: var(--theme-border-color);\r\n}\r\n\r\nbutton:focus-visible,\r\ninput:focus-visible {\r\n  outline: 2px solid var(--mov-color-fill-loud);\r\n  outline-offset: -2px;\r\n}\r\n\r\nbutton svg {\r\n  width: 19px;\r\n  height: 19px;\r\n}\r\n\r\n.counter {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 4px;\r\n  white-space: nowrap;\r\n  font-variant-numeric: tabular-nums;\r\n}\r\n\r\n#PageNumber {\r\n  box-sizing: border-box;\r\n  width: 54px;\r\n  min-height: 44px;\r\n  padding: 0 3px;\r\n  border: 1px solid var(--theme-border-color);\r\n  border-radius: 5px;\r\n  background: var(--theme-body-background);\r\n  color: inherit;\r\n  text-align: center;\r\n  font: inherit;\r\n  font-size: 16px;\r\n}\r\n\r\n.page-slider {\r\n  flex: 1;\r\n  width: 0;\r\n  min-width: 32px;\r\n  min-height: 44px;\r\n  margin: 0 2px;\r\n  accent-color: var(--mov-color-fill-loud);\r\n}\r\n\r\n#Thumbnails {\r\n  position: fixed;\r\n  display: flex;\r\n  gap: 5px;\r\n  padding: 6px;\r\n  bottom: var(--toolbar-height);\r\n  box-sizing: border-box;\r\n  overscroll-behavior: contain;\r\n  background: var(--theme-hightlight-color);\r\n  border: 1px solid var(--theme-border-color);\r\n}\r\n\r\n#Thumbnails.bottom {\r\n  left: 0;\r\n  right: 0;\r\n  overflow-x: auto;\r\n}\r\n\r\n#Thumbnails.left,\r\n#Thumbnails.right {\r\n  flex-direction: column;\r\n  max-height: calc(100dvh - var(--toolbar-height) - 80px);\r\n  overflow-y: auto;\r\n}\r\n\r\n#Thumbnails.left {\r\n  left: 0;\r\n}\r\n\r\n#Thumbnails.right {\r\n  right: 0;\r\n}\r\n\r\n.thumbnail {\r\n  flex: 0 0 auto;\r\n  width: 70px;\r\n  height: 92px;\r\n  grid-template-rows: minmax(0, 1fr) auto;\r\n  gap: 3px;\r\n  font-variant-numeric: tabular-nums;\r\n}\r\n\r\n.thumbnail img {\r\n  width: 100%;\r\n  height: 100%;\r\n  object-fit: contain;\r\n}\r\n\r\n.thumbnail[aria-current=\"page\"] {\r\n  border-color: var(--mov-color-fill-loud);\r\n  box-shadow: inset 0 0 0 1px var(--mov-color-fill-loud);\r\n  font-weight: 600;\r\n}\r\n\r\n.edge {\r\n  position: fixed;\r\n  z-index: 100;\r\n  top: max(80px, calc(50% - 22px));\r\n  width: min(10vw, 96px);\r\n  opacity: 0;\r\n}\r\n\r\n.edge.left {\r\n  left: 0;\r\n}\r\n\r\n.edge.right {\r\n  right: 0;\r\n}\r\n\r\n.edge:disabled {\r\n  display: none;\r\n}\r\n\r\n.edge:enabled:hover,\r\n.edge:focus-visible {\r\n  opacity: 1;\r\n  background: var(--theme-hightlight-color);\r\n}\r\n\r\n@media (hover: none) {\r\n  .edge:enabled {\r\n    opacity: 1;\r\n    background: var(--theme-hightlight-color);\r\n    width: 44px;\r\n  }\r\n}\r\n";
+	var navbar_default = ":host {\r\n  --toolbar-height: var(--reader-toolbar-height, 52px);\r\n  font:\r\n    14px system-ui,\r\n    sans-serif;\r\n  color: var(--theme-text-color);\r\n}\r\n\r\n.dock {\r\n  position: fixed;\r\n  inset: auto 0 0;\r\n  z-index: 940;\r\n  background: var(--theme-hightlight-color);\r\n  border-top: 1px solid var(--theme-border-color);\r\n}\r\n\r\nform {\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  gap: 4px;\r\n  box-sizing: border-box;\r\n  height: calc(var(--toolbar-height) - 1px);\r\n  max-width: 850px;\r\n  margin: 0 auto;\r\n  padding: 0 8px;\r\n}\r\n\r\nbutton {\r\n  display: inline-grid;\r\n  place-items: center;\r\n  box-sizing: border-box;\r\n  min-width: 44px;\r\n  min-height: 44px;\r\n  padding: 4px;\r\n  border: 1px solid transparent;\r\n  border-radius: 6px;\r\n  background: transparent;\r\n  color: inherit;\r\n  font: inherit;\r\n  cursor: pointer;\r\n}\r\n\r\nbutton:disabled {\r\n  opacity: 0.4;\r\n  cursor: default;\r\n}\r\n\r\nbutton:enabled:hover,\r\n.thumbnails-toggle[aria-expanded=\"true\"] {\r\n  background: var(--theme-secondary-color);\r\n  border-color: var(--theme-border-color);\r\n}\r\n\r\nbutton:focus-visible,\r\ninput:focus-visible {\r\n  outline: 2px solid var(--mov-color-fill-loud);\r\n  outline-offset: -2px;\r\n}\r\n\r\nbutton svg {\r\n  width: 19px;\r\n  height: 19px;\r\n}\r\n\r\n.counter {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 4px;\r\n  white-space: nowrap;\r\n  font-variant-numeric: tabular-nums;\r\n}\r\n\r\n#PageNumber {\r\n  box-sizing: border-box;\r\n  width: 54px;\r\n  min-height: 44px;\r\n  padding: 0 3px;\r\n  border: 1px solid var(--theme-border-color);\r\n  border-radius: 5px;\r\n  background: var(--theme-body-background);\r\n  color: inherit;\r\n  text-align: center;\r\n  font: inherit;\r\n  font-size: 16px;\r\n}\r\n\r\n.page-slider {\r\n  flex: 1;\r\n  width: 0;\r\n  min-width: 32px;\r\n  min-height: 44px;\r\n  margin: 0 2px;\r\n  accent-color: var(--mov-color-fill-loud);\r\n}\r\n\r\n#Thumbnails {\r\n  position: fixed;\r\n  display: flex;\r\n  gap: 5px;\r\n  padding: 6px;\r\n  bottom: var(--toolbar-height);\r\n  box-sizing: border-box;\r\n  overscroll-behavior: contain;\r\n  background: var(--theme-hightlight-color);\r\n  border: 1px solid var(--theme-border-color);\r\n}\r\n\r\n#Thumbnails.bottom {\r\n  left: 0;\r\n  right: 0;\r\n  overflow-x: auto;\r\n}\r\n\r\n#Thumbnails.left,\r\n#Thumbnails.right {\r\n  flex-direction: column;\r\n  max-height: calc(100dvh - var(--toolbar-height) - 80px);\r\n  overflow-y: auto;\r\n}\r\n\r\n#Thumbnails.left {\r\n  left: 0;\r\n}\r\n\r\n#Thumbnails.right {\r\n  right: 0;\r\n}\r\n\r\n.thumbnail {\r\n  flex: 0 0 auto;\r\n  width: 70px;\r\n  height: 92px;\r\n  grid-template-rows: minmax(0, 1fr) auto;\r\n  gap: 3px;\r\n  font-variant-numeric: tabular-nums;\r\n}\r\n\r\n.thumbnail img {\r\n  width: 100%;\r\n  height: 100%;\r\n  object-fit: contain;\r\n}\r\n\r\n.thumbnail[aria-current=\"page\"] {\r\n  border-color: var(--mov-color-fill-loud);\r\n  box-shadow: inset 0 0 0 1px var(--mov-color-fill-loud);\r\n  font-weight: 600;\r\n}\r\n\r\n.edge {\r\n  position: fixed;\r\n  z-index: 99;\r\n  top: var(--header-height, 50px);\r\n  bottom: var(--toolbar-height);\r\n  width: max(44px, 10vw);\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 0;\r\n  opacity: 0;\r\n  transition: opacity 0.2s ease-in-out;\r\n  -webkit-tap-highlight-color: transparent;\r\n}\r\n\r\n.edge svg {\r\n  width: 48px;\r\n  max-width: 100%;\r\n  height: 48px;\r\n  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 50%));\r\n}\r\n\r\n.edge.left {\r\n  left: 0;\r\n}\r\n\r\n.edge.right {\r\n  right: 0;\r\n}\r\n\r\n.edge:disabled {\r\n  display: none;\r\n}\r\n\r\n.edge:enabled:hover,\r\n.edge:focus-visible {\r\n  opacity: 1;\r\n  background: color-mix(in srgb, var(--mov-color-fill-loud) 10%, transparent);\r\n}\r\n\r\n.edge:enabled:active {\r\n  background: color-mix(in srgb, var(--mov-color-fill-loud) 20%, transparent);\r\n}\r\n";
 	//#endregion
 	//#region src/ui/Navbar.ts
 	var Navbar = class Navbar extends i$1 {
