@@ -39,7 +39,7 @@ export default class Navbar extends LitElement {
   showEdgeArrows = false;
 
   @property({ type: Boolean })
-  thumbnailsOpen = false;
+  thumbnailsOpen = true;
 
   @state()
   private pageInputValue: string | null = null;
@@ -51,6 +51,11 @@ export default class Navbar extends LitElement {
   private thumbnailStrip?: HTMLElement;
 
   private activeThumbnail?: Element;
+
+  // Reserve the actual dock height so the final page can scroll clear of it.
+  private readonly dockObserver = new ResizeObserver(([entry]) => {
+    this.style.height = `${entry.borderBoxSize[0].blockSize}px`;
+  });
 
   private readonly focusPageInput = () => {
     this.pageInput?.focus();
@@ -64,10 +69,13 @@ export default class Navbar extends LitElement {
 
   disconnectedCallback() {
     super.disconnectedCallback();
+    this.dockObserver.disconnect();
     window.removeEventListener('mov-focus-goto-page', this.focusPageInput);
   }
 
   protected updated(changed: PropertyValues<this>) {
+    const dock = this.renderRoot.querySelector('.dock');
+    if (dock) this.dockObserver.observe(dock);
     const strip = this.thumbnailStrip;
     const active = strip?.querySelector('[aria-current="page"]') ?? undefined;
     const positionChanged = changed.has('mode');
@@ -235,7 +243,7 @@ export default class Navbar extends LitElement {
                 @click=${() => {
                   this.thumbnailsOpen = !this.thumbnailsOpen;
                 }}
-              >${IconCategory}</button>
+              >${IconCategory}<span>${thumbnailLabel}</span></button>
             `
                 : nothing
             }

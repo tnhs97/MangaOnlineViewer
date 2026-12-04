@@ -112,7 +112,6 @@ export default class App extends LitElement {
           [getAppStateValue('device')]: true,
         })}"
         style="${styleMap({
-          paddingBottom: manga ? `${readerToolbarHeight}px` : undefined,
           '--reader-toolbar-height': `${readerToolbarHeight}px`,
         })}"
         .locale="${getSettingsValue('locale')}"
