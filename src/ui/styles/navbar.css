@@ -1,4 +1,5 @@
 :host {
+  --side-rail-width: clamp(84px, calc(23vw + 14px), 102px);
   display: block;
   --toolbar-height: var(--reader-toolbar-height, 52px);
   font:
@@ -117,6 +118,7 @@ button svg {
 #Thumbnails.left,
 #Thumbnails.right {
   flex-direction: column;
+  width: var(--side-rail-width);
   max-height: calc(100dvh - var(--toolbar-height) - 80px);
   overflow-y: auto;
 }
@@ -139,7 +141,7 @@ button svg {
 }
 
 #Thumbnails:not(.bottom) .thumbnail {
-  width: clamp(70px, 23vw, 88px);
+  width: 100%;
   height: clamp(92px, 30vw, 114px);
 }
 
@@ -226,6 +228,14 @@ button svg {
 
 .edge.right {
   right: 0;
+}
+
+nav:has(#Thumbnails.left) .edge.left {
+  left: var(--side-rail-width);
+}
+
+nav:has(#Thumbnails.right) .edge.right {
+  right: var(--side-rail-width);
 }
 
 .edge:disabled {
