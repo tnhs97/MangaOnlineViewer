@@ -28,15 +28,15 @@ export class MovDropdown extends LitElement {
       position: absolute;
       top: 100%;
       left: 0;
-      background-color: var(--theme-background-color, #f9f9f9);
-      min-width: 160px;
-      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+      background-color: var(--theme-background-color, #171a21);
+      min-width: 190px;
+      box-shadow: var(--theme-shadow-lg, 0 12px 32px rgba(0, 0, 0, 0.4));
       z-index: 100;
       list-style: none;
-      padding: 0;
-      margin: 4px 0 0;
-      border: 1px solid var(--theme-border-color, #ccc);
-      border-radius: 5px;
+      padding: 4px;
+      margin: 6px 0 0;
+      border: 1px solid var(--theme-border-color, rgba(255, 255, 255, 0.1));
+      border-radius: 10px;
     }
     :host([placement^='top']) .dropdown-content {
       top: auto;

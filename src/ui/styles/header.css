@@ -1,17 +1,24 @@
 #Header {
   display: flex;
-  justify-content: space-around;
+  justify-content: space-between;
   align-items: center;
   flex-flow: row nowrap;
-  gap: 10px;
-  padding: 0 20px;
-  transition: transform 0.3s ease-in;
+  gap: 14px;
+  padding: 8px 20px;
+  min-height: 54px;
+  box-sizing: border-box;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
   position: sticky;
   top: 0;
   left: 0;
   right: 0;
-  background-color: var(--theme-background-color);
-  box-shadow: 0 0 25px rgba(0, 0, 0, 0.5);
+  background-color: var(--theme-surface-glass, var(--theme-background-color));
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border-bottom: 1px solid var(--theme-border-color);
+  box-shadow: var(--theme-shadow-md, 0 4px 16px rgba(0, 0, 0, 0.3));
   z-index: 900;
 }
 
@@ -29,7 +36,7 @@
 }
 
 #Header:not(.visible, .headroom-top, .fixed, .simple) {
-  animation: headroom 0.3s ease-in reverse;
+  animation: headroom 0.28s cubic-bezier(0.22, 1, 0.36, 1) reverse;
   transform: translateY(-100%);
   position: sticky;
   top: 0;
@@ -45,7 +52,7 @@
 #Header.scroll.headroom-show,
 #Header.headroom-end,
 #Header.visible {
-  animation: headroom 0.3s ease-in;
+  animation: headroom 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   transform: translateY(0%);
   position: sticky;
   top: 0;
@@ -84,23 +91,27 @@
 
 #menu.click {
   z-index: 901;
-  top: 25px;
-  left: 5px;
-  opacity: 0.8;
+  top: 10px;
+  left: 10px;
+  opacity: 0.9;
 }
 
 #Toolbar {
   order: 1;
+  flex-shrink: 0;
 }
 
 #GlobalFunctions {
   order: 4;
+  flex-shrink: 0;
 }
 
 #ViewerTitle {
   order: 2;
   display: flex;
   justify-content: center;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 #ZoomControl {
@@ -108,20 +119,29 @@
   display: flex;
   align-items: center;
   flex-direction: column;
-  gap: 3px;
-  padding: 10px 5px;
-  min-width: 100px;
+  gap: 2px;
+  padding: 2px 8px;
+  min-width: 118px;
+  flex-shrink: 0;
+}
+
+#ZoomVal {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--theme-muted-text-color, var(--theme-text-color));
+  font-variant-numeric: tabular-nums;
 }
 
 #MangaTitle {
-  padding: 2px;
+  padding: 2px 4px;
   margin: 0;
-  font-size: 19px;
-  font-weight: 400;
-  word-wrap: anywhere;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  min-width: 200px;
-  max-width: 40vw;
+  min-width: 120px;
+  max-width: 42vw;
 }

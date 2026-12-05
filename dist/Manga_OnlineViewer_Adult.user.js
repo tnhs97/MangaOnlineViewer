@@ -6,7 +6,7 @@
 // @supportURL    https://github.com/tnhs97/MangaOnlineViewer/issues
 // @namespace     https://github.com/TagoDR
 // @description   Shows all pages at once in online view for these sites: AkumaMoe, BestPornComix, DoujinMoeNM, Dragon Translation, 8Muses.com, 8Muses.io, ExHentai, e-Hentai, FSIComics, FreeAdultComix, GNTAI.net, HDoujin, Hentai2Read, HentaiEra, HentaiForce, HentaiFox, HentaiHand, nHentai.com, HentaIHere, HentaiNexus, HenTalk, Hitomi, Imhentai, KingComix, Chochox, Comics18, Luscious, MultPorn, MyHentaiGallery, nHentai.net, nHentai.to, nHentai.xxx, 9Hentai, PornComicsHD, Pururin, SchaleNetwork, Simply-Hentai, TMOHentai, 3Hentai, HentaiVox, Tsumino, vermangasporno, vercomicsporno, wnacg, XlecxOne, xyzcomics, Yabai, Madara WordPress Plugin, AllPornComic, Manytoon, Manga District
-// @version       2026.12.05.build-0318
+// @version       2026.12.05.build-0432
 // @license       MIT
 // @icon          https://cdn-icons-png.flaticon.com/32/9824/9824312.png
 // @run-at        document-end
@@ -1901,7 +1901,7 @@
 		await testCondition(site.waitTime, (waitTime) => new Promise((resolve) => setTimeout(resolve, waitTime)), `Waiting for ${site.waitTime} milliseconds`, "Continuing after timer");
 	}
 	//#endregion
-	//#region ../MangaOnlineViewer/node_modules/nanostores/atom/index.js
+	//#region node_modules/nanostores/atom/index.js
 	var listenerQueue = [];
 	var lqIndex = 0;
 	var batchSeen = null;
@@ -1982,7 +1982,7 @@
 		return $atom;
 	};
 	//#endregion
-	//#region ../MangaOnlineViewer/node_modules/nanostores/lifecycle/index.js
+	//#region node_modules/nanostores/lifecycle/index.js
 	var MOUNT = 5;
 	var UNMOUNT = 6;
 	var REVERT_MUTATION = 10;
@@ -2042,7 +2042,7 @@
 		});
 	};
 	//#endregion
-	//#region ../MangaOnlineViewer/node_modules/nanostores/computed/index.js
+	//#region node_modules/nanostores/computed/index.js
 	var computedStore = (stores, cb, batched) => {
 		if (!Array.isArray(stores)) stores = [stores];
 		let previousArgs;
@@ -2085,7 +2085,7 @@
 	};
 	var computed = /* @__NO_SIDE_EFFECTS__ */ (stores, fn) => computedStore(stores, fn);
 	//#endregion
-	//#region ../MangaOnlineViewer/node_modules/nanostores/map/index.js
+	//#region node_modules/nanostores/map/index.js
 	var map = /* @__NO_SIDE_EFFECTS__ */ (initial = {}) => {
 		let $map = /* @__PURE__ */ atom(initial);
 		$map.eqKey = Object.is;
@@ -2106,7 +2106,7 @@
 		return $map;
 	};
 	//#endregion
-	//#region ../MangaOnlineViewer/node_modules/lit-html/lit-html.js
+	//#region node_modules/lit-html/lit-html.js
 	/**
 	* @license
 	* Copyright 2017 Google LLC
@@ -2425,7 +2425,7 @@
 		o._$AR(), o._$AA.remove();
 	};
 	//#endregion
-	//#region ../MangaOnlineViewer/node_modules/lit-html/directive.js
+	//#region node_modules/lit-html/directive.js
 	/**
 	* @license
 	* Copyright 2017 Google LLC
@@ -2459,7 +2459,7 @@
 		}
 	};
 	//#endregion
-	//#region ../MangaOnlineViewer/node_modules/lit-html/async-directive.js
+	//#region node_modules/lit-html/async-directive.js
 	/**
 	* @license
 	* Copyright 2017 Google LLC
@@ -2518,7 +2518,7 @@
 		reconnected() {}
 	};
 	//#endregion
-	//#region ../MangaOnlineViewer/node_modules/lit-html/directives/ref.js
+	//#region node_modules/lit-html/directives/ref.js
 	/**
 	* @license
 	* Copyright 2020 Google LLC
@@ -3443,7 +3443,7 @@
 		}
 	];
 	//#endregion
-	//#region ../MangaOnlineViewer/node_modules/@lit/reactive-element/css-tag.js
+	//#region node_modules/@lit/reactive-element/css-tag.js
 	/**
 	* @license
 	* Copyright 2019 Google LLC
@@ -3492,7 +3492,7 @@
 		return r$4(e);
 	})(t) : t;
 	//#endregion
-	//#region ../MangaOnlineViewer/node_modules/@lit/reactive-element/reactive-element.js
+	//#region node_modules/@lit/reactive-element/reactive-element.js
 	/**
 	* @license
 	* Copyright 2017 Google LLC
@@ -3722,7 +3722,7 @@
 	};
 	y.elementStyles = [], y.shadowRootOptions = { mode: "open" }, y[d("elementProperties")] = /* @__PURE__ */ new Map(), y[d("finalized")] = /* @__PURE__ */ new Map(), p?.({ ReactiveElement: y }), (a.reactiveElementVersions ??= []).push("2.1.2");
 	//#endregion
-	//#region ../MangaOnlineViewer/node_modules/lit-element/lit-element.js
+	//#region node_modules/lit-element/lit-element.js
 	/**
 	* @license
 	* Copyright 2017 Google LLC
@@ -3755,7 +3755,7 @@
 	o$6?.({ LitElement: i$1 });
 	(s.litElementVersions ??= []).push("4.2.2");
 	//#endregion
-	//#region ../MangaOnlineViewer/node_modules/@lit/reactive-element/decorators/custom-element.js
+	//#region node_modules/@lit/reactive-element/decorators/custom-element.js
 	/**
 	* @license
 	* Copyright 2017 Google LLC
@@ -3767,7 +3767,7 @@
 		}) : customElements.define(t, e);
 	};
 	//#endregion
-	//#region ../MangaOnlineViewer/node_modules/@lit/reactive-element/decorators/property.js
+	//#region node_modules/@lit/reactive-element/decorators/property.js
 	/**
 	* @license
 	* Copyright 2017 Google LLC
@@ -3810,7 +3810,7 @@
 		})(t, e, o);
 	}
 	//#endregion
-	//#region ../MangaOnlineViewer/node_modules/@lit/reactive-element/decorators/state.js
+	//#region node_modules/@lit/reactive-element/decorators/state.js
 	/**
 	* @license
 	* Copyright 2017 Google LLC
@@ -3823,7 +3823,7 @@
 		});
 	}
 	//#endregion
-	//#region ../MangaOnlineViewer/node_modules/@lit/reactive-element/decorators/base.js
+	//#region node_modules/@lit/reactive-element/decorators/base.js
 	/**
 	* @license
 	* Copyright 2017 Google LLC
@@ -3831,7 +3831,7 @@
 	*/
 	var e$3 = (e, t, c) => (c.configurable = !0, c.enumerable = !0, Reflect.decorate && "object" != typeof t && Object.defineProperty(e, t, c), c);
 	//#endregion
-	//#region ../MangaOnlineViewer/node_modules/@lit/reactive-element/decorators/query.js
+	//#region node_modules/@lit/reactive-element/decorators/query.js
 	/**
 	* @license
 	* Copyright 2017 Google LLC
@@ -3862,7 +3862,7 @@
 		};
 	}
 	//#endregion
-	//#region ../MangaOnlineViewer/node_modules/lit-html/directives/class-map.js
+	//#region node_modules/lit-html/directives/class-map.js
 	/**
 	* @license
 	* Copyright 2018 Google LLC
@@ -3890,7 +3890,7 @@
 		}
 	});
 	//#endregion
-	//#region ../MangaOnlineViewer/node_modules/lit-html/directives/unsafe-html.js
+	//#region node_modules/lit-html/directives/unsafe-html.js
 	/**
 	* @license
 	* Copyright 2017 Google LLC
@@ -3916,7 +3916,7 @@
 	e.directiveName = "unsafeHTML", e.resultType = 1;
 	var o$4 = e$7(e);
 	//#endregion
-	//#region ../MangaOnlineViewer/node_modules/lit-html/directives/unsafe-svg.js
+	//#region node_modules/lit-html/directives/unsafe-svg.js
 	/**
 	* @license
 	* Copyright 2017 Google LLC
@@ -5356,7 +5356,7 @@
 	};
 	settings.listen(_.debounce(changedSettings, 300));
 	//#endregion
-	//#region ../MangaOnlineViewer/node_modules/lit-html/directives/if-defined.js
+	//#region node_modules/lit-html/directives/if-defined.js
 	/**
 	* @license
 	* Copyright 2018 Google LLC
@@ -5858,7 +5858,7 @@
 	})], ToggleButton.prototype, "loading", void 0);
 	ToggleButton = __decorate([t$1("toggle-button")], ToggleButton);
 	//#endregion
-	//#region ../MangaOnlineViewer/node_modules/lit-html/directives/style-map.js
+	//#region node_modules/lit-html/directives/style-map.js
 	/**
 	* @license
 	* Copyright 2018 Google LLC
@@ -7399,7 +7399,7 @@
 	__decorate([r$1()], ColorPicker.prototype, "hueThumbPosition", void 0);
 	ColorPicker = __decorate([t$1("mov-color-picker")], ColorPicker);
 	//#endregion
-	//#region ../MangaOnlineViewer/node_modules/lit-html/directives/choose.js
+	//#region node_modules/lit-html/directives/choose.js
 	/**
 	* @license
 	* Copyright 2021 Google LLC
@@ -7698,17 +7698,17 @@
       width: var(--switch-width);
       height: var(--switch-height);
       border-radius: var(--switch-height);
-      background-color: #d7062a;
-      border: 1px solid #d7062a;
+      background-color: var(--theme-body-background, #2c2e33);
+      border: 1px solid var(--theme-border-color, #495057);
       transition:
-        background-color 0.3s,
-        border-color 0.3s;
+        background-color 0.2s ease,
+        border-color 0.2s ease;
       cursor: pointer;
     }
 
     input:checked + .switch {
-      background-color: #50ac5d;
-      border-color: #50ac5d;
+      background-color: var(--mov-color-fill-loud, #29487d);
+      border-color: var(--mov-color-fill-loud, #29487d);
     }
 
     .switch.textual {
@@ -8127,7 +8127,8 @@
       display: none;
       position: fixed;
       inset: 0;
-      background-color: #000;
+      background-color: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
       opacity: 0;
       transition: var(--panel-overlay-transition);
       z-index: var(--panel-z-index);
@@ -8150,7 +8151,7 @@
       visibility: hidden;
       max-width: 100vw;
       max-height: 100vh;
-      width: 350px;
+      width: min(380px, 92vw);
       top: 0;
       bottom: 0;
       height: 100%;
@@ -8391,7 +8392,8 @@
       display: none;
       position: fixed;
       inset: 0;
-      background-color: #000;
+      background-color: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
       opacity: 0;
       transition: var(--panel-overlay-transition);
       z-index: var(--panel-z-index);
@@ -8527,8 +8529,9 @@
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%) scale(0.9);
-      border-radius: 12px;
-      width: var(--dialog-width, 700px);
+      border-radius: 16px;
+      border: 1px solid var(--theme-border-color, rgba(255, 255, 255, 0.1));
+      width: min(var(--dialog-width, 640px), 94vw);
     }
     :host([mode='dialog']:not([fullscreen])[open]) dialog {
       transform: translate(-50%, -50%) scale(1);
@@ -8742,15 +8745,15 @@
       position: absolute;
       top: 100%;
       left: 0;
-      background-color: var(--theme-background-color, #f9f9f9);
-      min-width: 160px;
-      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+      background-color: var(--theme-background-color, #171a21);
+      min-width: 190px;
+      box-shadow: var(--theme-shadow-lg, 0 12px 32px rgba(0, 0, 0, 0.4));
       z-index: 100;
       list-style: none;
-      padding: 0;
-      margin: 4px 0 0;
-      border: 1px solid var(--theme-border-color, #ccc);
-      border-radius: 5px;
+      padding: 4px;
+      margin: 6px 0 0;
+      border: 1px solid var(--theme-border-color, rgba(255, 255, 255, 0.1));
+      border-radius: 10px;
     }
     :host([placement^='top']) .dropdown-content {
       top: auto;
@@ -9007,10 +9010,10 @@
 	})], MovDivider.prototype, "orientation", void 0);
 	MovDivider = __decorate([t$1("mov-divider")], MovDivider);
 	//#endregion
-	//#region ../MangaOnlineViewer/node_modules/@gerhobbelt/keyscss/keys.css?inline
+	//#region node_modules/@gerhobbelt/keyscss/keys.css?inline
 	var keys_default = "/**\r\n * KEYS.css\r\n *\r\n * A simple stylesheet for rendering beautiful keyboard-style elements.\r\n *\r\n * Author:  Michael Hüneburg\r\n * Website: http://michaelhue.com/keyscss\r\n * License: MIT License (see LICENSE.txt)\r\n */\r\n\r\nkbd,\r\n.key {\r\n  display: inline;\r\n  display: inline-block;\r\n  white-space: nowrap;\r\n  min-width: 1em;\r\n  padding: .3em .4em .2em .3em;\r\n  font-style: normal;\r\n  font-family: \"Lucida Grande\", Lucida, Arial, sans-serif;\r\n  text-align: center;\r\n  text-decoration: none;\r\n  border-radius: .3em;\r\n  border: none;\r\n  background-color: #505050;\r\n  background-color: gradient(linear, left top, left bottom, from(#3c3c3c), to(#505050));\r\n  color: #fafafa;\r\n  text-shadow: -1px -1px 0 #464646;\r\n  -webkit-box-shadow: inset 0 0 1px #969696, inset 0 -0.05em 0.4em #505050, 0 0.1em 0 #1e1e1e, 0 0.1em 0.1em rgba(0, 0, 0, 0.3);\r\n          box-shadow: inset 0 0 1px #969696, inset 0 -0.05em 0.4em #505050, 0 0.1em 0 #1e1e1e, 0 0.1em 0.1em rgba(0, 0, 0, 0.3);\r\n  font-size: .85em;\r\n  line-height: 1;\r\n  cursor: default;\r\n  -webkit-user-select: none;\r\n     -moz-user-select: none;\r\n      -ms-user-select: none;\r\n          user-select: none;\r\n}\r\nkbd[title],\r\n.key[title] {\r\n  cursor: help;\r\n}\r\nkbd.dark,\r\n.dark-keys kbd,\r\n.key.dark,\r\n.dark-keys .key {\r\n  display: inline;\r\n  display: inline-block;\r\n  white-space: nowrap;\r\n  min-width: 1em;\r\n  padding: .3em .4em .2em .3em;\r\n  font-style: normal;\r\n  font-family: \"Lucida Grande\", Lucida, Arial, sans-serif;\r\n  text-align: center;\r\n  text-decoration: none;\r\n  border-radius: .3em;\r\n  border: none;\r\n  background-color: #505050;\r\n  background-color: gradient(linear, left top, left bottom, from(#3c3c3c), to(#505050));\r\n  color: #fafafa;\r\n  text-shadow: -1px -1px 0 #464646;\r\n  -webkit-box-shadow: inset 0 0 1px #969696, inset 0 -0.05em 0.4em #505050, 0 0.1em 0 #1e1e1e, 0 0.1em 0.1em rgba(0, 0, 0, 0.3);\r\n          box-shadow: inset 0 0 1px #969696, inset 0 -0.05em 0.4em #505050, 0 0.1em 0 #1e1e1e, 0 0.1em 0.1em rgba(0, 0, 0, 0.3);\r\n}\r\nkbd.light,\r\n.light-keys kbd,\r\n.key.light,\r\n.light-keys .key {\r\n  display: inline;\r\n  display: inline-block;\r\n  white-space: nowrap;\r\n  min-width: 1em;\r\n  padding: .3em .4em .2em .3em;\r\n  font-style: normal;\r\n  font-family: \"Lucida Grande\", Lucida, Arial, sans-serif;\r\n  text-align: center;\r\n  text-decoration: none;\r\n  border-radius: .3em;\r\n  border: none;\r\n  background-color: #fafafa;\r\n  background-color: gradient(linear, left top, left bottom, from(#d2d2d2), to(#ffffff));\r\n  color: #323232;\r\n  text-shadow: 0 0 2px #ffffff;\r\n  -webkit-box-shadow: inset 0 0 1px #ffffff, inset 0 0 0.4em #c8c8c8, 0 0.1em 0 #828282, 0 0.11em 0 rgba(0, 0, 0, 0.4), 0 0.1em 0.11em rgba(0, 0, 0, 0.9);\r\n          box-shadow: inset 0 0 1px #ffffff, inset 0 0 0.4em #c8c8c8, 0 0.1em 0 #828282, 0 0.11em 0 rgba(0, 0, 0, 0.4), 0 0.1em 0.11em rgba(0, 0, 0, 0.9);\r\n}\r\nkbd.so,\r\n.so-keys kbd,\r\n.key.so,\r\n.so-keys .key {\r\n  display: inline;\r\n  display: inline-block;\r\n  white-space: nowrap;\r\n  min-width: 1em;\r\n  padding: .3em .4em .2em .3em;\r\n  font-style: normal;\r\n  font-family: \"Lucida Grande\", Lucida, Arial, sans-serif;\r\n  text-align: center;\r\n  text-decoration: none;\r\n  border-radius: .3em;\r\n  border: none;\r\n  margin: 0 .1em;\r\n  padding: .1em .6em;\r\n  font-family: Arial, \"Helvetica Neue\", Helvetica, sans-serif;\r\n  line-height: 1.4;\r\n  color: #242729;\r\n  text-shadow: 0 1px 0 #FFF;\r\n  background-color: #e1e3e5;\r\n  border: 1px solid #adb3b9;\r\n  border-radius: 0.27272727em;\r\n  -webkit-box-shadow: 0 1px 0 rgba(12, 13, 14, 0.2), 0 0 0 2px #FFF inset;\r\n          box-shadow: 0 1px 0 rgba(12, 13, 14, 0.2), 0 0 0 2px #FFF inset;\r\n}\r\nkbd.github,\r\n.github-keys kbd,\r\n.key.github,\r\n.github-keys .key {\r\n  display: inline;\r\n  display: inline-block;\r\n  white-space: nowrap;\r\n  min-width: 1em;\r\n  padding: .3em .4em .2em .3em;\r\n  font-style: normal;\r\n  font-family: \"Lucida Grande\", Lucida, Arial, sans-serif;\r\n  text-align: center;\r\n  text-decoration: none;\r\n  border-radius: .3em;\r\n  border: none;\r\n  padding: 0.27272727em 0.45454545em;\r\n  font-size: 68.75%;\r\n  line-height: 0.90909091;\r\n  color: #444d56;\r\n  vertical-align: middle;\r\n  background-color: #fafbfc;\r\n  border: solid 1px #c6cbd1;\r\n  border-bottom-color: #959da5;\r\n  border-radius: 0.27272727em;\r\n  -webkit-box-shadow: inset 0 -1px 0 #959da5;\r\n          box-shadow: inset 0 -1px 0 #959da5;\r\n  font-family: \"SFMono-Regular\", Consolas, \"Liberation Mono\", Menlo, Courier, monospace;\r\n  -webkit-box-sizing: border-box;\r\n          box-sizing: border-box;\r\n  text-shadow: none;\r\n}\r\n\r\n/*# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbImtleXMuY3NzIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBOztFQUVFLGdCQUFnQjtFQUNoQixzQkFBc0I7RUFDdEIsb0JBQW9CO0VBQ3BCLGVBQWU7RUFDZiw2QkFBNkI7RUFDN0IsbUJBQW1CO0VBQ25CLHdEQUF3RDtFQUN4RCxtQkFBbUI7RUFDbkIsc0JBQXNCO0VBQ3RCLG9CQUFvQjtFQUNwQixhQUFhO0VBQ2IsMEJBQTBCO0VBQzFCLHNGQUFzRjtFQUN0RixlQUFlO0VBQ2YsaUNBQWlDO0VBQ2pDLDhIQUFzSDtVQUF0SCxzSEFBc0g7RUFDdEgsaUJBQWlCO0VBQ2pCLGVBQWU7RUFDZixnQkFBZ0I7RUFDaEIsMEJBQWtCO0tBQWxCLHVCQUFrQjtNQUFsQixzQkFBa0I7VUFBbEIsa0JBQWtCO0NBQ25CO0FBQ0Q7O0VBRUUsYUFBYTtDQUNkO0FBQ0Q7Ozs7RUFJRSxnQkFBZ0I7RUFDaEIsc0JBQXNCO0VBQ3RCLG9CQUFvQjtFQUNwQixlQUFlO0VBQ2YsNkJBQTZCO0VBQzdCLG1CQUFtQjtFQUNuQix3REFBd0Q7RUFDeEQsbUJBQW1CO0VBQ25CLHNCQUFzQjtFQUN0QixvQkFBb0I7RUFDcEIsYUFBYTtFQUNiLDBCQUEwQjtFQUMxQixzRkFBc0Y7RUFDdEYsZUFBZTtFQUNmLGlDQUFpQztFQUNqQyw4SEFBc0g7VUFBdEgsc0hBQXNIO0NBQ3ZIO0FBQ0Q7Ozs7RUFJRSxnQkFBZ0I7RUFDaEIsc0JBQXNCO0VBQ3RCLG9CQUFvQjtFQUNwQixlQUFlO0VBQ2YsNkJBQTZCO0VBQzdCLG1CQUFtQjtFQUNuQix3REFBd0Q7RUFDeEQsbUJBQW1CO0VBQ25CLHNCQUFzQjtFQUN0QixvQkFBb0I7RUFDcEIsYUFBYTtFQUNiLDBCQUEwQjtFQUMxQixzRkFBc0Y7RUFDdEYsZUFBZTtFQUNmLDZCQUE2QjtFQUM3Qix3SkFBZ0o7VUFBaEosZ0pBQWdKO0NBQ2pKO0FBQ0Q7Ozs7RUFJRSxnQkFBZ0I7RUFDaEIsc0JBQXNCO0VBQ3RCLG9CQUFvQjtFQUNwQixlQUFlO0VBQ2YsNkJBQTZCO0VBQzdCLG1CQUFtQjtFQUNuQix3REFBd0Q7RUFDeEQsbUJBQW1CO0VBQ25CLHNCQUFzQjtFQUN0QixvQkFBb0I7RUFDcEIsYUFBYTtFQUNiLGVBQWU7RUFDZixtQkFBbUI7RUFDbkIsNERBQTREO0VBQzVELGlCQUFpQjtFQUNqQixlQUFlO0VBQ2YsMEJBQTBCO0VBQzFCLDBCQUEwQjtFQUMxQiwwQkFBMEI7RUFDMUIsNEJBQTRCO0VBQzVCLHdFQUFnRTtVQUFoRSxnRUFBZ0U7Q0FDakU7QUFDRDs7OztFQUlFLGdCQUFnQjtFQUNoQixzQkFBc0I7RUFDdEIsb0JBQW9CO0VBQ3BCLGVBQWU7RUFDZiw2QkFBNkI7RUFDN0IsbUJBQW1CO0VBQ25CLHdEQUF3RDtFQUN4RCxtQkFBbUI7RUFDbkIsc0JBQXNCO0VBQ3RCLG9CQUFvQjtFQUNwQixhQUFhO0VBQ2IsbUNBQW1DO0VBQ25DLGtCQUFrQjtFQUNsQix3QkFBd0I7RUFDeEIsZUFBZTtFQUNmLHVCQUF1QjtFQUN2QiwwQkFBMEI7RUFDMUIsMEJBQTBCO0VBQzFCLDZCQUE2QjtFQUM3Qiw0QkFBNEI7RUFDNUIsMkNBQW1DO1VBQW5DLG1DQUFtQztFQUNuQyxzRkFBc0Y7RUFDdEYsK0JBQXVCO1VBQXZCLHVCQUF1QjtFQUN2QixrQkFBa0I7Q0FDbkIiLCJmaWxlIjoidG1wMi5jc3MiLCJzb3VyY2VzQ29udGVudCI6WyJrYmQsXG4ua2V5IHtcbiAgZGlzcGxheTogaW5saW5lO1xuICBkaXNwbGF5OiBpbmxpbmUtYmxvY2s7XG4gIHdoaXRlLXNwYWNlOiBub3dyYXA7XG4gIG1pbi13aWR0aDogMWVtO1xuICBwYWRkaW5nOiAuM2VtIC40ZW0gLjJlbSAuM2VtO1xuICBmb250LXN0eWxlOiBub3JtYWw7XG4gIGZvbnQtZmFtaWx5OiBcIkx1Y2lkYSBHcmFuZGVcIiwgTHVjaWRhLCBBcmlhbCwgc2Fucy1zZXJpZjtcbiAgdGV4dC1hbGlnbjogY2VudGVyO1xuICB0ZXh0LWRlY29yYXRpb246IG5vbmU7XG4gIGJvcmRlci1yYWRpdXM6IC4zZW07XG4gIGJvcmRlcjogbm9uZTtcbiAgYmFja2dyb3VuZC1jb2xvcjogIzUwNTA1MDtcbiAgYmFja2dyb3VuZC1jb2xvcjogZ3JhZGllbnQobGluZWFyLCBsZWZ0IHRvcCwgbGVmdCBib3R0b20sIGZyb20oIzNjM2MzYyksIHRvKCM1MDUwNTApKTtcbiAgY29sb3I6ICNmYWZhZmE7XG4gIHRleHQtc2hhZG93OiAtMXB4IC0xcHggMCAjNDY0NjQ2O1xuICBib3gtc2hhZG93OiBpbnNldCAwIDAgMXB4ICM5Njk2OTYsIGluc2V0IDAgLTAuMDVlbSAwLjRlbSAjNTA1MDUwLCAwIDAuMWVtIDAgIzFlMWUxZSwgMCAwLjFlbSAwLjFlbSByZ2JhKDAsIDAsIDAsIDAuMyk7XG4gIGZvbnQtc2l6ZTogLjg1ZW07XG4gIGxpbmUtaGVpZ2h0OiAxO1xuICBjdXJzb3I6IGRlZmF1bHQ7XG4gIHVzZXItc2VsZWN0OiBub25lO1xufVxua2JkW3RpdGxlXSxcbi5rZXlbdGl0bGVdIHtcbiAgY3Vyc29yOiBoZWxwO1xufVxua2JkLmRhcmssXG4uZGFyay1rZXlzIGtiZCxcbi5rZXkuZGFyayxcbi5kYXJrLWtleXMgLmtleSB7XG4gIGRpc3BsYXk6IGlubGluZTtcbiAgZGlzcGxheTogaW5saW5lLWJsb2NrO1xuICB3aGl0ZS1zcGFjZTogbm93cmFwO1xuICBtaW4td2lkdGg6IDFlbTtcbiAgcGFkZGluZzogLjNlbSAuNGVtIC4yZW0gLjNlbTtcbiAgZm9udC1zdHlsZTogbm9ybWFsO1xuICBmb250LWZhbWlseTogXCJMdWNpZGEgR3JhbmRlXCIsIEx1Y2lkYSwgQXJpYWwsIHNhbnMtc2VyaWY7XG4gIHRleHQtYWxpZ246IGNlbnRlcjtcbiAgdGV4dC1kZWNvcmF0aW9uOiBub25lO1xuICBib3JkZXItcmFkaXVzOiAuM2VtO1xuICBib3JkZXI6IG5vbmU7XG4gIGJhY2tncm91bmQtY29sb3I6ICM1MDUwNTA7XG4gIGJhY2tncm91bmQtY29sb3I6IGdyYWRpZW50KGxpbmVhciwgbGVmdCB0b3AsIGxlZnQgYm90dG9tLCBmcm9tKCMzYzNjM2MpLCB0bygjNTA1MDUwKSk7XG4gIGNvbG9yOiAjZmFmYWZhO1xuICB0ZXh0LXNoYWRvdzogLTFweCAtMXB4IDAgIzQ2NDY0NjtcbiAgYm94LXNoYWRvdzogaW5zZXQgMCAwIDFweCAjOTY5Njk2LCBpbnNldCAwIC0wLjA1ZW0gMC40ZW0gIzUwNTA1MCwgMCAwLjFlbSAwICMxZTFlMWUsIDAgMC4xZW0gMC4xZW0gcmdiYSgwLCAwLCAwLCAwLjMpO1xufVxua2JkLmxpZ2h0LFxuLmxpZ2h0LWtleXMga2JkLFxuLmtleS5saWdodCxcbi5saWdodC1rZXlzIC5rZXkge1xuICBkaXNwbGF5OiBpbmxpbmU7XG4gIGRpc3BsYXk6IGlubGluZS1ibG9jaztcbiAgd2hpdGUtc3BhY2U6IG5vd3JhcDtcbiAgbWluLXdpZHRoOiAxZW07XG4gIHBhZGRpbmc6IC4zZW0gLjRlbSAuMmVtIC4zZW07XG4gIGZvbnQtc3R5bGU6IG5vcm1hbDtcbiAgZm9udC1mYW1pbHk6IFwiTHVjaWRhIEdyYW5kZVwiLCBMdWNpZGEsIEFyaWFsLCBzYW5zLXNlcmlmO1xuICB0ZXh0LWFsaWduOiBjZW50ZXI7XG4gIHRleHQtZGVjb3JhdGlvbjogbm9uZTtcbiAgYm9yZGVyLXJhZGl1czogLjNlbTtcbiAgYm9yZGVyOiBub25lO1xuICBiYWNrZ3JvdW5kLWNvbG9yOiAjZmFmYWZhO1xuICBiYWNrZ3JvdW5kLWNvbG9yOiBncmFkaWVudChsaW5lYXIsIGxlZnQgdG9wLCBsZWZ0IGJvdHRvbSwgZnJvbSgjZDJkMmQyKSwgdG8oI2ZmZmZmZikpO1xuICBjb2xvcjogIzMyMzIzMjtcbiAgdGV4dC1zaGFkb3c6IDAgMCAycHggI2ZmZmZmZjtcbiAgYm94LXNoYWRvdzogaW5zZXQgMCAwIDFweCAjZmZmZmZmLCBpbnNldCAwIDAgMC40ZW0gI2M4YzhjOCwgMCAwLjFlbSAwICM4MjgyODIsIDAgMC4xMWVtIDAgcmdiYSgwLCAwLCAwLCAwLjQpLCAwIDAuMWVtIDAuMTFlbSByZ2JhKDAsIDAsIDAsIDAuOSk7XG59XG5rYmQuc28sXG4uc28ta2V5cyBrYmQsXG4ua2V5LnNvLFxuLnNvLWtleXMgLmtleSB7XG4gIGRpc3BsYXk6IGlubGluZTtcbiAgZGlzcGxheTogaW5saW5lLWJsb2NrO1xuICB3aGl0ZS1zcGFjZTogbm93cmFwO1xuICBtaW4td2lkdGg6IDFlbTtcbiAgcGFkZGluZzogLjNlbSAuNGVtIC4yZW0gLjNlbTtcbiAgZm9udC1zdHlsZTogbm9ybWFsO1xuICBmb250LWZhbWlseTogXCJMdWNpZGEgR3JhbmRlXCIsIEx1Y2lkYSwgQXJpYWwsIHNhbnMtc2VyaWY7XG4gIHRleHQtYWxpZ246IGNlbnRlcjtcbiAgdGV4dC1kZWNvcmF0aW9uOiBub25lO1xuICBib3JkZXItcmFkaXVzOiAuM2VtO1xuICBib3JkZXI6IG5vbmU7XG4gIG1hcmdpbjogMCAuMWVtO1xuICBwYWRkaW5nOiAuMWVtIC42ZW07XG4gIGZvbnQtZmFtaWx5OiBBcmlhbCwgXCJIZWx2ZXRpY2EgTmV1ZVwiLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWY7XG4gIGxpbmUtaGVpZ2h0OiAxLjQ7XG4gIGNvbG9yOiAjMjQyNzI5O1xuICB0ZXh0LXNoYWRvdzogMCAxcHggMCAjRkZGO1xuICBiYWNrZ3JvdW5kLWNvbG9yOiAjZTFlM2U1O1xuICBib3JkZXI6IDFweCBzb2xpZCAjYWRiM2I5O1xuICBib3JkZXItcmFkaXVzOiAwLjI3MjcyNzI3ZW07XG4gIGJveC1zaGFkb3c6IDAgMXB4IDAgcmdiYSgxMiwgMTMsIDE0LCAwLjIpLCAwIDAgMCAycHggI0ZGRiBpbnNldDtcbn1cbmtiZC5naXRodWIsXG4uZ2l0aHViLWtleXMga2JkLFxuLmtleS5naXRodWIsXG4uZ2l0aHViLWtleXMgLmtleSB7XG4gIGRpc3BsYXk6IGlubGluZTtcbiAgZGlzcGxheTogaW5saW5lLWJsb2NrO1xuICB3aGl0ZS1zcGFjZTogbm93cmFwO1xuICBtaW4td2lkdGg6IDFlbTtcbiAgcGFkZGluZzogLjNlbSAuNGVtIC4yZW0gLjNlbTtcbiAgZm9udC1zdHlsZTogbm9ybWFsO1xuICBmb250LWZhbWlseTogXCJMdWNpZGEgR3JhbmRlXCIsIEx1Y2lkYSwgQXJpYWwsIHNhbnMtc2VyaWY7XG4gIHRleHQtYWxpZ246IGNlbnRlcjtcbiAgdGV4dC1kZWNvcmF0aW9uOiBub25lO1xuICBib3JkZXItcmFkaXVzOiAuM2VtO1xuICBib3JkZXI6IG5vbmU7XG4gIHBhZGRpbmc6IDAuMjcyNzI3MjdlbSAwLjQ1NDU0NTQ1ZW07XG4gIGZvbnQtc2l6ZTogNjguNzUlO1xuICBsaW5lLWhlaWdodDogMC45MDkwOTA5MTtcbiAgY29sb3I6ICM0NDRkNTY7XG4gIHZlcnRpY2FsLWFsaWduOiBtaWRkbGU7XG4gIGJhY2tncm91bmQtY29sb3I6ICNmYWZiZmM7XG4gIGJvcmRlcjogc29saWQgMXB4ICNjNmNiZDE7XG4gIGJvcmRlci1ib3R0b20tY29sb3I6ICM5NTlkYTU7XG4gIGJvcmRlci1yYWRpdXM6IDAuMjcyNzI3MjdlbTtcbiAgYm94LXNoYWRvdzogaW5zZXQgMCAtMXB4IDAgIzk1OWRhNTtcbiAgZm9udC1mYW1pbHk6IFwiU0ZNb25vLVJlZ3VsYXJcIiwgQ29uc29sYXMsIFwiTGliZXJhdGlvbiBNb25vXCIsIE1lbmxvLCBDb3VyaWVyLCBtb25vc3BhY2U7XG4gIGJveC1zaXppbmc6IGJvcmRlci1ib3g7XG4gIHRleHQtc2hhZG93OiBub25lO1xufVxuIl19 */";
 	//#endregion
-	//#region ../MangaOnlineViewer/node_modules/@nanostores/lit/lib/StoreController.js
+	//#region node_modules/@nanostores/lit/lib/StoreController.js
 	var require_StoreController = /* @__PURE__ */ __commonJSMin(((exports) => {
 		Object.defineProperty(exports, "__esModule", { value: true });
 		exports.StoreController = void 0;
@@ -9062,7 +9065,7 @@
 		exports.StoreController = StoreController;
 	}));
 	//#endregion
-	//#region ../MangaOnlineViewer/node_modules/@nanostores/lit/lib/MultiStoreController.js
+	//#region node_modules/@nanostores/lit/lib/MultiStoreController.js
 	var require_MultiStoreController = /* @__PURE__ */ __commonJSMin(((exports) => {
 		Object.defineProperty(exports, "__esModule", { value: true });
 		exports.MultiStoreController = void 0;
@@ -9113,7 +9116,7 @@
 		exports.MultiStoreController = MultiStoreController;
 	}));
 	//#endregion
-	//#region ../MangaOnlineViewer/node_modules/@nanostores/lit/lib/useStores.js
+	//#region node_modules/@nanostores/lit/lib/useStores.js
 	var require_useStores = /* @__PURE__ */ __commonJSMin(((exports) => {
 		Object.defineProperty(exports, "__esModule", { value: true });
 		exports.useStores = void 0;
@@ -9154,7 +9157,7 @@
 		exports.useStores = useStores;
 	}));
 	//#endregion
-	//#region ../MangaOnlineViewer/node_modules/@nanostores/lit/lib/withStores.js
+	//#region node_modules/@nanostores/lit/lib/withStores.js
 	var require_withStores = /* @__PURE__ */ __commonJSMin(((exports) => {
 		Object.defineProperty(exports, "__esModule", { value: true });
 		exports.withStores = void 0;
@@ -9567,7 +9570,7 @@
 		}
 	}
 	//#endregion
-	//#region ../MangaOnlineViewer/node_modules/@braintree/sanitize-url/dist/constants.js
+	//#region node_modules/@braintree/sanitize-url/dist/constants.js
 	var require_constants = /* @__PURE__ */ __commonJSMin(((exports) => {
 		Object.defineProperty(exports, "__esModule", { value: true });
 		exports.BLANK_URL = exports.relativeFirstCharacters = exports.whitespaceEscapeCharsRegex = exports.urlSchemeRegex = exports.ctrlCharactersRegex = exports.htmlCtrlEntityRegex = exports.htmlEntitiesRegex = exports.invalidProtocolRegex = void 0;
@@ -10355,7 +10358,7 @@
 	}
 	//#endregion
 	//#region src/ui/styles/header.css?inline
-	var header_default = "#Header {\r\n  display: flex;\r\n  justify-content: space-around;\r\n  align-items: center;\r\n  flex-flow: row nowrap;\r\n  gap: 10px;\r\n  padding: 0 20px;\r\n  transition: transform 0.3s ease-in;\r\n  position: sticky;\r\n  top: 0;\r\n  left: 0;\r\n  right: 0;\r\n  background-color: var(--theme-background-color);\r\n  box-shadow: 0 0 25px rgba(0, 0, 0, 0.5);\r\n  z-index: 900;\r\n}\r\n\r\n#Header.click {\r\n  padding-left: 60px;\r\n}\r\n\r\n@keyframes headroom {\r\n  from {\r\n    transform: translateY(-100%);\r\n  }\r\n  to {\r\n    transform: translateY(0%);\r\n  }\r\n}\r\n\r\n#Header:not(.visible, .headroom-top, .fixed, .simple) {\r\n  animation: headroom 0.3s ease-in reverse;\r\n  transform: translateY(-100%);\r\n  position: sticky;\r\n  top: 0;\r\n}\r\n\r\n#Header.scroll.headroom-hide:not(.visible) {\r\n  animation: none;\r\n  transform: translateY(-100%);\r\n  position: sticky;\r\n  top: 0;\r\n}\r\n\r\n#Header.scroll.headroom-show,\r\n#Header.headroom-end,\r\n#Header.visible {\r\n  animation: headroom 0.3s ease-in;\r\n  transform: translateY(0%);\r\n  position: sticky;\r\n  top: 0;\r\n}\r\n\r\n#Header.headroom-top {\r\n  animation: none;\r\n}\r\n\r\n#Header.fixed {\r\n  position: sticky;\r\n  animation: none;\r\n  top: 0;\r\n  transform: translateY(0%);\r\n}\r\n\r\n#Header.simple {\r\n  position: static;\r\n  animation: none;\r\n  top: 0;\r\n  transform: translateY(0%);\r\n}\r\n\r\n#menu {\r\n  position: fixed;\r\n  z-index: 1;\r\n  color: var(--theme-body-text-color);\r\n  height: 40px;\r\n  width: 40px;\r\n}\r\n\r\n#menu:not(.click),\r\n#menu.hide {\r\n  display: none;\r\n}\r\n\r\n#menu.click {\r\n  z-index: 901;\r\n  top: 25px;\r\n  left: 5px;\r\n  opacity: 0.8;\r\n}\r\n\r\n#Toolbar {\r\n  order: 1;\r\n}\r\n\r\n#GlobalFunctions {\r\n  order: 4;\r\n}\r\n\r\n#ViewerTitle {\r\n  order: 2;\r\n  display: flex;\r\n  justify-content: center;\r\n}\r\n\r\n#ZoomControl {\r\n  order: 3;\r\n  display: flex;\r\n  align-items: center;\r\n  flex-direction: column;\r\n  gap: 3px;\r\n  padding: 10px 5px;\r\n  min-width: 100px;\r\n}\r\n\r\n#MangaTitle {\r\n  padding: 2px;\r\n  margin: 0;\r\n  font-size: 19px;\r\n  font-weight: 400;\r\n  word-wrap: anywhere;\r\n  white-space: nowrap;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n  min-width: 200px;\r\n  max-width: 40vw;\r\n}\r\n";
+	var header_default = "#Header {\r\n  display: flex;\r\n  justify-content: space-between;\r\n  align-items: center;\r\n  flex-flow: row nowrap;\r\n  gap: 14px;\r\n  padding: 8px 20px;\r\n  min-height: 54px;\r\n  box-sizing: border-box;\r\n  transition:\r\n    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),\r\n    opacity 0.2s ease;\r\n  position: sticky;\r\n  top: 0;\r\n  left: 0;\r\n  right: 0;\r\n  background-color: var(--theme-surface-glass, var(--theme-background-color));\r\n  backdrop-filter: blur(14px) saturate(140%);\r\n  -webkit-backdrop-filter: blur(14px) saturate(140%);\r\n  border-bottom: 1px solid var(--theme-border-color);\r\n  box-shadow: var(--theme-shadow-md, 0 4px 16px rgba(0, 0, 0, 0.3));\r\n  z-index: 900;\r\n}\r\n\r\n#Header.click {\r\n  padding-left: 60px;\r\n}\r\n\r\n@keyframes headroom {\r\n  from {\r\n    transform: translateY(-100%);\r\n  }\r\n  to {\r\n    transform: translateY(0%);\r\n  }\r\n}\r\n\r\n#Header:not(.visible, .headroom-top, .fixed, .simple) {\r\n  animation: headroom 0.28s cubic-bezier(0.22, 1, 0.36, 1) reverse;\r\n  transform: translateY(-100%);\r\n  position: sticky;\r\n  top: 0;\r\n}\r\n\r\n#Header.scroll.headroom-hide:not(.visible) {\r\n  animation: none;\r\n  transform: translateY(-100%);\r\n  position: sticky;\r\n  top: 0;\r\n}\r\n\r\n#Header.scroll.headroom-show,\r\n#Header.headroom-end,\r\n#Header.visible {\r\n  animation: headroom 0.28s cubic-bezier(0.22, 1, 0.36, 1);\r\n  transform: translateY(0%);\r\n  position: sticky;\r\n  top: 0;\r\n}\r\n\r\n#Header.headroom-top {\r\n  animation: none;\r\n}\r\n\r\n#Header.fixed {\r\n  position: sticky;\r\n  animation: none;\r\n  top: 0;\r\n  transform: translateY(0%);\r\n}\r\n\r\n#Header.simple {\r\n  position: static;\r\n  animation: none;\r\n  top: 0;\r\n  transform: translateY(0%);\r\n}\r\n\r\n#menu {\r\n  position: fixed;\r\n  z-index: 1;\r\n  color: var(--theme-body-text-color);\r\n  height: 40px;\r\n  width: 40px;\r\n}\r\n\r\n#menu:not(.click),\r\n#menu.hide {\r\n  display: none;\r\n}\r\n\r\n#menu.click {\r\n  z-index: 901;\r\n  top: 10px;\r\n  left: 10px;\r\n  opacity: 0.9;\r\n}\r\n\r\n#Toolbar {\r\n  order: 1;\r\n  flex-shrink: 0;\r\n}\r\n\r\n#GlobalFunctions {\r\n  order: 4;\r\n  flex-shrink: 0;\r\n}\r\n\r\n#ViewerTitle {\r\n  order: 2;\r\n  display: flex;\r\n  justify-content: center;\r\n  flex: 1 1 auto;\r\n  min-width: 0;\r\n}\r\n\r\n#ZoomControl {\r\n  order: 3;\r\n  display: flex;\r\n  align-items: center;\r\n  flex-direction: column;\r\n  gap: 2px;\r\n  padding: 2px 8px;\r\n  min-width: 118px;\r\n  flex-shrink: 0;\r\n}\r\n\r\n#ZoomVal {\r\n  font-size: 12px;\r\n  font-weight: 500;\r\n  letter-spacing: 0.01em;\r\n  color: var(--theme-muted-text-color, var(--theme-text-color));\r\n  font-variant-numeric: tabular-nums;\r\n}\r\n\r\n#MangaTitle {\r\n  padding: 2px 4px;\r\n  margin: 0;\r\n  font-size: 16px;\r\n  font-weight: 600;\r\n  letter-spacing: -0.01em;\r\n  white-space: nowrap;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n  min-width: 120px;\r\n  max-width: 42vw;\r\n}\r\n";
 	//#endregion
 	//#region src/ui/styles/media.css?inline
 	var media_default = "#Header.mobile,\r\n#Header.tablet {\r\n  display: flex;\r\n  flex-direction: row;\r\n  flex-wrap: wrap;\r\n  gap: 0;\r\n  justify-content: center;\r\n}\r\n\r\n.mobile #ViewerTitle,\r\n.tablet #ViewerTitle {\r\n  order: 4;\r\n  min-height: auto;\r\n}\r\n\r\n.mobile #GlobalFunctions,\r\n.tablet #GlobalFunctions {\r\n  order: 2;\r\n}\r\n\r\n.mobile #Toolbar,\r\n.tablet #Toolbar {\r\n  order: 1;\r\n}\r\n\r\n#Header.mobile {\r\n  flex-direction: row;\r\n  flex-wrap: wrap;\r\n  justify-content: center;\r\n  align-items: center;\r\n}\r\n\r\n#Header.mobile.click + #Chapter:not(.webcomic, .vertical) {\r\n  position: sticky;\r\n}\r\n\r\n.tablet #MangaTitle,\r\n.mobile #MangaTitle {\r\n  max-width: 90vw;\r\n}\r\n\r\n.mobile #ViewerTitle {\r\n  order: 3;\r\n  margin-top: 0;\r\n  height: auto;\r\n  padding: 0;\r\n}\r\n\r\n.mobile #GlobalFunctions,\r\n.tablet #GlobalFunctions {\r\n  order: 2;\r\n}\r\n\r\n.mobile .PageFunctions {\r\n  padding: 0;\r\n}\r\n\r\n.mobile .PageFunctions .PageButton.Bookmark {\r\n  opacity: 1;\r\n}\r\n\r\n.mobile #GlobalFunctions #ZoomSlider,\r\n.tablet #GlobalFunctions #ZoomSlider,\r\n.mobile .PageFunctions .PageButton:not(.Bookmark),\r\n.tablet #Counters,\r\n.mobile #ZoomControl,\r\n.mobile #ZoomDropdown,\r\n.mobile #ViewDropdown,\r\n.mobile #FileDropdown :where(:nth-child(3), :nth-child(4)),\r\n.mobile #BookMode,\r\n.mobile #MangaMode,\r\n.tablet #BookMode,\r\n.tablet #MangaMode {\r\n  display: none;\r\n}\r\n";
@@ -10722,7 +10725,7 @@
 	Header = __decorate([t$1("reader-header"), (0, import_lib.useStores)(settings, locale, appState)], Header);
 	//#endregion
 	//#region src/ui/styles/bookmarks.css?inline
-	var bookmarks_default = "#BookmarksPanel {\r\n  text-align: center;\r\n  --width: 100vw;\r\n}\r\n\r\n#BookmarksList {\r\n  padding: 0 5px;\r\n  overflow: auto;\r\n  max-height: 60vh;\r\n  display: flex;\r\n  flex-direction: column;\r\n  gap: 5px;\r\n}\r\n\r\n.bookmark-item {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 1rem;\r\n  padding: 0.75rem 1rem;\r\n  border-radius: 5px;\r\n  transition: background-color 150ms ease-in-out;\r\n  text-align: left;\r\n}\r\n\r\n.bookmark-item:hover {\r\n  background-color: var(--mov-color-fill-quiet, rgba(128, 128, 128, 0.1));\r\n}\r\n\r\n.bookmark-info {\r\n  flex-grow: 1;\r\n  min-width: 0;\r\n}\r\n\r\n.bookmark-name {\r\n  font-weight: 500;\r\n}\r\n\r\n.bookmark-url {\r\n  font-size: 14px;\r\n  text-decoration: none;\r\n  display: block;\r\n  white-space: nowrap;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n  color: color-mix(in oklab, var(--theme-body-text-color), transparent 30%);\r\n}\r\n.bookmark-url:hover {\r\n  text-decoration: underline;\r\n}\r\n\r\n.bookmark-details {\r\n  flex-shrink: 0;\r\n  width: 90px;\r\n  font-size: 14px;\r\n  text-align: right;\r\n  color: color-mix(in oklab, var(--theme-body-text-color), transparent 30%);\r\n}\r\n.bookmark-details > div {\r\n  padding: 2px 0;\r\n}\r\n\r\n.bookmark-actions {\r\n  flex-shrink: 0;\r\n  display: flex;\r\n  gap: 0.5rem;\r\n}\r\n";
+	var bookmarks_default = "#BookmarksPanel {\r\n  text-align: center;\r\n  --width: 100vw;\r\n}\r\n\r\n#BookmarksList {\r\n  padding: 4px;\r\n  overflow: auto;\r\n  max-height: 60vh;\r\n  display: flex;\r\n  flex-direction: column;\r\n  gap: 8px;\r\n}\r\n\r\n.bookmark-item {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 1rem;\r\n  padding: 0.75rem 1rem;\r\n  border-radius: 10px;\r\n  border: 1px solid var(--theme-border-color);\r\n  background-color: var(--theme-hightlight-color);\r\n  transition:\r\n    background-color 150ms ease,\r\n    border-color 150ms ease;\r\n  text-align: left;\r\n}\r\n\r\n.bookmark-item:hover {\r\n  border-color: color-mix(in srgb, var(--mov-color-fill-loud) 55%, var(--theme-border-color));\r\n}\r\n\r\n.bookmark-info {\r\n  flex-grow: 1;\r\n  min-width: 0;\r\n}\r\n\r\n.bookmark-name {\r\n  font-weight: 600;\r\n  font-size: 14px;\r\n  margin-bottom: 2px;\r\n}\r\n\r\n.bookmark-url {\r\n  font-size: 12px;\r\n  text-decoration: none;\r\n  display: block;\r\n  white-space: nowrap;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n  color: var(\r\n    --theme-muted-text-color,\r\n    color-mix(in oklab, var(--theme-body-text-color), transparent 35%)\r\n  );\r\n}\r\n\r\n.bookmark-url:hover {\r\n  text-decoration: underline;\r\n}\r\n\r\n.bookmark-details {\r\n  flex-shrink: 0;\r\n  width: 96px;\r\n  font-size: 12px;\r\n  text-align: right;\r\n  font-variant-numeric: tabular-nums;\r\n  color: var(\r\n    --theme-muted-text-color,\r\n    color-mix(in oklab, var(--theme-body-text-color), transparent 35%)\r\n  );\r\n}\r\n\r\n.bookmark-details > div {\r\n  padding: 2px 0;\r\n}\r\n\r\n.bookmark-page {\r\n  font-weight: 600;\r\n  color: var(--theme-text-color);\r\n}\r\n\r\n.bookmark-actions {\r\n  flex-shrink: 0;\r\n  display: flex;\r\n  gap: 0.4rem;\r\n}\r\n";
 	//#endregion
 	//#region src/ui/BookmarkPanel.ts
 	var BookmarkPanel = class BookmarkPanel extends i$1 {
@@ -10814,7 +10817,7 @@
 	};
 	BookmarkPanel = __decorate([t$1("bookmark-panel"), (0, import_lib.useStores)(settings, locale, appState)], BookmarkPanel);
 	//#endregion
-	//#region ../MangaOnlineViewer/node_modules/lit-html/directives/join.js
+	//#region node_modules/lit-html/directives/join.js
 	/**
 	* @license
 	* Copyright 2021 Google LLC
@@ -10829,7 +10832,7 @@
 	}
 	//#endregion
 	//#region src/ui/styles/keybindings.css?inline
-	var keybindings_default = "#KeybindingsPanel div {\r\n  line-height: 1.5em;\r\n}\r\n\r\n#KeybindingsPanel #KeybindingsList {\r\n  display: grid;\r\n  grid-template-columns: 1fr 2fr;\r\n  gap: 5px;\r\n}\r\n\r\n#KeybindingsPanel .ControlButton {\r\n  margin-left: 3px;\r\n  justify-content: center;\r\n  align-items: center;\r\n  padding: 5px 10px;\r\n  gap: 0.5em;\r\n}\r\n\r\n#KeybindingsPanel label {\r\n  display: ruby;\r\n}\r\n\r\n#KeybindingsPanel input {\r\n  display: inline-block;\r\n  width: 100%;\r\n}\r\n\r\n#KeybindingsPanel #HotKeysRules {\r\n  grid-column: span 2;\r\n}\r\n";
+	var keybindings_default = "#KeybindingsPanel div {\r\n  line-height: 1.5;\r\n}\r\n\r\n#KeybindingsPanel #KeybindingsList {\r\n  display: grid;\r\n  grid-template-columns: 1fr 1.4fr;\r\n  align-items: center;\r\n  gap: 8px 12px;\r\n  font-size: 13px;\r\n}\r\n\r\n#KeybindingsPanel .ControlButton {\r\n  margin-left: 4px;\r\n  justify-content: center;\r\n  align-items: center;\r\n  padding: 6px 12px;\r\n  gap: 0.5em;\r\n}\r\n\r\n#KeybindingsPanel label {\r\n  display: block;\r\n  font-weight: 500;\r\n}\r\n\r\n#KeybindingsPanel input {\r\n  display: inline-block;\r\n  width: 100%;\r\n  box-sizing: border-box;\r\n  padding: 6px 10px;\r\n  border-radius: 8px;\r\n  border: 1px solid var(--theme-border-color);\r\n  background: var(--theme-hightlight-color);\r\n  color: var(--theme-text-color);\r\n  font-size: 13px;\r\n}\r\n\r\n#KeybindingsPanel input:focus {\r\n  outline: 2px solid var(--mov-color-fill-loud);\r\n  outline-offset: 1px;\r\n}\r\n\r\n#KeybindingsPanel #HotKeysRules {\r\n  grid-column: span 2;\r\n  margin-top: 16px;\r\n  padding: 12px;\r\n  border-radius: 10px;\r\n  border: 1px solid var(--theme-border-color);\r\n  background: var(--theme-hightlight-color);\r\n  font-size: 12px;\r\n  color: var(--theme-muted-text-color, var(--theme-text-color));\r\n}\r\n";
 	//#endregion
 	//#region src/ui/KeybindingsPanel.ts
 	var KeybindingsPanel = class KeybindingsPanel extends i$1 {
@@ -10924,7 +10927,7 @@
 	};
 	KeybindingsPanel = __decorate([t$1("keybindings-panel"), (0, import_lib.useStores)(settings, locale, appState)], KeybindingsPanel);
 	//#endregion
-	//#region ../MangaOnlineViewer/node_modules/lit-html/directives/live.js
+	//#region node_modules/lit-html/directives/live.js
 	/**
 	* @license
 	* Copyright 2020 Google LLC
@@ -10949,7 +10952,7 @@
 		}
 	});
 	//#endregion
-	//#region ../MangaOnlineViewer/node_modules/lit-html/directives/repeat.js
+	//#region node_modules/lit-html/directives/repeat.js
 	/**
 	* @license
 	* Copyright 2017 Google LLC
@@ -11103,7 +11106,7 @@
 	}
 	//#endregion
 	//#region src/ui/styles/navbar.css?inline
-	var navbar_default = ":host {\r\n  --side-rail-width: clamp(84px, calc(23vw + 14px), 102px);\r\n  display: block;\r\n  --toolbar-height: var(--reader-toolbar-height, 52px);\r\n  font:\r\n    14px system-ui,\r\n    sans-serif;\r\n  color: var(--theme-text-color);\r\n}\r\n\r\n.dock {\r\n  position: fixed;\r\n  inset: auto 0 0;\r\n  z-index: 940;\r\n  background: var(--theme-hightlight-color);\r\n  border-top: 1px solid var(--theme-border-color);\r\n}\r\n\r\nform {\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  gap: 4px;\r\n  box-sizing: border-box;\r\n  height: calc(var(--toolbar-height) - 1px);\r\n  max-width: 850px;\r\n  margin: 0 auto;\r\n  padding: 0 8px;\r\n}\r\n\r\nbutton {\r\n  display: inline-grid;\r\n  place-items: center;\r\n  box-sizing: border-box;\r\n  min-width: 44px;\r\n  min-height: 44px;\r\n  padding: 4px;\r\n  border: 1px solid transparent;\r\n  border-radius: 6px;\r\n  background: transparent;\r\n  color: inherit;\r\n  font: inherit;\r\n  cursor: pointer;\r\n}\r\n\r\nbutton:disabled {\r\n  opacity: 0.4;\r\n  cursor: default;\r\n}\r\n\r\nbutton:enabled:hover,\r\n.thumbnails-toggle[aria-expanded=\"true\"] {\r\n  background: var(--theme-secondary-color);\r\n  border-color: var(--theme-border-color);\r\n}\r\n\r\nbutton:focus-visible,\r\ninput:focus-visible {\r\n  outline: 2px solid var(--mov-color-fill-loud);\r\n  outline-offset: -2px;\r\n}\r\n\r\nbutton svg {\r\n  width: 19px;\r\n  height: 19px;\r\n}\r\n\r\n.counter {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 4px;\r\n  white-space: nowrap;\r\n  font-variant-numeric: tabular-nums;\r\n}\r\n\r\n#PageNumber {\r\n  box-sizing: border-box;\r\n  width: 54px;\r\n  min-height: 44px;\r\n  padding: 0 3px;\r\n  border: 1px solid var(--theme-border-color);\r\n  border-radius: 5px;\r\n  background: var(--theme-body-background);\r\n  color: inherit;\r\n  text-align: center;\r\n  font: inherit;\r\n  font-size: 16px;\r\n}\r\n\r\n.page-slider {\r\n  flex: 1;\r\n  width: 0;\r\n  min-width: 32px;\r\n  min-height: 44px;\r\n  margin: 0 2px;\r\n  accent-color: var(--mov-color-fill-loud);\r\n}\r\n\r\n#Thumbnails {\r\n  position: fixed;\r\n  display: flex;\r\n  gap: 5px;\r\n  padding: 6px;\r\n  bottom: var(--toolbar-height);\r\n  box-sizing: border-box;\r\n  overscroll-behavior: contain;\r\n  background: var(--theme-hightlight-color);\r\n  border: 1px solid var(--theme-border-color);\r\n}\r\n\r\n#Thumbnails.bottom {\r\n  position: static;\r\n  justify-content: safe center;\r\n  overflow-x: auto;\r\n  border-width: 1px 0 0;\r\n}\r\n\r\n#Thumbnails.left,\r\n#Thumbnails.right {\r\n  flex-direction: column;\r\n  width: var(--side-rail-width);\r\n  max-height: calc(100dvh - var(--toolbar-height) - 80px);\r\n  overflow-y: auto;\r\n}\r\n\r\n#Thumbnails.left {\r\n  left: 0;\r\n}\r\n\r\n#Thumbnails.right {\r\n  right: 0;\r\n}\r\n\r\n.thumbnail {\r\n  flex: 0 0 auto;\r\n  width: 70px;\r\n  height: 92px;\r\n  grid-template-rows: minmax(0, 1fr) auto;\r\n  gap: 3px;\r\n  font-variant-numeric: tabular-nums;\r\n}\r\n\r\n#Thumbnails:not(.bottom) .thumbnail {\r\n  width: 100%;\r\n  height: clamp(92px, 30vw, 114px);\r\n}\r\n\r\n.thumbnails-toggle {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  padding-inline: 10px;\r\n}\r\n\r\n.thumbnails-toggle[aria-expanded=\"true\"] {\r\n  color: var(--mov-color-on-loud);\r\n  background: var(--mov-color-fill-loud);\r\n}\r\n\r\n@media (max-width: 560px) {\r\n  nav:has(.page-slider) {\r\n    --toolbar-height: 96px;\r\n  }\r\n\r\n  form:has(.page-slider) {\r\n    display: grid;\r\n    grid-template-columns: auto auto auto minmax(0, 1fr);\r\n    grid-template-rows: 1fr 1fr;\r\n    gap: 0 4px;\r\n  }\r\n\r\n  .page-slider {\r\n    grid-column: 1 / -1;\r\n    grid-row: 2;\r\n    width: 100%;\r\n    margin: 0;\r\n  }\r\n\r\n  .thumbnails-toggle {\r\n    justify-self: end;\r\n    min-width: 0;\r\n    max-width: 100%;\r\n  }\r\n\r\n  .thumbnails-toggle span {\r\n    overflow: hidden;\r\n    text-overflow: ellipsis;\r\n    white-space: nowrap;\r\n  }\r\n}\r\n\r\n.thumbnail img {\r\n  width: 100%;\r\n  height: 100%;\r\n  object-fit: contain;\r\n}\r\n\r\n.thumbnail[aria-current=\"page\"] {\r\n  border-color: var(--mov-color-fill-loud);\r\n  box-shadow: inset 0 0 0 1px var(--mov-color-fill-loud);\r\n  font-weight: 600;\r\n}\r\n\r\n.edge {\r\n  position: fixed;\r\n  z-index: 99;\r\n  top: var(--header-height, 50px);\r\n  bottom: var(--toolbar-height);\r\n  width: max(44px, 10vw);\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 0;\r\n  opacity: 0;\r\n  transition: opacity 0.2s ease-in-out;\r\n  -webkit-tap-highlight-color: transparent;\r\n}\r\n\r\n.edge svg {\r\n  width: 48px;\r\n  max-width: 100%;\r\n  height: 48px;\r\n  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 50%));\r\n}\r\n\r\n.edge.left {\r\n  left: 0;\r\n}\r\n\r\n.edge.right {\r\n  right: 0;\r\n}\r\n\r\nnav:has(#Thumbnails.left) .edge.left {\r\n  left: var(--side-rail-width);\r\n}\r\n\r\nnav:has(#Thumbnails.right) .edge.right {\r\n  right: var(--side-rail-width);\r\n}\r\n\r\n.edge:disabled {\r\n  display: none;\r\n}\r\n\r\n.edge:enabled:hover,\r\n.edge:focus-visible {\r\n  opacity: 1;\r\n  background: color-mix(in srgb, var(--mov-color-fill-loud) 10%, transparent);\r\n}\r\n\r\n.edge:enabled:active {\r\n  background: color-mix(in srgb, var(--mov-color-fill-loud) 20%, transparent);\r\n}\r\n";
+	var navbar_default = ":host {\r\n  --side-rail-width: clamp(84px, calc(23vw + 14px), 102px);\r\n  display: block;\r\n  --toolbar-height: var(--reader-toolbar-height, 54px);\r\n  font:\r\n    14px Inter,\r\n    system-ui,\r\n    -apple-system,\r\n    sans-serif;\r\n  color: var(--theme-text-color);\r\n}\r\n\r\n.dock {\r\n  position: fixed;\r\n  inset: auto 0 0;\r\n  z-index: 940;\r\n  background: var(--theme-surface-glass, var(--theme-hightlight-color));\r\n  backdrop-filter: blur(16px) saturate(140%);\r\n  -webkit-backdrop-filter: blur(16px) saturate(140%);\r\n  border-top: 1px solid var(--theme-border-color);\r\n  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.22);\r\n}\r\n\r\nform {\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  gap: 6px;\r\n  box-sizing: border-box;\r\n  height: calc(var(--toolbar-height) - 1px);\r\n  max-width: 880px;\r\n  margin: 0 auto;\r\n  padding: 0 10px;\r\n}\r\n\r\nbutton {\r\n  display: inline-grid;\r\n  place-items: center;\r\n  box-sizing: border-box;\r\n  min-width: 44px;\r\n  min-height: 44px;\r\n  padding: 4px;\r\n  border: 1px solid transparent;\r\n  border-radius: 8px;\r\n  background: transparent;\r\n  color: inherit;\r\n  font: inherit;\r\n  cursor: pointer;\r\n  transition:\r\n    background-color 140ms ease,\r\n    border-color 140ms ease,\r\n    transform 120ms ease;\r\n}\r\n\r\nbutton:disabled {\r\n  opacity: 0.35;\r\n  cursor: default;\r\n}\r\n\r\nbutton:enabled:hover,\r\n.thumbnails-toggle[aria-expanded=\"true\"] {\r\n  background: color-mix(in srgb, var(--mov-color-fill-loud) 18%, transparent);\r\n  border-color: color-mix(in srgb, var(--mov-color-fill-loud) 40%, var(--theme-border-color));\r\n}\r\n\r\nbutton:enabled:active {\r\n  transform: scale(0.95);\r\n}\r\n\r\nbutton:focus-visible,\r\ninput:focus-visible {\r\n  outline: 2px solid var(--mov-color-fill-loud);\r\n  outline-offset: -2px;\r\n}\r\n\r\nbutton svg {\r\n  width: 19px;\r\n  height: 19px;\r\n}\r\n\r\n.counter {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 5px;\r\n  white-space: nowrap;\r\n  font-size: 13px;\r\n  font-weight: 500;\r\n  font-variant-numeric: tabular-nums;\r\n}\r\n\r\n#PageNumber {\r\n  box-sizing: border-box;\r\n  width: 54px;\r\n  min-height: 38px;\r\n  padding: 0 4px;\r\n  border: 1px solid var(--theme-border-color);\r\n  border-radius: 8px;\r\n  background: var(--theme-body-background);\r\n  color: inherit;\r\n  text-align: center;\r\n  font: inherit;\r\n  font-size: 15px;\r\n  font-weight: 600;\r\n  transition:\r\n    border-color 140ms ease,\r\n    box-shadow 140ms ease;\r\n}\r\n\r\n#PageNumber:focus {\r\n  border-color: var(--mov-color-fill-loud);\r\n  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mov-color-fill-loud) 28%, transparent);\r\n  outline: none;\r\n}\r\n\r\n.page-slider {\r\n  flex: 1;\r\n  width: 0;\r\n  min-width: 32px;\r\n  min-height: 44px;\r\n  margin: 0 4px;\r\n  accent-color: var(--mov-color-fill-loud);\r\n  cursor: pointer;\r\n}\r\n\r\n#Thumbnails {\r\n  position: fixed;\r\n  display: flex;\r\n  gap: 8px;\r\n  padding: 8px;\r\n  bottom: var(--toolbar-height);\r\n  box-sizing: border-box;\r\n  overscroll-behavior: contain;\r\n  background: var(--theme-surface-glass, var(--theme-hightlight-color));\r\n  backdrop-filter: blur(16px) saturate(140%);\r\n  -webkit-backdrop-filter: blur(16px) saturate(140%);\r\n  border: 1px solid var(--theme-border-color);\r\n  scrollbar-width: thin;\r\n}\r\n\r\n#Thumbnails.bottom {\r\n  position: static;\r\n  justify-content: safe center;\r\n  overflow-x: auto;\r\n  border-width: 1px 0 0;\r\n  background: transparent;\r\n  backdrop-filter: none;\r\n  -webkit-backdrop-filter: none;\r\n}\r\n\r\n#Thumbnails.left,\r\n#Thumbnails.right {\r\n  flex-direction: column;\r\n  width: var(--side-rail-width);\r\n  max-height: calc(100dvh - var(--toolbar-height) - 80px);\r\n  overflow-y: auto;\r\n  box-shadow: var(--theme-shadow-lg, 0 12px 32px rgba(0, 0, 0, 0.4));\r\n}\r\n\r\n#Thumbnails.left {\r\n  left: 0;\r\n  border-radius: 0 12px 0 0;\r\n}\r\n\r\n#Thumbnails.right {\r\n  right: 0;\r\n  border-radius: 12px 0 0 0;\r\n}\r\n\r\n.thumbnail {\r\n  flex: 0 0 auto;\r\n  width: 72px;\r\n  height: 96px;\r\n  padding: 4px;\r\n  border-radius: 8px;\r\n  border: 1px solid var(--theme-border-color);\r\n  background: var(--theme-body-background);\r\n  grid-template-rows: minmax(0, 1fr) auto;\r\n  gap: 4px;\r\n  font-size: 12px;\r\n  font-variant-numeric: tabular-nums;\r\n}\r\n\r\n.thumbnail:hover {\r\n  transform: translateY(-2px);\r\n}\r\n\r\n#Thumbnails:not(.bottom) .thumbnail {\r\n  width: 100%;\r\n  height: clamp(92px, 30vw, 114px);\r\n}\r\n\r\n.thumbnails-toggle {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  padding-inline: 10px;\r\n}\r\n\r\n.thumbnails-toggle[aria-expanded=\"true\"] {\r\n  color: var(--mov-color-on-loud);\r\n  background: var(--mov-color-fill-loud);\r\n  border-color: var(--mov-color-fill-loud);\r\n}\r\n\r\n@media (max-width: 560px) {\r\n  nav:has(.page-slider) {\r\n    --toolbar-height: 96px;\r\n  }\r\n\r\n  form:has(.page-slider) {\r\n    display: grid;\r\n    grid-template-columns: auto auto auto minmax(0, 1fr);\r\n    grid-template-rows: 1fr 1fr;\r\n    gap: 0 4px;\r\n  }\r\n\r\n  .page-slider {\r\n    grid-column: 1 / -1;\r\n    grid-row: 2;\r\n    width: 100%;\r\n    margin: 0;\r\n  }\r\n\r\n  .thumbnails-toggle {\r\n    justify-self: end;\r\n    min-width: 0;\r\n    max-width: 100%;\r\n  }\r\n\r\n  .thumbnails-toggle span {\r\n    overflow: hidden;\r\n    text-overflow: ellipsis;\r\n    white-space: nowrap;\r\n  }\r\n}\r\n\r\n.thumbnail img {\r\n  width: 100%;\r\n  height: 100%;\r\n  border-radius: 4px;\r\n  object-fit: contain;\r\n}\r\n\r\n.thumbnail[aria-current=\"page\"] {\r\n  border-color: var(--mov-color-fill-loud);\r\n  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mov-color-fill-loud) 45%, transparent);\r\n  font-weight: 700;\r\n}\r\n\r\n.edge {\r\n  position: fixed;\r\n  z-index: 99;\r\n  top: var(--header-height, 54px);\r\n  bottom: var(--toolbar-height);\r\n  width: max(44px, 10vw);\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 0;\r\n  opacity: 0;\r\n  transition:\r\n    opacity 0.2s ease-in-out,\r\n    background 0.2s ease;\r\n  -webkit-tap-highlight-color: transparent;\r\n}\r\n\r\n.edge svg {\r\n  width: 44px;\r\n  max-width: 100%;\r\n  height: 44px;\r\n  padding: 8px;\r\n  border-radius: 999px;\r\n  background: var(--theme-surface-glass, rgba(23, 26, 33, 0.72));\r\n  border: 1px solid var(--theme-border-color);\r\n  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);\r\n}\r\n\r\n.edge.left {\r\n  left: 0;\r\n}\r\n\r\n.edge.right {\r\n  right: 0;\r\n}\r\n\r\nnav:has(#Thumbnails.left) .edge.left {\r\n  left: var(--side-rail-width);\r\n}\r\n\r\nnav:has(#Thumbnails.right) .edge.right {\r\n  right: var(--side-rail-width);\r\n}\r\n\r\n.edge:disabled {\r\n  display: none;\r\n}\r\n\r\n.edge:enabled:hover,\r\n.edge:focus-visible {\r\n  opacity: 1;\r\n  background: color-mix(in srgb, var(--mov-color-fill-loud) 8%, transparent);\r\n}\r\n\r\n.edge:enabled:active {\r\n  background: color-mix(in srgb, var(--mov-color-fill-loud) 16%, transparent);\r\n}\r\n";
 	//#endregion
 	//#region src/ui/Navbar.ts
 	var Navbar = class Navbar extends i$1 {
@@ -11894,7 +11897,7 @@
 	var SettingsPanelZoom_default = () => b$1`${defaultZoomMode()} ${zoomValue()} ${minZoom()} ${zoomStep()} ${viewMode()}`;
 	//#endregion
 	//#region src/ui/styles/settings.css?inline
-	var settings_default = "#SettingsPanel {\r\n  color: var(--theme-text-color);\r\n}\r\n\r\n#SettingsPanel fieldset {\r\n  border: 1px solid var(--theme-body-text-color);\r\n  padding: 3px;\r\n  border-radius: 10px;\r\n}\r\n\r\n#SettingsPanel .ControlLabel {\r\n  display: flex;\r\n  flex-flow: row wrap;\r\n  justify-content: space-between;\r\n  align-items: center;\r\n  padding: 2px;\r\n}\r\n\r\n#SettingsPanelNavigation label {\r\n  min-height: 40px;\r\n  cursor: pointer;\r\n  gap: 6px;\r\n}\r\n\r\n#SettingsPanelNavigation input[role=\"switch\"] {\r\n  appearance: none;\r\n  display: inline-flex;\r\n  align-items: center;\r\n  box-sizing: border-box;\r\n  width: 42px;\r\n  height: 24px;\r\n  margin: 0;\r\n  padding: 2px;\r\n  border: 1px solid var(--theme-border-color);\r\n  border-radius: 20px;\r\n  background: var(--theme-hightlight-color);\r\n  color: var(--theme-text-color);\r\n  cursor: inherit;\r\n}\r\n\r\n#SettingsPanelNavigation input[role=\"switch\"]::before {\r\n  content: \"\";\r\n  width: 18px;\r\n  height: 18px;\r\n  border-radius: 50%;\r\n  background: currentColor;\r\n}\r\n\r\n#SettingsPanelNavigation input[role=\"switch\"]:checked {\r\n  justify-content: flex-end;\r\n  background: var(--mov-color-fill-loud);\r\n  color: var(--mov-color-on-loud);\r\n}\r\n\r\n#SettingsPanel .ControlLabelItem {\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: space-between;\r\n}\r\n\r\n#SettingsPanel .ControlLabelItem:not(.show) {\r\n  display: none;\r\n}\r\n\r\n#SettingsPanel input[type=\"range\"] {\r\n  width: 100%;\r\n}\r\n\r\n#SettingsPanel .RangeValue {\r\n  display: inline-block;\r\n  color: var(--mov-color-on-loud);\r\n  line-height: 20px;\r\n  text-align: center;\r\n  border-radius: 3px;\r\n  background: var(--mov-color-fill-loud);\r\n  padding: 2px 5px;\r\n  margin-left: 8px;\r\n}\r\n\r\n#SettingsPanel datalist {\r\n  display: flex;\r\n  flex-direction: row;\r\n  justify-content: space-between;\r\n  width: 100%;\r\n}\r\n\r\n#SettingsPanel datalist option {\r\n  padding: 0;\r\n  writing-mode: vertical-lr;\r\n}\r\n\r\n#ThemeSelector {\r\n  width: 110px;\r\n}\r\n\r\n#ColorRecommendations {\r\n  display: flex;\r\n  flex-direction: row;\r\n  flex-wrap: wrap;\r\n  gap: 2px;\r\n}\r\n#Chapter:not(.Vertical) ~ #SettingsPanel .verticalSeparator {\r\n  display: none;\r\n}\r\n\r\n#ColorScheme {\r\n  padding: 5px;\r\n  min-height: 28px;\r\n  min-width: 28px;\r\n}\r\n\r\n#ResetSettings,\r\n#ResetSettings::part(base) {\r\n  width: 100%;\r\n}\r\n";
+	var settings_default = "#SettingsPanel {\r\n  color: var(--theme-text-color);\r\n}\r\n\r\n#SettingsPanel .content {\r\n  display: flex;\r\n  flex-direction: column;\r\n  gap: 12px;\r\n  margin-top: 12px;\r\n}\r\n\r\n#SettingsPanel fieldset {\r\n  border: 1px solid var(--theme-border-color);\r\n  background: var(--theme-hightlight-color);\r\n  padding: 12px 14px;\r\n  margin: 0;\r\n  border-radius: 12px;\r\n  display: flex;\r\n  flex-direction: column;\r\n  gap: 10px;\r\n}\r\n\r\n#SettingsPanel legend {\r\n  font-size: 11px;\r\n  font-weight: 700;\r\n  letter-spacing: 0.08em;\r\n  text-transform: uppercase;\r\n  color: var(--theme-muted-text-color, var(--theme-text-color));\r\n  padding: 0 6px;\r\n}\r\n\r\n#SettingsPanel .ControlLabel {\r\n  display: flex;\r\n  flex-flow: row wrap;\r\n  justify-content: space-between;\r\n  align-items: center;\r\n  gap: 8px;\r\n  padding: 4px 0;\r\n  font-size: 14px;\r\n}\r\n\r\n#SettingsPanelNavigation label {\r\n  min-height: 36px;\r\n  cursor: pointer;\r\n  gap: 8px;\r\n}\r\n\r\n#SettingsPanelNavigation input[role=\"switch\"] {\r\n  appearance: none;\r\n  display: inline-flex;\r\n  align-items: center;\r\n  box-sizing: border-box;\r\n  width: 42px;\r\n  height: 24px;\r\n  margin: 0;\r\n  padding: 2px;\r\n  border: 1px solid var(--theme-border-color);\r\n  border-radius: 999px;\r\n  background: var(--theme-body-background);\r\n  color: var(--theme-text-color);\r\n  cursor: inherit;\r\n  transition:\r\n    background-color 180ms ease,\r\n    border-color 180ms ease;\r\n}\r\n\r\n#SettingsPanelNavigation input[role=\"switch\"]::before {\r\n  content: \"\";\r\n  width: 18px;\r\n  height: 18px;\r\n  border-radius: 50%;\r\n  background: currentColor;\r\n  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);\r\n}\r\n\r\n#SettingsPanelNavigation input[role=\"switch\"]:checked {\r\n  justify-content: flex-end;\r\n  background: var(--mov-color-fill-loud);\r\n  border-color: var(--mov-color-fill-loud);\r\n  color: var(--mov-color-on-loud);\r\n}\r\n\r\n#SettingsPanel .ControlLabelItem {\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: space-between;\r\n}\r\n\r\n#SettingsPanel .ControlLabelItem:not(.show) {\r\n  display: none;\r\n}\r\n\r\n#SettingsPanel input[type=\"range\"] {\r\n  width: 100%;\r\n}\r\n\r\n#SettingsPanel .RangeValue {\r\n  display: inline-block;\r\n  color: var(--mov-color-on-loud);\r\n  line-height: 18px;\r\n  font-size: 12px;\r\n  font-weight: 600;\r\n  font-variant-numeric: tabular-nums;\r\n  text-align: center;\r\n  border-radius: 999px;\r\n  background: var(--mov-color-fill-loud);\r\n  padding: 2px 8px;\r\n  margin-left: 8px;\r\n}\r\n\r\n#SettingsPanel select {\r\n  height: 34px;\r\n  padding: 4px 10px;\r\n  border-radius: 8px;\r\n  border: 1px solid var(--theme-border-color);\r\n  background: var(--theme-body-background);\r\n  color: var(--theme-text-color);\r\n  font-size: 13px;\r\n}\r\n\r\n#SettingsPanel datalist {\r\n  display: flex;\r\n  flex-direction: row;\r\n  justify-content: space-between;\r\n  width: 100%;\r\n}\r\n\r\n#SettingsPanel datalist option {\r\n  padding: 0;\r\n  writing-mode: vertical-lr;\r\n}\r\n\r\n#ThemeSelector {\r\n  width: 110px;\r\n}\r\n\r\n#ColorRecommendations {\r\n  display: flex;\r\n  flex-direction: row;\r\n  flex-wrap: wrap;\r\n  gap: 6px;\r\n}\r\n\r\n#Chapter:not(.Vertical) ~ #SettingsPanel .verticalSeparator {\r\n  display: none;\r\n}\r\n\r\n#ColorScheme {\r\n  padding: 4px;\r\n  min-height: 28px;\r\n  min-width: 28px;\r\n}\r\n\r\n#ResetSettings,\r\n#ResetSettings::part(base) {\r\n  width: 100%;\r\n}\r\n";
 	//#endregion
 	//#region src/ui/SettingsPanel.ts
 	var SettingsPanel = class SettingsPanel extends i$1 {
@@ -12732,9 +12735,9 @@
   }
 
   ${r$4(":root {\r\n  /* Theme Colors */\r\n  --theme-primary-color: #007bff; /* Example primary color */\r\n  --theme-primary-text-color: #ffffff; /* Example primary text color */\r\n  --theme-secondary-color: #6c757d; /* Example secondary color */\r\n  --theme-secondary-text-color: #ffffff; /* Example secondary text color */\r\n\r\n  /* Dark Theme */\r\n  --theme-body-background: #212529;\r\n  --theme-body-text-color: #f8f9fa;\r\n  --theme-text-color: #f8f9fa;\r\n  --theme-background-color: #212529;\r\n  --theme-hightlight-color: #343a40;\r\n  --theme-border-color: #495057;\r\n\r\n  /* Custom Color Scales (based on gradient) */\r\n  --mov-color-fill-quiet: #ced4da;\r\n  --mov-color-fill-normal: #adb5bd;\r\n  --mov-color-fill-loud: #007bff;\r\n  --mov-color-border-quiet: #adb5bd;\r\n  --mov-color-border-normal: #6c757d;\r\n  --mov-color-border-loud: #495057;\r\n  --mov-color-on-quiet: #343a40;\r\n  --mov-color-on-normal: #ffffff;\r\n  --mov-color-on-loud: #ffffff;\r\n\r\n  --mov-color-mix-hover: rgba(0, 0, 0, 0.08);\r\n  --mov-color-mix-active: rgba(0, 0, 0, 0.16);\r\n}\r\n\r\n.light {\r\n  /* Light Theme */\r\n  --theme-body-background: #f8f9fa;\r\n  --theme-body-text-color: #212529;\r\n  --theme-text-color: #212529;\r\n  --theme-background-color: #f8f9fa;\r\n  --theme-hightlight-color: #e9ecef;\r\n  --theme-border-color: #dee2e6;\r\n\r\n  /* Custom Color Scales (based on gradient) */\r\n  --mov-color-fill-quiet: #f8f9fa;\r\n  --mov-color-fill-normal: #e9ecef;\r\n  --mov-color-fill-loud: #007bff;\r\n  --mov-color-border-quiet: #e9ecef;\r\n  --mov-color-border-normal: #dee2e6;\r\n  --mov-color-border-loud: #adb5bd;\r\n  --mov-color-on-quiet: #6c757d;\r\n  --mov-color-on-normal: #ffffff;\r\n  --mov-color-on-loud: #ffffff;\r\n\r\n  --mov-color-mix-hover: rgba(0, 0, 0, 0.1);\r\n  --mov-color-mix-active: rgba(0, 0, 0, 0.2);\r\n}\r\n")}
-  ${r$4("/*  Simple Normalizer */\r\n#MangaOnlineViewer {\r\n  margin: 0;\r\n  font-family: \"Helvetica Neue\", Helvetica, Arial, sans-serif;\r\n  font-size: 16px;\r\n  line-height: 20px;\r\n  color: var(--theme-body-text-color);\r\n  background-color: var(--theme-body-background);\r\n  padding: 0;\r\n}\r\n\r\na,\r\na:link,\r\na:visited,\r\na:active,\r\na:focus {\r\n  color: var(--theme-body-text-color);\r\n  text-decoration: none;\r\n}\r\n\r\nimg {\r\n  height: auto;\r\n  vertical-align: middle;\r\n  border: 0 none;\r\n}\r\n")}
-  ${r$4(":root:not(.light, .dark) {\r\n  --theme-body-background: #25262b;\r\n  --theme-body-text-color: #c1c2c5;\r\n  --theme-text-color: #c1c2c5;\r\n  --theme-primary-color: #1a1b1e;\r\n  --theme-primary-text-color: #c1c2c5;\r\n  --theme-background-color: #25262b;\r\n  --theme-hightlight-color: #2c2e33;\r\n  --theme-border-color: #373a40;\r\n  --theme-secondary-color: #2c2e33;\r\n  --theme-secondary-text-color: #c1c2c5;\r\n}\r\n\r\n:host {\r\n  all: initial;\r\n  display: block;\r\n  box-sizing: border-box;\r\n}\r\n\r\n#MangaOnlineViewer {\r\n  text-decoration: none;\r\n  color: var(--theme-body-text-color);\r\n  background-color: var(--theme-body-background);\r\n  box-sizing: border-box;\r\n  min-height: 100vh;\r\n  --mov-font-size-m: 16px;\r\n}\r\n\r\n#Chapter {\r\n  display: grid;\r\n  grid-template-columns: minmax(0, 1fr);\r\n  min-width: 0;\r\n  box-sizing: border-box;\r\n}\r\n\r\n#Chapter.Vertical .PageContent {\r\n  margin-bottom: 8px;\r\n  margin-top: 8px;\r\n}\r\n\r\n.closeButton {\r\n  width: fit-content;\r\n  height: fit-content;\r\n  position: absolute;\r\n  right: 10px;\r\n  top: 10px;\r\n}\r\n\r\n.overlay {\r\n  position: fixed;\r\n  display: none;\r\n  width: 100%;\r\n  height: 100%;\r\n  top: 0;\r\n  left: 0;\r\n  right: 0;\r\n  bottom: 0;\r\n  background-color: rgba(0, 0, 0, 0.5);\r\n  z-index: 950;\r\n  cursor: pointer;\r\n}\r\n\r\n.overlay.visible {\r\n  display: block;\r\n}\r\n\r\nselect {\r\n  height: 20px;\r\n  margin: 2px;\r\n}\r\n\r\n:not(.FluidRTL, .FluidLTR).fitWidthIfOversize .PageContent .PageImg {\r\n  max-width: 100%;\r\n  object-fit: contain;\r\n}\r\n\r\n.hideControls .PageFunctions {\r\n  visibility: hidden;\r\n}\r\n")}
-  ${r$4(".PageButton .icon-tabler {\r\n  height: 1rem;\r\n  width: 1rem;\r\n  vertical-align: sub;\r\n}\r\n\r\n.PageButton,\r\n.PageButton:visited,\r\n.PageButton:link {\r\n  cursor: pointer;\r\n  border-radius: 5px;\r\n  border-width: 1px;\r\n  border-style: solid;\r\n  padding: 2px;\r\n  min-height: 32px;\r\n  color: var(--mov-color-on-loud);\r\n  background-color: var(--mov-color-fill-loud);\r\n  border-color: var(--theme-border-color);\r\n  text-decoration: none;\r\n}\r\n\r\n.PageButton:active,\r\n.PageButton:hover {\r\n  opacity: 0.8;\r\n}\r\n\r\n.PageButton[selected] {\r\n  background-color: var(--mov-color-fill-normal);\r\n  color: var(--mov-color-on-normal);\r\n  border: 1px solid var(--theme-border-color);\r\n}\r\n\r\n.PageButton.hidden {\r\n  display: none;\r\n}\r\n\r\n.MangaPage {\r\n  width: 100%;\r\n  display: inline-block;\r\n  text-align: center;\r\n  line-height: 0;\r\n  min-height: 22px;\r\n  min-width: 100%;\r\n}\r\n\r\n.PageContent {\r\n  text-align: center;\r\n  display: inline-block;\r\n  overflow-x: auto;\r\n  max-width: 100%;\r\n  transition: all 0.3s ease-in-out;\r\n  height: 100%;\r\n  overflow-y: hidden;\r\n}\r\n\r\n.MangaPage.hide .PageContent {\r\n  height: 0;\r\n}\r\n\r\n.PageContent .PageImg[src=\"\"],\r\n.PageContent .PageImg:not([src]),\r\n.PageContent .PageImg.imgBroken {\r\n  width: 40vw;\r\n  height: 80vh;\r\n  display: inline-block;\r\n  background-position: center;\r\n  background-repeat: no-repeat;\r\n  background-size: 20%;\r\n  background-color: var(--theme-hightlight-color);\r\n  position: relative;\r\n  text-align: center;\r\n  line-height: 80vh;\r\n  vertical-align: top;\r\n  color: var(--theme-text-color);\r\n  font-size: 16px;\r\n  min-width: 40vw;\r\n  min-height: 50vh;\r\n  max-width: 100%;\r\n  max-height: 100%;\r\n  margin: 0;\r\n}\r\n\r\n.PageContent .PageImg[src=\"\"]:before,\r\n.PageContent .PageImg:not([src]):before,\r\n.PageContent .PageImg.imgBroken:before {\r\n  content: attr(alt);\r\n  position: absolute;\r\n  top: 40%;\r\n  left: 50%;\r\n  transform: translate(-50%, -50%);\r\n  white-space: pre-wrap;\r\n  text-align: center;\r\n  color: var(--theme-text-color);\r\n  font-size: 16px;\r\n}\r\n\r\n.PageFunctions {\r\n  font-family: monospace;\r\n  display: flex;\r\n  justify-content: flex-end;\r\n  align-items: center;\r\n  margin: 0;\r\n  padding: 0;\r\n  gap: 3px;\r\n  position: absolute;\r\n  right: 0;\r\n}\r\n\r\n.PageFunctions > .PageIndex {\r\n  background-color: var(--mov-color-fill-loud);\r\n  color: var(--mov-color-on-loud);\r\n  min-width: 20px;\r\n  text-align: center;\r\n  display: inline-block;\r\n  padding: 3px 5px;\r\n  line-height: 1rem;\r\n  border-radius: 5px;\r\n}\r\n\r\n.PageFunctions .PageButton {\r\n  padding: 3px;\r\n  display: flex;\r\n  justify-content: center;\r\n  align-items: center;\r\n  margin: 0;\r\n  border-width: 0;\r\n  min-height: auto;\r\n  opacity: 0.5;\r\n}\r\n\r\n.PageFunctions:hover .PageButton {\r\n  opacity: 1;\r\n}\r\n\r\n.PageFunctions .PageButton:hover {\r\n  opacity: 0.9;\r\n}\r\n\r\n#Chapter.Vertical .separator {\r\n  display: flex;\r\n  align-items: center;\r\n  text-align: center;\r\n  font-style: italic;\r\n}\r\n\r\n#Chapter.Vertical .separator::before,\r\n#Chapter.Vertical .separator::after {\r\n  content: \"\";\r\n  flex: 1;\r\n  border-bottom: 1px solid var(--theme-text-color);\r\n}\r\n\r\n#Chapter.Vertical.separator:not(:empty)::before {\r\n  margin-right: 0.25em;\r\n}\r\n\r\n#Chapter.Vertical.separator:not(:empty)::after {\r\n  margin-left: 0.25em;\r\n}\r\n\r\n#Chapter:not(.separator) .separator,\r\n#Chapter:not(.Vertical) .separator {\r\n  display: none;\r\n}\r\n")}
+  ${r$4("/* Modern Reader Base Normalizer */\r\n#MangaOnlineViewer {\r\n  margin: 0;\r\n  font-family:\r\n    Inter, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial,\r\n    sans-serif;\r\n  font-size: 15px;\r\n  line-height: 1.45;\r\n  -webkit-font-smoothing: antialiased;\r\n  -moz-osx-font-smoothing: grayscale;\r\n  color: var(--theme-body-text-color);\r\n  background-color: var(--theme-body-background);\r\n  padding: 0;\r\n}\r\n\r\na,\r\na:link,\r\na:visited,\r\na:active,\r\na:focus {\r\n  color: var(--theme-body-text-color);\r\n  text-decoration: none;\r\n}\r\n\r\nimg {\r\n  height: auto;\r\n  vertical-align: middle;\r\n  border: 0 none;\r\n}\r\n")}
+  ${r$4(":root:not(.light, .dark) {\r\n  --theme-body-background: #0f1115;\r\n  --theme-body-text-color: #e6e8ee;\r\n  --theme-text-color: #e6e8ee;\r\n  --theme-muted-text-color: #9aa2b1;\r\n  --theme-primary-color: #29487d;\r\n  --theme-primary-text-color: #ffffff;\r\n  --theme-background-color: #171a21;\r\n  --theme-hightlight-color: #1f2430;\r\n  --theme-surface-glass: rgba(23, 26, 33, 0.84);\r\n  --theme-border-color: rgba(255, 255, 255, 0.1);\r\n  --theme-secondary-color: #1f2430;\r\n  --theme-secondary-text-color: #e6e8ee;\r\n}\r\n\r\n:host {\r\n  all: initial;\r\n  display: block;\r\n  box-sizing: border-box;\r\n}\r\n\r\n#MangaOnlineViewer {\r\n  text-decoration: none;\r\n  color: var(--theme-body-text-color);\r\n  background-color: var(--theme-body-background);\r\n  box-sizing: border-box;\r\n  min-height: 100vh;\r\n  --mov-font-size-m: 15px;\r\n  scrollbar-width: thin;\r\n  scrollbar-color: var(--theme-border-color) transparent;\r\n}\r\n\r\n#Chapter {\r\n  display: grid;\r\n  grid-template-columns: minmax(0, 1fr);\r\n  min-width: 0;\r\n  box-sizing: border-box;\r\n}\r\n\r\n#Chapter.Vertical .PageContent {\r\n  margin-bottom: 12px;\r\n  margin-top: 12px;\r\n}\r\n\r\n.closeButton {\r\n  width: fit-content;\r\n  height: fit-content;\r\n  position: absolute;\r\n  right: 12px;\r\n  top: 12px;\r\n}\r\n\r\n.overlay {\r\n  position: fixed;\r\n  display: none;\r\n  inset: 0;\r\n  background-color: rgba(0, 0, 0, 0.55);\r\n  backdrop-filter: blur(4px);\r\n  z-index: 950;\r\n  cursor: pointer;\r\n}\r\n\r\n.overlay.visible {\r\n  display: block;\r\n}\r\n\r\nselect {\r\n  height: 34px;\r\n  padding: 4px 10px;\r\n  border-radius: 8px;\r\n  border: 1px solid var(--theme-border-color);\r\n  background-color: var(--theme-hightlight-color);\r\n  color: var(--theme-text-color);\r\n  font-family: inherit;\r\n  font-size: 14px;\r\n  cursor: pointer;\r\n}\r\n\r\nselect:focus-visible {\r\n  outline: 2px solid var(--mov-color-fill-loud);\r\n  outline-offset: 1px;\r\n}\r\n\r\n:not(.FluidRTL, .FluidLTR).fitWidthIfOversize .PageContent .PageImg {\r\n  max-width: 100%;\r\n  object-fit: contain;\r\n}\r\n\r\n.hideControls .PageFunctions {\r\n  visibility: hidden;\r\n}\r\n")}
+  ${r$4(".PageButton .icon-tabler {\r\n  height: 1rem;\r\n  width: 1rem;\r\n  vertical-align: sub;\r\n}\r\n\r\n.PageButton,\r\n.PageButton:visited,\r\n.PageButton:link {\r\n  cursor: pointer;\r\n  border-radius: 999px;\r\n  border: 1px solid transparent;\r\n  padding: 5px;\r\n  min-height: 28px;\r\n  min-width: 28px;\r\n  color: var(--theme-text-color);\r\n  background-color: transparent;\r\n  text-decoration: none;\r\n  transition:\r\n    background-color 140ms ease,\r\n    color 140ms ease,\r\n    transform 120ms ease;\r\n}\r\n\r\n.PageButton:hover {\r\n  background-color: var(--mov-color-fill-loud);\r\n  color: var(--mov-color-on-loud);\r\n}\r\n\r\n.PageButton:active {\r\n  transform: scale(0.92);\r\n}\r\n\r\n.PageButton[selected] {\r\n  background-color: var(--mov-color-fill-normal);\r\n  color: var(--mov-color-on-normal);\r\n  border-color: var(--theme-border-color);\r\n}\r\n\r\n.PageButton.hidden {\r\n  display: none;\r\n}\r\n\r\n.MangaPage {\r\n  position: relative;\r\n  width: 100%;\r\n  display: inline-block;\r\n  text-align: center;\r\n  line-height: 0;\r\n  min-height: 22px;\r\n  min-width: 100%;\r\n}\r\n\r\n.PageContent {\r\n  text-align: center;\r\n  display: inline-block;\r\n  overflow-x: auto;\r\n  max-width: 100%;\r\n  transition: all 0.25s ease-in-out;\r\n  height: 100%;\r\n  overflow-y: hidden;\r\n}\r\n\r\n.MangaPage.hide .PageContent {\r\n  height: 0;\r\n}\r\n\r\n.PageContent .PageImg[src=\"\"],\r\n.PageContent .PageImg:not([src]),\r\n.PageContent .PageImg.imgBroken {\r\n  width: 40vw;\r\n  height: 80vh;\r\n  display: inline-block;\r\n  background-position: center;\r\n  background-repeat: no-repeat;\r\n  background-size: 72px;\r\n  background-color: var(--theme-hightlight-color);\r\n  border: 1px dashed var(--theme-border-color);\r\n  border-radius: 12px;\r\n  position: relative;\r\n  text-align: center;\r\n  line-height: 80vh;\r\n  vertical-align: top;\r\n  color: var(--theme-muted-text-color, var(--theme-text-color));\r\n  font-size: 14px;\r\n  font-weight: 500;\r\n  min-width: 40vw;\r\n  min-height: 50vh;\r\n  max-width: 100%;\r\n  max-height: 100%;\r\n  margin: 0;\r\n}\r\n\r\n.PageContent .PageImg[src=\"\"]:before,\r\n.PageContent .PageImg:not([src]):before,\r\n.PageContent .PageImg.imgBroken:before {\r\n  content: attr(alt);\r\n  position: absolute;\r\n  top: 40%;\r\n  left: 50%;\r\n  transform: translate(-50%, -50%);\r\n  white-space: pre-wrap;\r\n  text-align: center;\r\n  color: var(--theme-muted-text-color, var(--theme-text-color));\r\n  font-size: 14px;\r\n}\r\n\r\n.PageFunctions {\r\n  font-family: Inter, system-ui, sans-serif;\r\n  display: flex;\r\n  justify-content: flex-end;\r\n  align-items: center;\r\n  margin: 0;\r\n  padding: 4px 6px;\r\n  gap: 2px;\r\n  position: absolute;\r\n  top: 10px;\r\n  right: 12px;\r\n  z-index: 10;\r\n  border-radius: 999px;\r\n  background: var(--theme-surface-glass, rgba(23, 26, 33, 0.8));\r\n  backdrop-filter: blur(10px);\r\n  -webkit-backdrop-filter: blur(10px);\r\n  border: 1px solid var(--theme-border-color);\r\n  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);\r\n  opacity: 0.42;\r\n  transition:\r\n    opacity 180ms ease,\r\n    transform 180ms ease;\r\n}\r\n\r\n.PageFunctions:hover {\r\n  opacity: 1;\r\n}\r\n\r\n.PageFunctions > .PageIndex {\r\n  background-color: var(--mov-color-fill-loud);\r\n  color: var(--mov-color-on-loud);\r\n  min-width: 24px;\r\n  text-align: center;\r\n  display: inline-block;\r\n  padding: 4px 8px;\r\n  margin-left: 2px;\r\n  font-size: 12px;\r\n  font-weight: 600;\r\n  font-variant-numeric: tabular-nums;\r\n  line-height: 1.1;\r\n  border-radius: 999px;\r\n}\r\n\r\n.PageFunctions .PageButton {\r\n  padding: 4px;\r\n  display: flex;\r\n  justify-content: center;\r\n  align-items: center;\r\n  margin: 0;\r\n  min-height: 26px;\r\n  min-width: 26px;\r\n  opacity: 0.9;\r\n}\r\n\r\n.PageFunctions .PageButton:hover {\r\n  opacity: 1;\r\n}\r\n\r\n#Chapter.Vertical .separator {\r\n  display: flex;\r\n  align-items: center;\r\n  text-align: center;\r\n  font-size: 12px;\r\n  font-weight: 500;\r\n  font-variant-numeric: tabular-nums;\r\n  color: var(--theme-muted-text-color, var(--theme-text-color));\r\n  padding: 6px 24px;\r\n  gap: 12px;\r\n}\r\n\r\n#Chapter.Vertical .separator::before,\r\n#Chapter.Vertical .separator::after {\r\n  content: \"\";\r\n  flex: 1;\r\n  border-bottom: 1px solid var(--theme-border-color);\r\n}\r\n\r\n#Chapter:not(.separator) .separator,\r\n#Chapter:not(.Vertical) .separator {\r\n  display: none;\r\n}\r\n")}
   ${r$4("#Chapter.FluidLTR,\r\n#Chapter.FluidRTL {\r\n  display: flex;\r\n  overflow-x: auto;\r\n  min-width: auto;\r\n\r\n  .ZoomWidth {\r\n    display: none;\r\n  }\r\n\r\n  .PageImg {\r\n    min-width: unset;\r\n  }\r\n\r\n  .MangaPage {\r\n    width: initial;\r\n    min-width: fit-content;\r\n    position: relative;\r\n  }\r\n\r\n  .MangaPage.DoublePage {\r\n    grid-column: span 2;\r\n  }\r\n}\r\n\r\n#Chapter.FluidLTR {\r\n  flex-direction: row;\r\n\r\n  .MangaPage .PageFunctions {\r\n    right: auto;\r\n    left: 0;\r\n    direction: rtl;\r\n  }\r\n}\r\n\r\n#Chapter.FluidRTL {\r\n  flex-direction: row-reverse;\r\n}\r\n")}
   ${r$4("/* Book mode - Left to Right (Western comic/manga style) */\r\n#Chapter:where(.Book, .Manga) {\r\n  display: grid;\r\n  grid-template-columns: 1fr 1fr;\r\n  grid-auto-flow: row;\r\n  width: 100%;\r\n  min-width: auto;\r\n  gap: 0;\r\n}\r\n\r\n#Chapter:where(.Book, .Manga) .MangaPage {\r\n  width: 100%;\r\n  display: block;\r\n  position: relative;\r\n  min-height: 22px;\r\n  overflow: hidden;\r\n}\r\n\r\n/* Default positioning for all controls in Book mode - top right */\r\n#Chapter:where(.Book, .Manga) .MangaPage .PageFunctions {\r\n  top: 0;\r\n  right: 0;\r\n  left: auto;\r\n  flex-direction: row;\r\n  border-radius: 0 0 0 4px;\r\n}\r\n\r\n/* Left-side images - controls at top left with reversed order */\r\n#Chapter:where(.Book, .Manga) .MangaPage.LeftPage .PageFunctions {\r\n  right: auto;\r\n  left: 0;\r\n  flex-direction: row-reverse;\r\n  border-radius: 0 0 4px 0;\r\n}\r\n\r\n#Chapter:where(.Book, .Manga) .MangaPage.DoublePage {\r\n  grid-column: span 2;\r\n}\r\n\r\n#Chapter:where(.Book, .Manga) .MangaPage .PageContent {\r\n  display: flex;\r\n  justify-content: center;\r\n  align-items: center;\r\n  flex-shrink: 0;\r\n  overflow: hidden;\r\n}\r\n\r\n/* Left page - align image to the right (toward middle) */\r\n#Chapter:where(.Book, .Manga) .MangaPage.LeftPage .PageContent {\r\n  justify-content: flex-end;\r\n  padding-right: 0;\r\n}\r\n\r\n/* Right page - align image to the left (toward middle) */\r\n#Chapter:where(.Book, .Manga) .MangaPage.RightPage .PageContent {\r\n  justify-content: flex-start;\r\n  padding-left: 0;\r\n}\r\n\r\n/* Double page - center the image */\r\n#Chapter:where(.Book, .Manga) .MangaPage.DoublePage .PageContent {\r\n  justify-content: center;\r\n}\r\n\r\n/* Manga mode - Right to Left (Traditional manga/comic style) */\r\n#Chapter.Manga {\r\n  direction: rtl;\r\n}\r\n\r\n#Chapter.Manga .MangaPage {\r\n  direction: ltr; /* Reset text direction for page contents */\r\n}\r\n")}
   ${r$4("#Chapter.Gallery {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  justify-content: center;\r\n  gap: 10px;\r\n  padding: 10px;\r\n}\r\n\r\n.Gallery .MangaPage {\r\n  width: auto;\r\n  min-width: unset;\r\n  flex: 0 1 auto;\r\n}\r\n\r\n.Gallery .MangaPage .PageContent .PageImg {\r\n  min-width: unset;\r\n}\r\n\r\n.Gallery .PageFunctions,\r\n.Gallery .separator {\r\n  display: none;\r\n}\r\n")}
@@ -12758,63 +12761,72 @@
 		const secondaryText = getTextColor(secondary);
 		return i$3`
     :where(:root),
-    ${r$4(selector)}, .dark,
+    ${r$4(selector)},
+    .dark,
     ${r$4(selector)}.dark {
-      --theme-primary-color: ${r$4(hex)};;
-      --theme-primary-text-color: ${r$4(text)};;
-      --theme-secondary-color: ${r$4(secondary)};;
-      --theme-secondary-text-color: ${r$4(secondaryText)};;
+      --theme-primary-color: ${r$4(hex)};
+      --theme-primary-text-color: ${r$4(text)};
+      --theme-secondary-color: ${r$4(secondary)};
+      --theme-secondary-text-color: ${r$4(secondaryText)};
 
       color-scheme: dark;
-      --theme-body-background: ${r$4(colors.dark["600"])};;
-      --theme-body-text-color: ${r$4(colors.dark["50"])};;
-      --theme-text-color: ${r$4(colors.dark["50"])};;
-      --theme-background-color: ${r$4(colors.dark["600"])};;
-      --theme-hightlight-color: ${r$4(colors.dark["500"])};;
-      --theme-border-color: ${r$4(colors.dark["400"])};;
+      --theme-body-background: #0f1115;
+      --theme-body-text-color: #e6e8ee;
+      --theme-text-color: #e6e8ee;
+      --theme-muted-text-color: #9aa2b1;
+      --theme-background-color: #171a21;
+      --theme-hightlight-color: #1f2430;
+      --theme-surface-glass: rgba(23, 26, 33, 0.84);
+      --theme-border-color: rgba(255, 255, 255, 0.1);
+      --theme-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --theme-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.32);
 
-      --mov-color-fill-quiet: ${r$4(gradient[9])};;
-      --mov-color-fill-normal: var(--theme-secondary-color, ${r$4(gradient[8])};);
+      --mov-color-fill-quiet: ${r$4(gradient[9])};
+      --mov-color-fill-normal: var(--theme-secondary-color, ${r$4(gradient[8])});
       --mov-color-fill-loud: var(--theme-primary-color);
-      --mov-color-border-quiet: ${r$4(gradient[8])};;
-      --mov-color-border-normal: ${r$4(gradient[7])};;
-      --mov-color-border-loud: ${r$4(gradient[6])};;
-      --mov-color-on-quiet: ${r$4(gradient[4])};;
-      --mov-color-on-normal: var(--theme-secondary-text-color, ${r$4(gradient[3])};);
+      --mov-color-border-quiet: ${r$4(gradient[8])};
+      --mov-color-border-normal: ${r$4(gradient[7])};
+      --mov-color-border-loud: ${r$4(gradient[6])};
+      --mov-color-on-quiet: ${r$4(gradient[4])};
+      --mov-color-on-normal: var(--theme-secondary-text-color, ${r$4(gradient[3])});
+      --mov-color-on-loud: var(--theme-primary-text-color, white);
+
+      --mov-color-mix-hover: white 10%;
+      --mov-color-mix-active: white 18%;
+    }
+
+    .light,
+    ${r$4(selector)}.light {
+      color-scheme: light;
+      --theme-body-background: #f4f5f7;
+      --theme-body-text-color: #181a1f;
+      --theme-text-color: #181a1f;
+      --theme-muted-text-color: #5b6372;
+      --theme-background-color: #ffffff;
+      --theme-hightlight-color: #eceff4;
+      --theme-surface-glass: rgba(255, 255, 255, 0.86);
+      --theme-border-color: rgba(15, 23, 42, 0.12);
+      --theme-shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.14);
+      --theme-shadow-md: 0 4px 16px rgba(15, 23, 42, 0.08);
+
+      --mov-color-fill-quiet: ${r$4(gradient[0])};
+      --mov-color-fill-normal: var(--theme-secondary-color, ${r$4(gradient[1])});
+      --mov-color-fill-loud: var(--theme-primary-color);
+      --mov-color-border-quiet: ${r$4(gradient[1])};
+      --mov-color-border-normal: ${r$4(gradient[2])};
+      --mov-color-border-loud: ${r$4(gradient[4])};
+      --mov-color-on-quiet: ${r$4(gradient[6])};
+      --mov-color-on-normal: var(--theme-secondary-text-color, ${r$4(gradient[3])});
       --mov-color-on-loud: var(--theme-primary-text-color, white);
 
       --mov-color-mix-hover: black 8%;
       --mov-color-mix-active: black 16%;
     }
-
-    .light,
-    ${r$4(selector)};.light {
-      color-scheme: light;
-      --theme-body-background: ${r$4(colors.gray["50"])};;
-      --theme-body-text-color: ${r$4(colors.gray["900"])};;
-      --theme-text-color: ${r$4(colors.gray["900"])};;
-      --theme-background-color: ${r$4(colors.gray["50"])};;
-      --theme-hightlight-color: ${r$4(colors.gray["500"])};;
-      --theme-border-color: ${r$4(colors.gray["100"])};;
-
-      --mov-color-fill-quiet: ${r$4(gradient[0])};;
-      --mov-color-fill-normal: var(--theme-secondary-color, ${r$4(gradient[1])};);
-      --mov-color-fill-loud: var(--theme-primary-color);
-      --mov-color-border-quiet: ${r$4(gradient[1])};;
-      --mov-color-border-normal: ${r$4(gradient[2])};;
-      --mov-color-border-loud: ${r$4(gradient[4])};;
-      --mov-color-on-quiet: ${r$4(gradient[6])};;
-      --mov-color-on-normal: var(--theme-secondary-text-color, ${r$4(gradient[3])};);
-      --mov-color-on-loud: var(--theme-primary-text-color, white);
-
-      --mov-color-mix-hover: black 10%;
-      --mov-color-mix-active: black 20%;
-    }
   `;
 	};
 	//#endregion
 	//#region src/ui/styles/startButton.css?inline
-	var startButton_default = "#StartMOV {\r\n  all: revert;\r\n  backface-visibility: hidden;\r\n  font-size: 32px;\r\n  color: #fff;\r\n  cursor: pointer;\r\n  margin: 0 auto;\r\n  padding: 0.5rem 1rem;\r\n  text-align: center;\r\n  border: none;\r\n  border-radius: 10px;\r\n  min-height: 50px;\r\n  width: 80%;\r\n  position: fixed;\r\n  right: 0;\r\n  left: 0;\r\n  bottom: 0;\r\n  z-index: 105000;\r\n  transition: all 0.4s ease-in-out;\r\n  background-size: 300% 100%;\r\n  background-image: linear-gradient(to right, #667eea, #764ba2, #6b8dd6, #8e37d7);\r\n  box-shadow: 0 4px 15px 0 rgba(116, 79, 168, 0.75);\r\n}\r\n\r\n#StartMOV:hover {\r\n  background-position: 100% 0;\r\n  transition: all 0.4s ease-in-out;\r\n}\r\n\r\n#StartMOV:focus {\r\n  outline: none;\r\n}\r\n\r\n#pagesSliderVal {\r\n  display: block;\r\n  text-align: center;\r\n  margin-top: 15px;\r\n  font-weight: bold;\r\n}\r\n";
+	var startButton_default = "#StartMOV {\r\n  all: revert;\r\n  backface-visibility: hidden;\r\n  font-family: Inter, system-ui, -apple-system, sans-serif;\r\n  font-size: 15px;\r\n  font-weight: 600;\r\n  letter-spacing: 0.01em;\r\n  color: #ffffff;\r\n  cursor: pointer;\r\n  margin: 0 auto;\r\n  padding: 0.75rem 1.75rem;\r\n  text-align: center;\r\n  border: 1px solid rgba(255, 255, 255, 0.16);\r\n  border-radius: 999px;\r\n  min-height: 46px;\r\n  width: fit-content;\r\n  max-width: 90vw;\r\n  position: fixed;\r\n  right: 0;\r\n  left: 0;\r\n  bottom: 24px;\r\n  z-index: 105000;\r\n  transition:\r\n    transform 0.2s ease,\r\n    box-shadow 0.2s ease,\r\n    filter 0.2s ease;\r\n  background: linear-gradient(135deg, #29487d, #3b66b0);\r\n  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.45);\r\n}\r\n\r\n#StartMOV:hover {\r\n  transform: translateY(-2px);\r\n  filter: brightness(1.08);\r\n  box-shadow: 0 12px 32px rgba(41, 72, 125, 0.55);\r\n}\r\n\r\n#StartMOV:active {\r\n  transform: translateY(0);\r\n}\r\n\r\n#StartMOV:focus-visible {\r\n  outline: 2px solid #ffffff;\r\n  outline-offset: 2px;\r\n}\r\n\r\n#pagesSliderVal {\r\n  display: block;\r\n  text-align: center;\r\n  margin-top: 15px;\r\n  font-weight: 600;\r\n  font-variant-numeric: tabular-nums;\r\n}\r\n";
 	//#endregion
 	//#region src/ui/Startup.ts
 	/**

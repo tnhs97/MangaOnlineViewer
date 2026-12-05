@@ -59,17 +59,17 @@ export class Switch extends LitElement {
       width: var(--switch-width);
       height: var(--switch-height);
       border-radius: var(--switch-height);
-      background-color: #d7062a;
-      border: 1px solid #d7062a;
+      background-color: var(--theme-body-background, #2c2e33);
+      border: 1px solid var(--theme-border-color, #495057);
       transition:
-        background-color 0.3s,
-        border-color 0.3s;
+        background-color 0.2s ease,
+        border-color 0.2s ease;
       cursor: pointer;
     }
 
     input:checked + .switch {
-      background-color: #50ac5d;
-      border-color: #50ac5d;
+      background-color: var(--mov-color-fill-loud, #29487d);
+      border-color: var(--mov-color-fill-loud, #29487d);
     }
 
     .switch.textual {

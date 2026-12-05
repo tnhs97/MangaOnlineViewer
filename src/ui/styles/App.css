@@ -1,14 +1,16 @@
 :root:not(.light, .dark) {
-  --theme-body-background: #25262b;
-  --theme-body-text-color: #c1c2c5;
-  --theme-text-color: #c1c2c5;
-  --theme-primary-color: #1a1b1e;
-  --theme-primary-text-color: #c1c2c5;
-  --theme-background-color: #25262b;
-  --theme-hightlight-color: #2c2e33;
-  --theme-border-color: #373a40;
-  --theme-secondary-color: #2c2e33;
-  --theme-secondary-text-color: #c1c2c5;
+  --theme-body-background: #0f1115;
+  --theme-body-text-color: #e6e8ee;
+  --theme-text-color: #e6e8ee;
+  --theme-muted-text-color: #9aa2b1;
+  --theme-primary-color: #29487d;
+  --theme-primary-text-color: #ffffff;
+  --theme-background-color: #171a21;
+  --theme-hightlight-color: #1f2430;
+  --theme-surface-glass: rgba(23, 26, 33, 0.84);
+  --theme-border-color: rgba(255, 255, 255, 0.1);
+  --theme-secondary-color: #1f2430;
+  --theme-secondary-text-color: #e6e8ee;
 }
 
 :host {
@@ -23,7 +25,9 @@
   background-color: var(--theme-body-background);
   box-sizing: border-box;
   min-height: 100vh;
-  --mov-font-size-m: 16px;
+  --mov-font-size-m: 15px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--theme-border-color) transparent;
 }
 
 #Chapter {
@@ -34,28 +38,24 @@
 }
 
 #Chapter.Vertical .PageContent {
-  margin-bottom: 8px;
-  margin-top: 8px;
+  margin-bottom: 12px;
+  margin-top: 12px;
 }
 
 .closeButton {
   width: fit-content;
   height: fit-content;
   position: absolute;
-  right: 10px;
-  top: 10px;
+  right: 12px;
+  top: 12px;
 }
 
 .overlay {
   position: fixed;
   display: none;
-  width: 100%;
-  height: 100%;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
   z-index: 950;
   cursor: pointer;
 }
@@ -65,8 +65,20 @@
 }
 
 select {
-  height: 20px;
-  margin: 2px;
+  height: 34px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--theme-border-color);
+  background-color: var(--theme-hightlight-color);
+  color: var(--theme-text-color);
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+select:focus-visible {
+  outline: 2px solid var(--mov-color-fill-loud);
+  outline-offset: 1px;
 }
 
 :not(.FluidRTL, .FluidLTR).fitWidthIfOversize .PageContent .PageImg {

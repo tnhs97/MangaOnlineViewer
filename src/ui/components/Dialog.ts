@@ -40,7 +40,8 @@ export default class Dialog extends LitElement {
       display: none;
       position: fixed;
       inset: 0;
-      background-color: #000;
+      background-color: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
       opacity: 0;
       transition: var(--panel-overlay-transition);
       z-index: var(--panel-z-index);
@@ -176,8 +177,9 @@ export default class Dialog extends LitElement {
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%) scale(0.9);
-      border-radius: 12px;
-      width: var(--dialog-width, 700px);
+      border-radius: 16px;
+      border: 1px solid var(--theme-border-color, rgba(255, 255, 255, 0.1));
+      width: min(var(--dialog-width, 640px), 94vw);
     }
     :host([mode='dialog']:not([fullscreen])[open]) dialog {
       transform: translate(-50%, -50%) scale(1);

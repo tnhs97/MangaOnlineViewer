@@ -38,7 +38,8 @@ export default class Drawer extends LitElement {
       display: none;
       position: fixed;
       inset: 0;
-      background-color: #000;
+      background-color: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
       opacity: 0;
       transition: var(--panel-overlay-transition);
       z-index: var(--panel-z-index);
@@ -61,7 +62,7 @@ export default class Drawer extends LitElement {
       visibility: hidden;
       max-width: 100vw;
       max-height: 100vh;
-      width: 350px;
+      width: min(380px, 92vw);
       top: 0;
       bottom: 0;
       height: 100%;

@@ -8,26 +8,33 @@
 .PageButton:visited,
 .PageButton:link {
   cursor: pointer;
-  border-radius: 5px;
-  border-width: 1px;
-  border-style: solid;
-  padding: 2px;
-  min-height: 32px;
-  color: var(--mov-color-on-loud);
-  background-color: var(--mov-color-fill-loud);
-  border-color: var(--theme-border-color);
+  border-radius: 999px;
+  border: 1px solid transparent;
+  padding: 5px;
+  min-height: 28px;
+  min-width: 28px;
+  color: var(--theme-text-color);
+  background-color: transparent;
   text-decoration: none;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    transform 120ms ease;
 }
 
-.PageButton:active,
 .PageButton:hover {
-  opacity: 0.8;
+  background-color: var(--mov-color-fill-loud);
+  color: var(--mov-color-on-loud);
+}
+
+.PageButton:active {
+  transform: scale(0.92);
 }
 
 .PageButton[selected] {
   background-color: var(--mov-color-fill-normal);
   color: var(--mov-color-on-normal);
-  border: 1px solid var(--theme-border-color);
+  border-color: var(--theme-border-color);
 }
 
 .PageButton.hidden {
@@ -35,6 +42,7 @@
 }
 
 .MangaPage {
+  position: relative;
   width: 100%;
   display: inline-block;
   text-align: center;
@@ -48,7 +56,7 @@
   display: inline-block;
   overflow-x: auto;
   max-width: 100%;
-  transition: all 0.3s ease-in-out;
+  transition: all 0.25s ease-in-out;
   height: 100%;
   overflow-y: hidden;
 }
@@ -65,14 +73,17 @@
   display: inline-block;
   background-position: center;
   background-repeat: no-repeat;
-  background-size: 20%;
+  background-size: 72px;
   background-color: var(--theme-hightlight-color);
+  border: 1px dashed var(--theme-border-color);
+  border-radius: 12px;
   position: relative;
   text-align: center;
   line-height: 80vh;
   vertical-align: top;
-  color: var(--theme-text-color);
-  font-size: 16px;
+  color: var(--theme-muted-text-color, var(--theme-text-color));
+  font-size: 14px;
+  font-weight: 500;
   min-width: 40vw;
   min-height: 50vh;
   max-width: 100%;
@@ -90,72 +101,85 @@
   transform: translate(-50%, -50%);
   white-space: pre-wrap;
   text-align: center;
-  color: var(--theme-text-color);
-  font-size: 16px;
+  color: var(--theme-muted-text-color, var(--theme-text-color));
+  font-size: 14px;
 }
 
 .PageFunctions {
-  font-family: monospace;
+  font-family: Inter, system-ui, sans-serif;
   display: flex;
   justify-content: flex-end;
   align-items: center;
   margin: 0;
-  padding: 0;
-  gap: 3px;
+  padding: 4px 6px;
+  gap: 2px;
   position: absolute;
-  right: 0;
+  top: 10px;
+  right: 12px;
+  z-index: 10;
+  border-radius: 999px;
+  background: var(--theme-surface-glass, rgba(23, 26, 33, 0.8));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--theme-border-color);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  opacity: 0.42;
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
+}
+
+.PageFunctions:hover {
+  opacity: 1;
 }
 
 .PageFunctions > .PageIndex {
   background-color: var(--mov-color-fill-loud);
   color: var(--mov-color-on-loud);
-  min-width: 20px;
+  min-width: 24px;
   text-align: center;
   display: inline-block;
-  padding: 3px 5px;
-  line-height: 1rem;
-  border-radius: 5px;
+  padding: 4px 8px;
+  margin-left: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  border-radius: 999px;
 }
 
 .PageFunctions .PageButton {
-  padding: 3px;
+  padding: 4px;
   display: flex;
   justify-content: center;
   align-items: center;
   margin: 0;
-  border-width: 0;
-  min-height: auto;
-  opacity: 0.5;
-}
-
-.PageFunctions:hover .PageButton {
-  opacity: 1;
+  min-height: 26px;
+  min-width: 26px;
+  opacity: 0.9;
 }
 
 .PageFunctions .PageButton:hover {
-  opacity: 0.9;
+  opacity: 1;
 }
 
 #Chapter.Vertical .separator {
   display: flex;
   align-items: center;
   text-align: center;
-  font-style: italic;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--theme-muted-text-color, var(--theme-text-color));
+  padding: 6px 24px;
+  gap: 12px;
 }
 
 #Chapter.Vertical .separator::before,
 #Chapter.Vertical .separator::after {
   content: "";
   flex: 1;
-  border-bottom: 1px solid var(--theme-text-color);
-}
-
-#Chapter.Vertical.separator:not(:empty)::before {
-  margin-right: 0.25em;
-}
-
-#Chapter.Vertical.separator:not(:empty)::after {
-  margin-left: 0.25em;
+  border-bottom: 1px solid var(--theme-border-color);
 }
 
 #Chapter:not(.separator) .separator,
