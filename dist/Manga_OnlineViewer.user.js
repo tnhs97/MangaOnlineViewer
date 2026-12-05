@@ -6,7 +6,7 @@
 // @supportURL    https://github.com/tnhs97/MangaOnlineViewer/issues
 // @namespace     https://github.com/TagoDR
 // @description   Shows all pages at once in online view for these sites: Asura Scans, Batoto, BilibiliComics, Comick, Comix.to, DemonicScans, Dynasty-Scans, Flame Comics, Ikigai Mangas - EltaNews, Ikigai Mangas - Ajaco, Kagane, KuManga, LeerCapitulo, LectorXD, LHTranslation, Local Files, M440, MangaBuddy, MangaDex, MangaFox, MangaHere, Mangago, MangaHub, MangaKakalot, NeloManga, MangaNato, NatoManga, MangaBats, MangaBall, MangaOni, MangaPark, MangaReader, MangaToons, MangaTown, ManhwaWeb, MangaGeko.com, MangaGeko.cc, NineAnime, Olympus, Qi Manga, QiManhwa, ReadComicsOnline, ReaperScans, ReiManga, TuMangaOnline, WebNovel, WebToons, WeebCentral, WeebDex, Vortex Scans, ZeroScans, MangaStream WordPress Plugin, Realm Oasis, Voids-Scans, Luminous Scans, Shimada Scans, Night Scans, Manhwa-Freak, OzulScansEn, CypherScans, MangaGalaxy, LuaScans, Drake Scans, Rizzfables, NovatoScans, TresDaos, Lectormiau, NTRGod, Threedaos, FoOlSlide, Kireicake, Madara WordPress Plugin, MangaHaus, Isekai Scan, Comic Kiba, Zinmanga, mangatx, Toonily, Mngazuki, JaiminisBox, DisasterScans, ManhuaPlus, TopManhua, NovelMic, Reset-Scans, LeviatanScans, Dragon Tea, SetsuScans, ToonGod, Hades Scans
-// @version       2026.12.05.build-0854
+// @version       2026.12.05.build-0926
 // @license       MIT
 // @icon          https://cdn-icons-png.flaticon.com/32/2281/2281832.png
 // @run-at        document-end
@@ -8686,6 +8686,76 @@
 		setAppStateValue("device", getEffectiveDevice(mode));
 	}
 	//#endregion
+	//#region src/ui/events/navigation.ts
+	/**
+	* Scrolls the view to a specific element.
+	* The scrolling behavior adapts based on the current view mode:
+	* - In 'Fluid' modes, it scrolls the internal `#Chapter` container.
+	* - In other modes, it scrolls the main window.
+	* @param {HTMLElement | undefined | null} ele - The element to scroll into view.
+	*/
+	function scrollToElement(ele) {
+		if (!ele) return;
+		if (getSettingsValue("viewMode").startsWith("Fluid")) {
+			const container = getAppStateValue("chapter").value;
+			if (container) {
+				const rect = ele.getBoundingClientRect();
+				const containerRect = container.getBoundingClientRect();
+				container.scrollBy({
+					left: rect.left - containerRect.left,
+					top: rect.top - containerRect.top,
+					behavior: "instant"
+				});
+			}
+		} else {
+			const rect = ele.getBoundingClientRect();
+			window.scrollTo({
+				top: rect.top + window.scrollY,
+				left: rect.left + window.scrollX,
+				behavior: "instant"
+			});
+		}
+	}
+	var clearScrollTimer;
+	function getLivePageElement(page) {
+		const refEle = getAppStateValue("images")?.[page]?.ref?.value;
+		if (refEle?.isConnected) return refEle;
+		return document.querySelector("manga-online-viewer")?.shadowRoot?.querySelector(`#PageImg${page}`) ?? null;
+	}
+	function scrollToPageElement(page, attempts = 12) {
+		if (page <= 0) window.scrollTo(0, 0);
+		else {
+			const ele = getLivePageElement(page);
+			if (ele && ele.getBoundingClientRect().height > 0) scrollToElement(ele);
+			else if (attempts > 0) {
+				requestAnimationFrame(() => scrollToPageElement(page, attempts - 1));
+				return;
+			} else if (ele) scrollToElement(ele);
+		}
+		clearTimeout(clearScrollTimer);
+		clearScrollTimer = setTimeout(() => setAppStateValue("scrollToPage", void 0), 250);
+	}
+	/**
+	* Listens for changes to the `scrollToPage` app state value.
+	* When `scrollToPage` is set (and not undefined initially), it scrolls to the specified page.
+	*/
+	appState.listen((value, _oldValue, changedKey) => {
+		if (changedKey === "scrollToPage" && value.scrollToPage !== void 0) scrollToPageElement(value.scrollToPage);
+	});
+	/**
+	* Navigates directly to a specific page number, clamped to the loaded chapter range.
+	* Updates `currentPage` so unloaded pages around the target are queued immediately.
+	* @param {number} target - The 1-based page number to jump to.
+	*/
+	function goToPage(target) {
+		const manga = getAppStateValue("manga");
+		if (!manga || !Number.isFinite(target)) return;
+		const begin = manga.begin ?? 1;
+		const page = Math.max(begin, Math.min(manga.pages, Math.trunc(target)));
+		setAppStateValue("currentPage", page);
+		setAppStateValue("scrollToPage", page);
+	}
+	//#endregion
 	//#region src/ui/events/zoom.ts
 	function calculatePageZoom(page, mode = getSettingsValue("zoomMode"), value = getSettingsValue("zoomValue")) {
 		if (mode === "width") {
@@ -8718,6 +8788,10 @@
 		const newImages = {};
 		for (let i = manga?.begin ?? 1; i <= (manga?.pages ?? 1); i++) newImages[i] = calculatePageZoom({ ...images?.[i] }, mode, value);
 		setAppStateValue("images", newImages);
+		if (mode === "height") {
+			const targetPage = getAppStateValue("currentPage");
+			if (targetPage > 0) requestAnimationFrame(() => scrollToPageElement(targetPage));
+		}
 	}
 	/**
 	* Returns an event handler function that changes the global zoom settings.
@@ -9731,70 +9805,6 @@
 		if (!event.deltaY) return;
 		event.currentTarget.scrollLeft -= event.deltaY - event.deltaX;
 		event.preventDefault();
-	}
-	//#endregion
-	//#region src/ui/events/navigation.ts
-	/**
-	* Scrolls the view to a specific element.
-	* The scrolling behavior adapts based on the current view mode:
-	* - In 'Fluid' modes, it scrolls the internal `#Chapter` container.
-	* - In other modes, it scrolls the main window.
-	* @param {HTMLElement | undefined | null} ele - The element to scroll into view.
-	*/
-	function scrollToElement(ele) {
-		if (!ele) return;
-		if (getSettingsValue("viewMode").startsWith("Fluid")) {
-			const container = getAppStateValue("chapter").value;
-			if (container) {
-				const rect = ele.getBoundingClientRect();
-				const containerRect = container.getBoundingClientRect();
-				container.scrollBy({
-					left: rect.left - containerRect.left,
-					top: rect.top - containerRect.top,
-					behavior: "instant"
-				});
-			}
-		} else {
-			const rect = ele.getBoundingClientRect();
-			window.scrollTo({
-				top: rect.top + window.scrollY,
-				left: rect.left + window.scrollX,
-				behavior: "instant"
-			});
-		}
-	}
-	var clearScrollTimer;
-	function scrollToPageElement(page) {
-		if (page <= 0) window.scrollTo(0, 0);
-		else {
-			const ele = getAppStateValue("images")?.[page]?.ref?.value;
-			if (ele) scrollToElement(ele);
-			else requestAnimationFrame(() => {
-				scrollToElement(getAppStateValue("images")?.[page]?.ref?.value);
-			});
-		}
-		clearTimeout(clearScrollTimer);
-		clearScrollTimer = setTimeout(() => setAppStateValue("scrollToPage", void 0), 200);
-	}
-	/**
-	* Listens for changes to the `scrollToPage` app state value.
-	* When `scrollToPage` is set (and not undefined initially), it scrolls to the specified page.
-	*/
-	appState.listen((value, _oldValue, changedKey) => {
-		if (changedKey === "scrollToPage" && value.scrollToPage !== void 0) scrollToPageElement(value.scrollToPage);
-	});
-	/**
-	* Navigates directly to a specific page number, clamped to the loaded chapter range.
-	* Updates `currentPage` so unloaded pages around the target are queued immediately.
-	* @param {number} target - The 1-based page number to jump to.
-	*/
-	function goToPage(target) {
-		const manga = getAppStateValue("manga");
-		if (!manga || !Number.isFinite(target)) return;
-		const begin = manga.begin ?? 1;
-		const page = Math.max(begin, Math.min(manga.pages, Math.trunc(target)));
-		setAppStateValue("currentPage", page);
-		setAppStateValue("scrollToPage", page);
 	}
 	//#endregion
 	//#region src/ui/styles/navbar.css?inline
@@ -10998,9 +11008,11 @@
 		const viewportCenterY = window.innerHeight / 2;
 		const viewportCenterX = window.innerWidth / 2;
 		let best = null;
+		const liveShadow = document.querySelector("manga-online-viewer")?.shadowRoot;
 		for (const index in pages) {
-			const image = pages[index].ref?.value;
-			if (!image) continue;
+			const refImage = pages[index].ref?.value;
+			const image = refImage?.isConnected ? refImage : liveShadow?.querySelector(`#PageImg${index}`);
+			if (!image?.isConnected) continue;
 			const rect = image?.getBoundingClientRect();
 			let edge;
 			if (isHorizontal) {
@@ -12021,7 +12033,7 @@
 					startPage
 				});
 				if (startPage > effectiveBegin) {
-					await this.updateComplete;
+					await (document.querySelector("manga-online-viewer") ?? this).updateComplete;
 					requestAnimationFrame(() => {
 						scrollToPageElement(startPage);
 					});

@@ -8,6 +8,7 @@ import {
 } from '../../core/settings.ts';
 import type { Page, ZoomMode } from '../../types/index.ts';
 import { logScript } from '../../utils/tampermonkey.ts';
+import { scrollToPageElement } from './navigation.ts';
 
 export function calculatePageZoom(
   page: Page,
@@ -56,6 +57,12 @@ export function applyZoom(
     newImages[i] = calculatePageZoom({ ...images?.[i] }, mode, value);
   }
   setAppStateValue('images', newImages);
+  if (mode === 'height') {
+    const targetPage = getAppStateValue('currentPage');
+    if (targetPage > 0) {
+      requestAnimationFrame(() => scrollToPageElement(targetPage));
+    }
+  }
 }
 
 /**

@@ -38,21 +38,32 @@ function scrollToElement(ele: HTMLElement | undefined | null) {
 
 let clearScrollTimer: ReturnType<typeof setTimeout> | undefined;
 
-export function scrollToPageElement(page: number) {
+function getLivePageElement(page: number): HTMLElement | null {
+  const refEle = getAppStateValue('images')?.[page]?.ref?.value;
+  if (refEle?.isConnected) return refEle;
+  return (
+    document
+      .querySelector('manga-online-viewer')
+      ?.shadowRoot?.querySelector<HTMLElement>(`#PageImg${page}`) ?? null
+  );
+}
+
+export function scrollToPageElement(page: number, attempts = 12) {
   if (page <= 0) {
     window.scrollTo(0, 0);
   } else {
-    const ele = getAppStateValue('images')?.[page]?.ref?.value;
-    if (ele) {
+    const ele = getLivePageElement(page);
+    if (ele && ele.getBoundingClientRect().height > 0) {
       scrollToElement(ele);
-    } else {
-      requestAnimationFrame(() => {
-        scrollToElement(getAppStateValue('images')?.[page]?.ref?.value);
-      });
+    } else if (attempts > 0) {
+      requestAnimationFrame(() => scrollToPageElement(page, attempts - 1));
+      return;
+    } else if (ele) {
+      scrollToElement(ele);
     }
   }
   clearTimeout(clearScrollTimer);
-  clearScrollTimer = setTimeout(() => setAppStateValue('scrollToPage', undefined), 200);
+  clearScrollTimer = setTimeout(() => setAppStateValue('scrollToPage', undefined), 250);
 }
 
 /**

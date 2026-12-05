@@ -26,9 +26,14 @@ function computeCurrentPage(): number | null {
 
   let best: { index: number; edge: number } | null = null;
 
+  const liveShadow = document.querySelector('manga-online-viewer')?.shadowRoot;
+
   for (const index in pages) {
-    const image = pages[index].ref?.value;
-    if (!image) continue;
+    const refImage = pages[index].ref?.value;
+    const image = refImage?.isConnected
+      ? refImage
+      : liveShadow?.querySelector<HTMLElement>(`#PageImg${index}`);
+    if (!image?.isConnected) continue;
     const rect = image?.getBoundingClientRect();
     let edge: number;
     if (isHorizontal) {

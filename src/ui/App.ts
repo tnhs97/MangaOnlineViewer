@@ -78,7 +78,8 @@ export default class App extends LitElement {
         startPage,
       });
       if (startPage > effectiveBegin) {
-        await this.updateComplete;
+        const liveViewer = document.querySelector<App>('manga-online-viewer') ?? this;
+        await liveViewer.updateComplete;
         requestAnimationFrame(() => {
           scrollToPageElement(startPage);
         });
