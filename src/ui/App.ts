@@ -15,6 +15,7 @@ import {
   setAppStateValue,
   settings,
 } from '../core/settings.ts';
+import { scrollToPageElement } from './events/navigation.ts';
 import events from './events.ts';
 import Reader from './Reader.ts';
 import cssStyles from './styles/index.ts';
@@ -66,6 +67,7 @@ export default class App extends LitElement {
           : effectiveBegin;
       if (startPage > effectiveBegin) {
         setAppStateValue('currentPage', startPage);
+        setAppStateValue('scrollToPage', startPage);
       } else {
         window.scrollTo(0, 0);
       }
@@ -78,7 +80,7 @@ export default class App extends LitElement {
       if (startPage > effectiveBegin) {
         await this.updateComplete;
         requestAnimationFrame(() => {
-          setAppStateValue('scrollToPage', startPage);
+          scrollToPageElement(startPage);
         });
       }
     }

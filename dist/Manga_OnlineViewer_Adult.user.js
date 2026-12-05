@@ -6,7 +6,7 @@
 // @supportURL    https://github.com/tnhs97/MangaOnlineViewer/issues
 // @namespace     https://github.com/TagoDR
 // @description   Shows all pages at once in online view for these sites: AkumaMoe, BestPornComix, DoujinMoeNM, Dragon Translation, 8Muses.com, 8Muses.io, ExHentai, e-Hentai, FSIComics, FreeAdultComix, GNTAI.net, HDoujin, Hentai2Read, HentaiEra, HentaiForce, HentaiFox, HentaiHand, nHentai.com, HentaIHere, HentaiNexus, HenTalk, Hitomi, Imhentai, KingComix, Chochox, Comics18, Luscious, MultPorn, MyHentaiGallery, nHentai.net, nHentai.to, nHentai.xxx, 9Hentai, PornComicsHD, Pururin, SchaleNetwork, Simply-Hentai, TMOHentai, 3Hentai, HentaiVox, Tsumino, vermangasporno, vercomicsporno, wnacg, XlecxOne, xyzcomics, Yabai, Madara WordPress Plugin, AllPornComic, Manytoon, Manga District
-// @version       2026.12.05.build-0549
+// @version       2026.12.05.build-0847
 // @license       MIT
 // @icon          https://cdn-icons-png.flaticon.com/32/9824/9824312.png
 // @run-at        document-end
@@ -1163,7 +1163,7 @@
 		waitAttr: ["#comicImages img", "src"],
 		waitVar: "galleryinfo",
 		getStartPage() {
-			return parsePageNumber(/^#(\d+)$/.exec(window.location.hash.trim())?.[1]);
+			return parsePageNumber(/^#(\d+)/.exec(window.location.hash.trim())?.[1]);
 		},
 		getPageUrl(page) {
 			return `${window.location.pathname}${window.location.search}#${page}`;
@@ -11149,16 +11149,25 @@
 			});
 		}
 	}
+	var clearScrollTimer;
+	function scrollToPageElement(page) {
+		if (page <= 0) window.scrollTo(0, 0);
+		else {
+			const ele = getAppStateValue("images")?.[page]?.ref?.value;
+			if (ele) scrollToElement(ele);
+			else requestAnimationFrame(() => {
+				scrollToElement(getAppStateValue("images")?.[page]?.ref?.value);
+			});
+		}
+		clearTimeout(clearScrollTimer);
+		clearScrollTimer = setTimeout(() => setAppStateValue("scrollToPage", void 0), 200);
+	}
 	/**
 	* Listens for changes to the `scrollToPage` app state value.
 	* When `scrollToPage` is set (and not undefined initially), it scrolls to the specified page.
 	*/
 	appState.listen((value, _oldValue, changedKey) => {
-		if (changedKey === "scrollToPage" && value.scrollToPage !== void 0) {
-			if (value.scrollToPage <= 0) window.scrollTo(0, 0);
-			else scrollToElement(getAppStateValue("images")?.[value.scrollToPage]?.ref?.value);
-			setTimeout(() => setAppStateValue("scrollToPage", void 0), 10);
-		}
+		if (changedKey === "scrollToPage" && value.scrollToPage !== void 0) scrollToPageElement(value.scrollToPage);
 	});
 	/**
 	* Navigates directly to a specific page number, clamped to the loaded chapter range.
@@ -13213,8 +13222,10 @@
 				const effectiveEnd = end ?? this.manga.pages;
 				const sitePage = begin === void 0 ? parsePageNumber(this.manga.getStartPage?.() ?? this.manga.startPage, effectiveEnd) : void 0;
 				const startPage = sitePage && sitePage >= effectiveBegin && sitePage <= effectiveEnd ? sitePage : effectiveBegin;
-				if (startPage > effectiveBegin) setAppStateValue("currentPage", startPage);
-				else window.scrollTo(0, 0);
+				if (startPage > effectiveBegin) {
+					setAppStateValue("currentPage", startPage);
+					setAppStateValue("scrollToPage", startPage);
+				} else window.scrollTo(0, 0);
 				setAppStateValue("manga", {
 					...this.manga,
 					begin: effectiveBegin,
@@ -13224,7 +13235,7 @@
 				if (startPage > effectiveBegin) {
 					await this.updateComplete;
 					requestAnimationFrame(() => {
-						setAppStateValue("scrollToPage", startPage);
+						scrollToPageElement(startPage);
 					});
 				}
 			}

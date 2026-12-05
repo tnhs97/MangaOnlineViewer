@@ -36,18 +36,32 @@ function scrollToElement(ele: HTMLElement | undefined | null) {
   }
 }
 
+let clearScrollTimer: ReturnType<typeof setTimeout> | undefined;
+
+export function scrollToPageElement(page: number) {
+  if (page <= 0) {
+    window.scrollTo(0, 0);
+  } else {
+    const ele = getAppStateValue('images')?.[page]?.ref?.value;
+    if (ele) {
+      scrollToElement(ele);
+    } else {
+      requestAnimationFrame(() => {
+        scrollToElement(getAppStateValue('images')?.[page]?.ref?.value);
+      });
+    }
+  }
+  clearTimeout(clearScrollTimer);
+  clearScrollTimer = setTimeout(() => setAppStateValue('scrollToPage', undefined), 200);
+}
+
 /**
  * Listens for changes to the `scrollToPage` app state value.
  * When `scrollToPage` is set (and not undefined initially), it scrolls to the specified page.
  */
 appState.listen((value, _oldValue, changedKey) => {
   if (changedKey === 'scrollToPage' && value.scrollToPage !== undefined) {
-    if (value.scrollToPage <= 0) {
-      window.scrollTo(0, 0);
-    } else {
-      scrollToElement(getAppStateValue('images')?.[value.scrollToPage]?.ref?.value);
-    }
-    setTimeout(() => setAppStateValue('scrollToPage', undefined), 10);
+    scrollToPageElement(value.scrollToPage);
   }
 });
 

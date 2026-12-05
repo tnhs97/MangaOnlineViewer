@@ -6,7 +6,7 @@
 // @supportURL    https://github.com/tnhs97/MangaOnlineViewer/issues
 // @namespace     https://github.com/TagoDR
 // @description   Shows all pages at once in online view for these sites: Asura Scans, Batoto, BilibiliComics, Comick, Comix.to, DemonicScans, Dynasty-Scans, Flame Comics, Ikigai Mangas - EltaNews, Ikigai Mangas - Ajaco, Kagane, KuManga, LeerCapitulo, LectorXD, LHTranslation, Local Files, M440, MangaBuddy, MangaDex, MangaFox, MangaHere, Mangago, MangaHub, MangaKakalot, NeloManga, MangaNato, NatoManga, MangaBats, MangaBall, MangaOni, MangaPark, MangaReader, MangaToons, MangaTown, ManhwaWeb, MangaGeko.com, MangaGeko.cc, NineAnime, Olympus, Qi Manga, QiManhwa, ReadComicsOnline, ReaperScans, ReiManga, TuMangaOnline, WebNovel, WebToons, WeebCentral, WeebDex, Vortex Scans, ZeroScans, MangaStream WordPress Plugin, Realm Oasis, Voids-Scans, Luminous Scans, Shimada Scans, Night Scans, Manhwa-Freak, OzulScansEn, CypherScans, MangaGalaxy, LuaScans, Drake Scans, Rizzfables, NovatoScans, TresDaos, Lectormiau, NTRGod, Threedaos, FoOlSlide, Kireicake, Madara WordPress Plugin, MangaHaus, Isekai Scan, Comic Kiba, Zinmanga, mangatx, Toonily, Mngazuki, JaiminisBox, DisasterScans, ManhuaPlus, TopManhua, NovelMic, Reset-Scans, LeviatanScans, Dragon Tea, SetsuScans, ToonGod, Hades Scans
-// @version       2026.12.05.build-0549
+// @version       2026.12.05.build-0847
 // @license       MIT
 // @icon          https://cdn-icons-png.flaticon.com/32/2281/2281832.png
 // @run-at        document-end
@@ -9763,16 +9763,25 @@
 			});
 		}
 	}
+	var clearScrollTimer;
+	function scrollToPageElement(page) {
+		if (page <= 0) window.scrollTo(0, 0);
+		else {
+			const ele = getAppStateValue("images")?.[page]?.ref?.value;
+			if (ele) scrollToElement(ele);
+			else requestAnimationFrame(() => {
+				scrollToElement(getAppStateValue("images")?.[page]?.ref?.value);
+			});
+		}
+		clearTimeout(clearScrollTimer);
+		clearScrollTimer = setTimeout(() => setAppStateValue("scrollToPage", void 0), 200);
+	}
 	/**
 	* Listens for changes to the `scrollToPage` app state value.
 	* When `scrollToPage` is set (and not undefined initially), it scrolls to the specified page.
 	*/
 	appState.listen((value, _oldValue, changedKey) => {
-		if (changedKey === "scrollToPage" && value.scrollToPage !== void 0) {
-			if (value.scrollToPage <= 0) window.scrollTo(0, 0);
-			else scrollToElement(getAppStateValue("images")?.[value.scrollToPage]?.ref?.value);
-			setTimeout(() => setAppStateValue("scrollToPage", void 0), 10);
-		}
+		if (changedKey === "scrollToPage" && value.scrollToPage !== void 0) scrollToPageElement(value.scrollToPage);
 	});
 	/**
 	* Navigates directly to a specific page number, clamped to the loaded chapter range.
@@ -12000,8 +12009,10 @@
 				const effectiveEnd = end ?? this.manga.pages;
 				const sitePage = begin === void 0 ? parsePageNumber(this.manga.getStartPage?.() ?? this.manga.startPage, effectiveEnd) : void 0;
 				const startPage = sitePage && sitePage >= effectiveBegin && sitePage <= effectiveEnd ? sitePage : effectiveBegin;
-				if (startPage > effectiveBegin) setAppStateValue("currentPage", startPage);
-				else window.scrollTo(0, 0);
+				if (startPage > effectiveBegin) {
+					setAppStateValue("currentPage", startPage);
+					setAppStateValue("scrollToPage", startPage);
+				} else window.scrollTo(0, 0);
 				setAppStateValue("manga", {
 					...this.manga,
 					begin: effectiveBegin,
@@ -12011,7 +12022,7 @@
 				if (startPage > effectiveBegin) {
 					await this.updateComplete;
 					requestAnimationFrame(() => {
-						setAppStateValue("scrollToPage", startPage);
+						scrollToPageElement(startPage);
 					});
 				}
 			}

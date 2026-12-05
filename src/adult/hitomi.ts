@@ -11,7 +11,7 @@ const hitomi: ISite = {
   waitAttr: ['#comicImages img', 'src'],
   waitVar: 'galleryinfo',
   getStartPage() {
-    return parsePageNumber(/^#(\d+)$/.exec(window.location.hash.trim())?.[1]);
+    return parsePageNumber(/^#(\d+)/.exec(window.location.hash.trim())?.[1]);
   },
   getPageUrl(page: number) {
     return `${window.location.pathname}${window.location.search}#${page}`;
