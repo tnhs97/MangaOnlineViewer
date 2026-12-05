@@ -8,7 +8,6 @@ import {
   getLocaleString,
   getSettingsValue,
   isBookmarked,
-  readerToolbarHeight,
 } from '../core/settings.ts';
 import sequence from '../utils/sequence.ts';
 import { buttonBookmark } from './events/bookmarks.ts';
@@ -55,7 +54,7 @@ function getImageStyle(index: number): StyleInfo {
   return {
     width: image?.width ? `${image.width}px` : 'auto',
     height: image?.height ? `${image.height}px` : 'auto',
-    'max-height': isFluid ? `${window.innerHeight - readerToolbarHeight}px` : undefined,
+    'max-height': isFluid ? `${window.innerHeight}px` : undefined,
     'min-width': !isBook && !isGallery ? `${getSettingsValue('minZoom')}vw` : undefined,
   };
 }
@@ -200,6 +199,7 @@ const listPages = (times: number, begin: number) => {
           <img
             id="PageImg${index}"
             alt="Page ${index}"
+            decoding="async"
             class="${classMap({
               PageImg: true,
               imgBroken: getAppStateValue('images')?.[index]?.status === 'error',

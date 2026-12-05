@@ -35,6 +35,7 @@
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   box-sizing: border-box;
+  overflow-anchor: auto;
 }
 
 #Chapter.Vertical .PageContent {

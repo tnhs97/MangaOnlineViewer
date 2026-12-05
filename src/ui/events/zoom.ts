@@ -1,7 +1,6 @@
 import {
   getAppStateValue,
   getSettingsValue,
-  readerToolbarHeight,
   refreshSettings,
   saveSettingsValue,
   setAppStateValue,
@@ -22,7 +21,7 @@ export function calculatePageZoom(
   } else if (mode === 'height') {
     // Fit height
     page.width = undefined;
-    page.height = window.innerHeight - readerToolbarHeight;
+    page.height = window.innerHeight;
   } else if (mode === 'percent') {
     const width = page.naturalWidth ?? page.ref?.value?.naturalWidth;
     page.width = width ? width * (value / 100) : undefined;
