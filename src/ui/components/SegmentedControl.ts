@@ -62,6 +62,9 @@ export class SegmentedControl extends LitElement {
   @property({ type: String })
   size: 'small' | 'medium' | 'large' = 'medium';
 
+  @property({ type: Number })
+  columns = 0;
+
   @state()
   private _options: SegmentedControlOptionData[] = [];
 
@@ -86,6 +89,10 @@ export class SegmentedControl extends LitElement {
       background-color: var(--theme-border-color);
       padding: 0.25rem;
       flex-wrap: wrap;
+    }
+    .segmented-control.grid {
+      display: grid;
+      grid-template-columns: repeat(var(--sc-columns, 2), minmax(0, 1fr));
     }
     .thumb {
       position: absolute;
@@ -134,8 +141,9 @@ export class SegmentedControl extends LitElement {
 
     /* Size Variations */
     .button.small {
-      padding: 0.25rem 0.5rem;
-      font-size: 14px;
+      padding: 0.35rem 0.5rem;
+      font-size: 12px;
+      line-height: 1.2;
     }
     .button.large {
       padding: 0.75rem 1rem;
@@ -253,7 +261,10 @@ export class SegmentedControl extends LitElement {
 
   protected render() {
     return html`
-      <div class="segmented-control">
+      <div
+        class="${classMap({ 'segmented-control': true, grid: this.columns > 0 })}"
+        style="${this.columns > 0 ? `--sc-columns: ${this.columns}` : ''}"
+      >
         <div class="thumb"></div>
         ${this._options.map(
           option => html`

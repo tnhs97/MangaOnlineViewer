@@ -60,6 +60,9 @@ function deviceMode() {
     <segmented-control
       .value=${value}
       @change=${changeDeviceMode}
+      labelPosition="bottom"
+      size="small"
+      .columns=${4}
     >
       <segmented-control-option
         value="auto"

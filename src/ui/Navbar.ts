@@ -39,7 +39,10 @@ export default class Navbar extends LitElement {
   showEdgeArrows = false;
 
   @property({ type: Boolean })
-  thumbnailsOpen = true;
+  thumbnailsOpen = false;
+
+  @property({ type: Boolean, reflect: true })
+  zenMode = false;
 
   @state()
   private pageInputValue: string | null = null;
@@ -172,6 +175,7 @@ export default class Navbar extends LitElement {
     const jump = getLocaleString('GO_TO_PAGE');
     const shortcut = getSettingsValue('keybinds').GO_TO_PAGE?.join(' / ');
     const thumbnailLabel = getLocaleString('THUMBNAILS');
+    const progress = ((current - first + 1) / (last - first + 1)) * 100;
 
     return html`
       <nav aria-label=${getLocaleString('READER_NAVIGATION')}>
@@ -189,6 +193,7 @@ export default class Navbar extends LitElement {
         `
             : nothing
         }
+        ${thumbnailsVisible && this.mode !== 'bottom' ? this.renderThumbnails(first, last, current) : nothing}
         <div class="dock">
           <form @submit=${this.submitPage}>
             <button class="step" type="button" ?disabled=${current <= first}
@@ -248,7 +253,20 @@ export default class Navbar extends LitElement {
                 : nothing
             }
           </form>
-          ${thumbnailsVisible ? this.renderThumbnails(first, last, current) : nothing}
+          ${thumbnailsVisible && this.mode === 'bottom' ? this.renderThumbnails(first, last, current) : nothing}
+        </div>
+        <div
+          class="reading-progress"
+          role="progressbar"
+          aria-label="Reading progress"
+          aria-valuemin=${first}
+          aria-valuemax=${last}
+          aria-valuenow=${current}
+        >
+          <div
+            class="reading-progress-fill"
+            style="width: ${progress}%"
+          ></div>
         </div>
       </nav>
     `;

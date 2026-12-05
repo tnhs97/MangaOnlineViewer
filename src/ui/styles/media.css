@@ -1,54 +1,67 @@
-#Header.mobile,
 #Header.tablet {
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
-  gap: 0;
+  gap: 6px;
   justify-content: center;
 }
 
-.mobile #ViewerTitle,
 .tablet #ViewerTitle {
   order: 4;
   min-height: auto;
 }
 
-.mobile #GlobalFunctions,
 .tablet #GlobalFunctions {
   order: 2;
 }
 
-.mobile #Toolbar,
 .tablet #Toolbar {
   order: 1;
 }
 
 #Header.mobile {
+  display: flex;
   flex-direction: row;
-  flex-wrap: wrap;
-  justify-content: center;
+  flex-wrap: nowrap;
+  justify-content: space-between;
   align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  min-height: 50px;
+}
+
+.mobile #Toolbar {
+  order: 1;
+  flex-shrink: 0;
+}
+
+.mobile #ViewerTitle {
+  order: 2;
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: flex-start;
+  margin-top: 0;
+  height: auto;
+  padding: 0;
+}
+
+.mobile #GlobalFunctions {
+  order: 3;
+  flex-shrink: 0;
 }
 
 #Header.mobile.click + #Chapter:not(.webcomic, .vertical) {
   position: sticky;
 }
 
-.tablet #MangaTitle,
-.mobile #MangaTitle {
+.tablet #MangaTitle {
   max-width: 90vw;
 }
 
-.mobile #ViewerTitle {
-  order: 3;
-  margin-top: 0;
-  height: auto;
-  padding: 0;
-}
-
-.mobile #GlobalFunctions,
-.tablet #GlobalFunctions {
-  order: 2;
+.mobile #MangaTitle {
+  min-width: 0;
+  max-width: 100%;
+  font-size: 14px;
 }
 
 .mobile .PageFunctions {

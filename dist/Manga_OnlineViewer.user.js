@@ -6,7 +6,7 @@
 // @supportURL    https://github.com/tnhs97/MangaOnlineViewer/issues
 // @namespace     https://github.com/TagoDR
 // @description   Shows all pages at once in online view for these sites: Asura Scans, Batoto, BilibiliComics, Comick, Comix.to, DemonicScans, Dynasty-Scans, Flame Comics, Ikigai Mangas - EltaNews, Ikigai Mangas - Ajaco, Kagane, KuManga, LeerCapitulo, LectorXD, LHTranslation, Local Files, M440, MangaBuddy, MangaDex, MangaFox, MangaHere, Mangago, MangaHub, MangaKakalot, NeloManga, MangaNato, NatoManga, MangaBats, MangaBall, MangaOni, MangaPark, MangaReader, MangaToons, MangaTown, ManhwaWeb, MangaGeko.com, MangaGeko.cc, NineAnime, Olympus, Qi Manga, QiManhwa, ReadComicsOnline, ReaperScans, ReiManga, TuMangaOnline, WebNovel, WebToons, WeebCentral, WeebDex, Vortex Scans, ZeroScans, MangaStream WordPress Plugin, Realm Oasis, Voids-Scans, Luminous Scans, Shimada Scans, Night Scans, Manhwa-Freak, OzulScansEn, CypherScans, MangaGalaxy, LuaScans, Drake Scans, Rizzfables, NovatoScans, TresDaos, Lectormiau, NTRGod, Threedaos, FoOlSlide, Kireicake, Madara WordPress Plugin, MangaHaus, Isekai Scan, Comic Kiba, Zinmanga, mangatx, Toonily, Mngazuki, JaiminisBox, DisasterScans, ManhuaPlus, TopManhua, NovelMic, Reset-Scans, LeviatanScans, Dragon Tea, SetsuScans, ToonGod, Hades Scans
-// @version       2026.12.05.build-0432
+// @version       2026.12.05.build-0549
 // @license       MIT
 // @icon          https://cdn-icons-png.flaticon.com/32/2281/2281832.png
 // @run-at        document-end
@@ -6031,6 +6031,7 @@
 			this.value = "";
 			this.labelPosition = "side";
 			this.size = "medium";
+			this.columns = 0;
 			this._options = [];
 			this.resizeObserver = new ResizeObserver(() => this.updateThumbPosition());
 		}
@@ -6048,6 +6049,10 @@
       background-color: var(--theme-border-color);
       padding: 0.25rem;
       flex-wrap: wrap;
+    }
+    .segmented-control.grid {
+      display: grid;
+      grid-template-columns: repeat(var(--sc-columns, 2), minmax(0, 1fr));
     }
     .thumb {
       position: absolute;
@@ -6096,8 +6101,9 @@
 
     /* Size Variations */
     .button.small {
-      padding: 0.25rem 0.5rem;
-      font-size: 14px;
+      padding: 0.35rem 0.5rem;
+      font-size: 12px;
+      line-height: 1.2;
     }
     .button.large {
       padding: 0.75rem 1rem;
@@ -6182,7 +6188,13 @@
 		}
 		render() {
 			return b$1`
-      <div class="segmented-control">
+      <div
+        class="${e$1({
+				"segmented-control": true,
+				grid: this.columns > 0
+			})}"
+        style="${this.columns > 0 ? `--sc-columns: ${this.columns}` : ""}"
+      >
         <div class="thumb"></div>
         ${this._options.map((option) => b$1`
             <div
@@ -6227,6 +6239,7 @@
 	})], SegmentedControl.prototype, "value", void 0);
 	__decorate([n$1({ type: String })], SegmentedControl.prototype, "labelPosition", void 0);
 	__decorate([n$1({ type: String })], SegmentedControl.prototype, "size", void 0);
+	__decorate([n$1({ type: Number })], SegmentedControl.prototype, "columns", void 0);
 	__decorate([r$1()], SegmentedControl.prototype, "_options", void 0);
 	__decorate([e$2(".thumb")], SegmentedControl.prototype, "thumb", void 0);
 	__decorate([e$2("slot")], SegmentedControl.prototype, "_slotEl", void 0);
@@ -6278,9 +6291,9 @@
 		static {
 			this.styles = i$3`
     :host {
-      --switch-width: 3rem;
+      --switch-width: 2.75rem;
       --switch-height: 1.5rem;
-      --knob-size: 1.25rem;
+      --knob-size: 1.125rem;
       display: inline-block;
     }
 
@@ -6302,8 +6315,19 @@
       box-sizing: border-box;
     }
 
+    .label {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
     input {
-      display: none;
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      pointer-events: none;
     }
 
     .switch {
@@ -6343,29 +6367,29 @@
 
     .knob {
       position: absolute;
-      top: 1px;
-      left: 1px;
+      top: 50%;
+      left: 2px;
+      transform: translateY(-50%);
       width: var(--knob-size);
       height: var(--knob-size);
       background-color: #fff;
       border-radius: 50%;
-      box-shadow: 0 0 3px rgba(0, 0, 0, 0.3);
-      transition: left 0.3s;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 16px;
+      font-size: 12px;
       font-weight: bold;
-      font-family: Arial;
       color: #333;
     }
 
     input:checked + .switch .knob {
-      left: calc(100% - var(--knob-size) - 1px);
+      transform: translate(calc(var(--switch-width) - var(--knob-size) - 6px), -50%);
     }
 
-    .switch:focus {
-      outline: 2px solid #0a6ed1;
+    input:focus-visible + .switch {
+      outline: 2px solid var(--mov-color-fill-loud, #29487d);
       outline-offset: 2px;
     }
 
@@ -6405,15 +6429,16 @@
 		}
 		render() {
 			const design = this.design.toLowerCase();
-			let knobContent;
-			if (design === "graphical") knobContent = b$1`${this.checked ? IconCheck : IconX}`;
-			else knobContent = b$1`<span class="text">${this.checked ? this.textOn : this.textOff}</span>`;
+			let knobContent = A;
+			if (design !== "graphical") knobContent = b$1`<span class="text">${this.checked ? this.textOn : this.textOff}</span>`;
 			return b$1`
       <div class="base">
         <label class="label">
           <slot></slot>
           <input
             type="checkbox"
+            role="switch"
+            aria-checked="${this.checked}"
             .name="${this.name}"
             .value="${this.value}"
             .checked=${this.checked}
@@ -6727,6 +6752,12 @@
 			this.label = "";
 			this.withoutHeader = false;
 			this.lightDismiss = true;
+			this.handleKeydown = (e) => {
+				if (e.key === "Escape" && this.open && this.lightDismiss) {
+					e.preventDefault();
+					this.close();
+				}
+			};
 		}
 		static {
 			this.styles = i$3`
@@ -6804,13 +6835,32 @@
       min-width: 40px;
     }
     .close-button {
-      background: none;
-      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: transparent;
+      border: 1px solid transparent;
       cursor: pointer;
-      font-size: 24px;
-      line-height: 1;
       padding: 0;
-      color: inherit;
+      color: var(--theme-muted-text-color, inherit);
+      transition:
+        background-color 140ms ease,
+        color 140ms ease;
+    }
+    .close-button:hover {
+      background-color: color-mix(in srgb, var(--theme-text-color, #fff) 10%, transparent);
+      color: var(--theme-text-color, inherit);
+    }
+    .close-button:focus-visible {
+      outline: 2px solid var(--mov-color-fill-loud, #29487d);
+      outline-offset: 2px;
+    }
+    .close-button svg {
+      width: 20px;
+      height: 20px;
     }
     .content-slot {
       display: block;
@@ -6862,6 +6912,10 @@
     }
   `;
 		}
+		disconnectedCallback() {
+			super.disconnectedCallback();
+			window.removeEventListener("keydown", this.handleKeydown);
+		}
 		close() {
 			this.open = false;
 		}
@@ -6878,6 +6932,7 @@
 		updated(changedProperties) {
 			if (changedProperties.has("open")) {
 				if (this.open) {
+					window.addEventListener("keydown", this.handleKeydown);
 					this.dialog.classList.remove("closing");
 					this.dialog.show();
 					this.dispatchEvent(new CustomEvent("open", {
@@ -6895,6 +6950,7 @@
 						}));
 					}, 250);
 				} else if (changedProperties.get("open") === true) {
+					window.removeEventListener("keydown", this.handleKeydown);
 					this.dispatchEvent(new CustomEvent("close", {
 						bubbles: true,
 						composed: true
@@ -8972,10 +9028,10 @@
 	}
 	//#endregion
 	//#region src/ui/styles/header.css?inline
-	var header_default = "#Header {\r\n  display: flex;\r\n  justify-content: space-between;\r\n  align-items: center;\r\n  flex-flow: row nowrap;\r\n  gap: 14px;\r\n  padding: 8px 20px;\r\n  min-height: 54px;\r\n  box-sizing: border-box;\r\n  transition:\r\n    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),\r\n    opacity 0.2s ease;\r\n  position: sticky;\r\n  top: 0;\r\n  left: 0;\r\n  right: 0;\r\n  background-color: var(--theme-surface-glass, var(--theme-background-color));\r\n  backdrop-filter: blur(14px) saturate(140%);\r\n  -webkit-backdrop-filter: blur(14px) saturate(140%);\r\n  border-bottom: 1px solid var(--theme-border-color);\r\n  box-shadow: var(--theme-shadow-md, 0 4px 16px rgba(0, 0, 0, 0.3));\r\n  z-index: 900;\r\n}\r\n\r\n#Header.click {\r\n  padding-left: 60px;\r\n}\r\n\r\n@keyframes headroom {\r\n  from {\r\n    transform: translateY(-100%);\r\n  }\r\n  to {\r\n    transform: translateY(0%);\r\n  }\r\n}\r\n\r\n#Header:not(.visible, .headroom-top, .fixed, .simple) {\r\n  animation: headroom 0.28s cubic-bezier(0.22, 1, 0.36, 1) reverse;\r\n  transform: translateY(-100%);\r\n  position: sticky;\r\n  top: 0;\r\n}\r\n\r\n#Header.scroll.headroom-hide:not(.visible) {\r\n  animation: none;\r\n  transform: translateY(-100%);\r\n  position: sticky;\r\n  top: 0;\r\n}\r\n\r\n#Header.scroll.headroom-show,\r\n#Header.headroom-end,\r\n#Header.visible {\r\n  animation: headroom 0.28s cubic-bezier(0.22, 1, 0.36, 1);\r\n  transform: translateY(0%);\r\n  position: sticky;\r\n  top: 0;\r\n}\r\n\r\n#Header.headroom-top {\r\n  animation: none;\r\n}\r\n\r\n#Header.fixed {\r\n  position: sticky;\r\n  animation: none;\r\n  top: 0;\r\n  transform: translateY(0%);\r\n}\r\n\r\n#Header.simple {\r\n  position: static;\r\n  animation: none;\r\n  top: 0;\r\n  transform: translateY(0%);\r\n}\r\n\r\n#menu {\r\n  position: fixed;\r\n  z-index: 1;\r\n  color: var(--theme-body-text-color);\r\n  height: 40px;\r\n  width: 40px;\r\n}\r\n\r\n#menu:not(.click),\r\n#menu.hide {\r\n  display: none;\r\n}\r\n\r\n#menu.click {\r\n  z-index: 901;\r\n  top: 10px;\r\n  left: 10px;\r\n  opacity: 0.9;\r\n}\r\n\r\n#Toolbar {\r\n  order: 1;\r\n  flex-shrink: 0;\r\n}\r\n\r\n#GlobalFunctions {\r\n  order: 4;\r\n  flex-shrink: 0;\r\n}\r\n\r\n#ViewerTitle {\r\n  order: 2;\r\n  display: flex;\r\n  justify-content: center;\r\n  flex: 1 1 auto;\r\n  min-width: 0;\r\n}\r\n\r\n#ZoomControl {\r\n  order: 3;\r\n  display: flex;\r\n  align-items: center;\r\n  flex-direction: column;\r\n  gap: 2px;\r\n  padding: 2px 8px;\r\n  min-width: 118px;\r\n  flex-shrink: 0;\r\n}\r\n\r\n#ZoomVal {\r\n  font-size: 12px;\r\n  font-weight: 500;\r\n  letter-spacing: 0.01em;\r\n  color: var(--theme-muted-text-color, var(--theme-text-color));\r\n  font-variant-numeric: tabular-nums;\r\n}\r\n\r\n#MangaTitle {\r\n  padding: 2px 4px;\r\n  margin: 0;\r\n  font-size: 16px;\r\n  font-weight: 600;\r\n  letter-spacing: -0.01em;\r\n  white-space: nowrap;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n  min-width: 120px;\r\n  max-width: 42vw;\r\n}\r\n";
+	var header_default = "#Header {\r\n  display: flex;\r\n  justify-content: space-between;\r\n  align-items: center;\r\n  flex-flow: row nowrap;\r\n  gap: 14px;\r\n  padding: 8px 20px;\r\n  min-height: 54px;\r\n  box-sizing: border-box;\r\n  transition:\r\n    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),\r\n    opacity 0.2s ease;\r\n  position: sticky;\r\n  top: 0;\r\n  left: 0;\r\n  right: 0;\r\n  background-color: var(--theme-surface-glass, var(--theme-background-color));\r\n  backdrop-filter: blur(14px) saturate(140%);\r\n  -webkit-backdrop-filter: blur(14px) saturate(140%);\r\n  border-bottom: 1px solid var(--theme-border-color);\r\n  box-shadow: var(--theme-shadow-md, 0 4px 16px rgba(0, 0, 0, 0.3));\r\n  z-index: 900;\r\n}\r\n\r\n#Header.click {\r\n  padding-left: 60px;\r\n}\r\n\r\n@keyframes headroom {\r\n  from {\r\n    transform: translateY(-100%);\r\n  }\r\n  to {\r\n    transform: translateY(0%);\r\n  }\r\n}\r\n\r\n#Header:not(.visible, .headroom-top, .fixed, .simple) {\r\n  animation: headroom 0.28s cubic-bezier(0.22, 1, 0.36, 1) reverse;\r\n  transform: translateY(-100%);\r\n  position: sticky;\r\n  top: 0;\r\n}\r\n\r\n#Header.scroll.headroom-hide:not(.visible) {\r\n  animation: none;\r\n  transform: translateY(-100%);\r\n  position: sticky;\r\n  top: 0;\r\n}\r\n\r\n#Header.scroll.headroom-show,\r\n#Header.headroom-end,\r\n#Header.visible {\r\n  animation: headroom 0.28s cubic-bezier(0.22, 1, 0.36, 1);\r\n  transform: translateY(0%);\r\n  position: sticky;\r\n  top: 0;\r\n}\r\n\r\n#Header.headroom-top {\r\n  animation: none;\r\n}\r\n\r\n#Header.fixed {\r\n  position: sticky;\r\n  animation: none;\r\n  top: 0;\r\n  transform: translateY(0%);\r\n}\r\n\r\n#Header.simple {\r\n  position: static;\r\n  animation: none;\r\n  top: 0;\r\n  transform: translateY(0%);\r\n}\r\n\r\n#Header.zen,\r\n#Header.fixed.zen,\r\n#Header.simple.zen,\r\n#Header.scroll.headroom-show.zen,\r\n#Header.headroom-end.zen,\r\n#Header.visible.zen {\r\n  animation: none;\r\n  transform: translateY(-100%);\r\n  opacity: 0;\r\n  pointer-events: none;\r\n}\r\n\r\n#Header mov-button {\r\n  --mov-color-on-quiet: var(--theme-text-color);\r\n  --mov-color-fill-quiet: color-mix(in srgb, var(--theme-text-color) 10%, transparent);\r\n}\r\n\r\n#Toolbar,\r\n#GlobalFunctions {\r\n  background: color-mix(in srgb, var(--theme-text-color) 5%, transparent);\r\n  border: 1px solid var(--theme-border-color);\r\n  border-radius: 10px;\r\n  padding: 2px;\r\n}\r\n\r\n#menu {\r\n  position: fixed;\r\n  z-index: 1;\r\n  color: var(--theme-body-text-color);\r\n  height: 40px;\r\n  width: 40px;\r\n}\r\n\r\n#menu:not(.click),\r\n#menu.hide {\r\n  display: none;\r\n}\r\n\r\n#menu.click {\r\n  z-index: 901;\r\n  top: 10px;\r\n  left: 10px;\r\n  opacity: 0.9;\r\n}\r\n\r\n#Toolbar {\r\n  order: 1;\r\n  flex-shrink: 0;\r\n}\r\n\r\n#GlobalFunctions {\r\n  order: 4;\r\n  flex-shrink: 0;\r\n}\r\n\r\n#ViewerTitle {\r\n  order: 2;\r\n  display: flex;\r\n  justify-content: center;\r\n  flex: 1 1 auto;\r\n  min-width: 0;\r\n}\r\n\r\n#ZoomControl {\r\n  order: 3;\r\n  display: flex;\r\n  align-items: center;\r\n  flex-direction: column;\r\n  gap: 2px;\r\n  padding: 2px 8px;\r\n  min-width: 118px;\r\n  flex-shrink: 0;\r\n}\r\n\r\n#ZoomVal {\r\n  font-size: 12px;\r\n  font-weight: 500;\r\n  letter-spacing: 0.01em;\r\n  color: var(--theme-muted-text-color, var(--theme-text-color));\r\n  font-variant-numeric: tabular-nums;\r\n}\r\n\r\n#MangaTitle {\r\n  padding: 2px 4px;\r\n  margin: 0;\r\n  font-size: 16px;\r\n  font-weight: 600;\r\n  letter-spacing: -0.01em;\r\n  white-space: nowrap;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n  min-width: 120px;\r\n  max-width: 42vw;\r\n}\r\n";
 	//#endregion
 	//#region src/ui/styles/media.css?inline
-	var media_default = "#Header.mobile,\r\n#Header.tablet {\r\n  display: flex;\r\n  flex-direction: row;\r\n  flex-wrap: wrap;\r\n  gap: 0;\r\n  justify-content: center;\r\n}\r\n\r\n.mobile #ViewerTitle,\r\n.tablet #ViewerTitle {\r\n  order: 4;\r\n  min-height: auto;\r\n}\r\n\r\n.mobile #GlobalFunctions,\r\n.tablet #GlobalFunctions {\r\n  order: 2;\r\n}\r\n\r\n.mobile #Toolbar,\r\n.tablet #Toolbar {\r\n  order: 1;\r\n}\r\n\r\n#Header.mobile {\r\n  flex-direction: row;\r\n  flex-wrap: wrap;\r\n  justify-content: center;\r\n  align-items: center;\r\n}\r\n\r\n#Header.mobile.click + #Chapter:not(.webcomic, .vertical) {\r\n  position: sticky;\r\n}\r\n\r\n.tablet #MangaTitle,\r\n.mobile #MangaTitle {\r\n  max-width: 90vw;\r\n}\r\n\r\n.mobile #ViewerTitle {\r\n  order: 3;\r\n  margin-top: 0;\r\n  height: auto;\r\n  padding: 0;\r\n}\r\n\r\n.mobile #GlobalFunctions,\r\n.tablet #GlobalFunctions {\r\n  order: 2;\r\n}\r\n\r\n.mobile .PageFunctions {\r\n  padding: 0;\r\n}\r\n\r\n.mobile .PageFunctions .PageButton.Bookmark {\r\n  opacity: 1;\r\n}\r\n\r\n.mobile #GlobalFunctions #ZoomSlider,\r\n.tablet #GlobalFunctions #ZoomSlider,\r\n.mobile .PageFunctions .PageButton:not(.Bookmark),\r\n.tablet #Counters,\r\n.mobile #ZoomControl,\r\n.mobile #ZoomDropdown,\r\n.mobile #ViewDropdown,\r\n.mobile #FileDropdown :where(:nth-child(3), :nth-child(4)),\r\n.mobile #BookMode,\r\n.mobile #MangaMode,\r\n.tablet #BookMode,\r\n.tablet #MangaMode {\r\n  display: none;\r\n}\r\n";
+	var media_default = "#Header.tablet {\r\n  display: flex;\r\n  flex-direction: row;\r\n  flex-wrap: wrap;\r\n  gap: 6px;\r\n  justify-content: center;\r\n}\r\n\r\n.tablet #ViewerTitle {\r\n  order: 4;\r\n  min-height: auto;\r\n}\r\n\r\n.tablet #GlobalFunctions {\r\n  order: 2;\r\n}\r\n\r\n.tablet #Toolbar {\r\n  order: 1;\r\n}\r\n\r\n#Header.mobile {\r\n  display: flex;\r\n  flex-direction: row;\r\n  flex-wrap: nowrap;\r\n  justify-content: space-between;\r\n  align-items: center;\r\n  gap: 8px;\r\n  padding: 6px 10px;\r\n  min-height: 50px;\r\n}\r\n\r\n.mobile #Toolbar {\r\n  order: 1;\r\n  flex-shrink: 0;\r\n}\r\n\r\n.mobile #ViewerTitle {\r\n  order: 2;\r\n  flex: 1 1 auto;\r\n  min-width: 0;\r\n  justify-content: flex-start;\r\n  margin-top: 0;\r\n  height: auto;\r\n  padding: 0;\r\n}\r\n\r\n.mobile #GlobalFunctions {\r\n  order: 3;\r\n  flex-shrink: 0;\r\n}\r\n\r\n#Header.mobile.click + #Chapter:not(.webcomic, .vertical) {\r\n  position: sticky;\r\n}\r\n\r\n.tablet #MangaTitle {\r\n  max-width: 90vw;\r\n}\r\n\r\n.mobile #MangaTitle {\r\n  min-width: 0;\r\n  max-width: 100%;\r\n  font-size: 14px;\r\n}\r\n\r\n.mobile .PageFunctions {\r\n  padding: 0;\r\n}\r\n\r\n.mobile .PageFunctions .PageButton.Bookmark {\r\n  opacity: 1;\r\n}\r\n\r\n.mobile #GlobalFunctions #ZoomSlider,\r\n.tablet #GlobalFunctions #ZoomSlider,\r\n.mobile .PageFunctions .PageButton:not(.Bookmark),\r\n.tablet #Counters,\r\n.mobile #ZoomControl,\r\n.mobile #ZoomDropdown,\r\n.mobile #ViewDropdown,\r\n.mobile #FileDropdown :where(:nth-child(3), :nth-child(4)),\r\n.mobile #BookMode,\r\n.mobile #MangaMode,\r\n.tablet #BookMode,\r\n.tablet #MangaMode {\r\n  display: none;\r\n}\r\n";
 	//#endregion
 	//#region src/ui/Header.ts
 	var Header = class Header extends i$1 {
@@ -8989,6 +9045,7 @@
 		}
 		constructor() {
 			super();
+			this.zenMode = false;
 			this.headroomController = new HeadroomController(this);
 			this.titleController = new TitleController(this);
 		}
@@ -9025,7 +9082,8 @@
         class="${e$1({
 				[getSettingsValue("header")]: true,
 				[`headroom-${headroom}`]: true,
-				visible: headerVisible && ["hide", "none"].includes(headroom),
+				visible: !this.zenMode && headerVisible && ["hide", "none"].includes(headroom),
+				zen: this.zenMode,
 				[getAppStateValue("device")]: true
 			})}"
       >
@@ -9036,6 +9094,7 @@
           <mov-dropdown id="FileDropdown">
             <mov-button
               slot="trigger"
+              appearance="plain"
               title="${getLocaleString("FILE_MENU")}"
             >
               <mov-icon
@@ -9106,6 +9165,7 @@
           >
             <mov-button
               slot="trigger"
+              appearance="plain"
               title="${getLocaleString("VIEW_MENU")}"
             >
               <mov-icon
@@ -9202,6 +9262,7 @@
           >
             <mov-button
               slot="trigger"
+              appearance="plain"
               title="${getLocaleString("ZOOM_MENU")}"
             >
               <mov-icon
@@ -9270,6 +9331,7 @@
         >
           <mov-button
             id="series"
+            appearance="plain"
             href="${this.manga.series ?? A}"
             @click=${buttonRedirectURL}
             title="${getLocaleString("RETURN_CHAPTER_LIST")}"
@@ -9279,6 +9341,7 @@
           </mov-button>
           <mov-button
             id="download"
+            appearance="plain"
             title="${getLocaleString("DOWNLOAD_ZIP")}"
             @click=${buttonStartDownload}
             ?disabled=${getAppStateValue("download") !== "available"}
@@ -9290,6 +9353,7 @@
           </mov-button>
           <mov-button
             id="prev"
+            appearance="plain"
             href="${this.manga.prev ?? A}"
             title="${getLocaleString("PREVIOUS_CHAPTER")}"
             @click=${buttonRedirectURL}
@@ -9299,6 +9363,7 @@
           </mov-button>
           <mov-button
             id="next"
+            appearance="plain"
             href="${this.manga.next ?? A}"
             title="${getLocaleString("NEXT_CHAPTER")}"
             @click=${buttonRedirectURL}
@@ -9336,6 +9401,10 @@
 	};
 	__decorate([e$2("#MangaTitle")], Header.prototype, "mangaTitleElement", void 0);
 	__decorate([n$1({ type: Object })], Header.prototype, "manga", void 0);
+	__decorate([n$1({
+		type: Boolean,
+		reflect: true
+	})], Header.prototype, "zenMode", void 0);
 	Header = __decorate([t$1("reader-header"), (0, import_lib.useStores)(settings, locale, appState)], Header);
 	//#endregion
 	//#region src/ui/styles/bookmarks.css?inline
@@ -9720,7 +9789,7 @@
 	}
 	//#endregion
 	//#region src/ui/styles/navbar.css?inline
-	var navbar_default = ":host {\r\n  --side-rail-width: clamp(84px, calc(23vw + 14px), 102px);\r\n  display: block;\r\n  --toolbar-height: var(--reader-toolbar-height, 54px);\r\n  font:\r\n    14px Inter,\r\n    system-ui,\r\n    -apple-system,\r\n    sans-serif;\r\n  color: var(--theme-text-color);\r\n}\r\n\r\n.dock {\r\n  position: fixed;\r\n  inset: auto 0 0;\r\n  z-index: 940;\r\n  background: var(--theme-surface-glass, var(--theme-hightlight-color));\r\n  backdrop-filter: blur(16px) saturate(140%);\r\n  -webkit-backdrop-filter: blur(16px) saturate(140%);\r\n  border-top: 1px solid var(--theme-border-color);\r\n  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.22);\r\n}\r\n\r\nform {\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  gap: 6px;\r\n  box-sizing: border-box;\r\n  height: calc(var(--toolbar-height) - 1px);\r\n  max-width: 880px;\r\n  margin: 0 auto;\r\n  padding: 0 10px;\r\n}\r\n\r\nbutton {\r\n  display: inline-grid;\r\n  place-items: center;\r\n  box-sizing: border-box;\r\n  min-width: 44px;\r\n  min-height: 44px;\r\n  padding: 4px;\r\n  border: 1px solid transparent;\r\n  border-radius: 8px;\r\n  background: transparent;\r\n  color: inherit;\r\n  font: inherit;\r\n  cursor: pointer;\r\n  transition:\r\n    background-color 140ms ease,\r\n    border-color 140ms ease,\r\n    transform 120ms ease;\r\n}\r\n\r\nbutton:disabled {\r\n  opacity: 0.35;\r\n  cursor: default;\r\n}\r\n\r\nbutton:enabled:hover,\r\n.thumbnails-toggle[aria-expanded=\"true\"] {\r\n  background: color-mix(in srgb, var(--mov-color-fill-loud) 18%, transparent);\r\n  border-color: color-mix(in srgb, var(--mov-color-fill-loud) 40%, var(--theme-border-color));\r\n}\r\n\r\nbutton:enabled:active {\r\n  transform: scale(0.95);\r\n}\r\n\r\nbutton:focus-visible,\r\ninput:focus-visible {\r\n  outline: 2px solid var(--mov-color-fill-loud);\r\n  outline-offset: -2px;\r\n}\r\n\r\nbutton svg {\r\n  width: 19px;\r\n  height: 19px;\r\n}\r\n\r\n.counter {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 5px;\r\n  white-space: nowrap;\r\n  font-size: 13px;\r\n  font-weight: 500;\r\n  font-variant-numeric: tabular-nums;\r\n}\r\n\r\n#PageNumber {\r\n  box-sizing: border-box;\r\n  width: 54px;\r\n  min-height: 38px;\r\n  padding: 0 4px;\r\n  border: 1px solid var(--theme-border-color);\r\n  border-radius: 8px;\r\n  background: var(--theme-body-background);\r\n  color: inherit;\r\n  text-align: center;\r\n  font: inherit;\r\n  font-size: 15px;\r\n  font-weight: 600;\r\n  transition:\r\n    border-color 140ms ease,\r\n    box-shadow 140ms ease;\r\n}\r\n\r\n#PageNumber:focus {\r\n  border-color: var(--mov-color-fill-loud);\r\n  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mov-color-fill-loud) 28%, transparent);\r\n  outline: none;\r\n}\r\n\r\n.page-slider {\r\n  flex: 1;\r\n  width: 0;\r\n  min-width: 32px;\r\n  min-height: 44px;\r\n  margin: 0 4px;\r\n  accent-color: var(--mov-color-fill-loud);\r\n  cursor: pointer;\r\n}\r\n\r\n#Thumbnails {\r\n  position: fixed;\r\n  display: flex;\r\n  gap: 8px;\r\n  padding: 8px;\r\n  bottom: var(--toolbar-height);\r\n  box-sizing: border-box;\r\n  overscroll-behavior: contain;\r\n  background: var(--theme-surface-glass, var(--theme-hightlight-color));\r\n  backdrop-filter: blur(16px) saturate(140%);\r\n  -webkit-backdrop-filter: blur(16px) saturate(140%);\r\n  border: 1px solid var(--theme-border-color);\r\n  scrollbar-width: thin;\r\n}\r\n\r\n#Thumbnails.bottom {\r\n  position: static;\r\n  justify-content: safe center;\r\n  overflow-x: auto;\r\n  border-width: 1px 0 0;\r\n  background: transparent;\r\n  backdrop-filter: none;\r\n  -webkit-backdrop-filter: none;\r\n}\r\n\r\n#Thumbnails.left,\r\n#Thumbnails.right {\r\n  flex-direction: column;\r\n  width: var(--side-rail-width);\r\n  max-height: calc(100dvh - var(--toolbar-height) - 80px);\r\n  overflow-y: auto;\r\n  box-shadow: var(--theme-shadow-lg, 0 12px 32px rgba(0, 0, 0, 0.4));\r\n}\r\n\r\n#Thumbnails.left {\r\n  left: 0;\r\n  border-radius: 0 12px 0 0;\r\n}\r\n\r\n#Thumbnails.right {\r\n  right: 0;\r\n  border-radius: 12px 0 0 0;\r\n}\r\n\r\n.thumbnail {\r\n  flex: 0 0 auto;\r\n  width: 72px;\r\n  height: 96px;\r\n  padding: 4px;\r\n  border-radius: 8px;\r\n  border: 1px solid var(--theme-border-color);\r\n  background: var(--theme-body-background);\r\n  grid-template-rows: minmax(0, 1fr) auto;\r\n  gap: 4px;\r\n  font-size: 12px;\r\n  font-variant-numeric: tabular-nums;\r\n}\r\n\r\n.thumbnail:hover {\r\n  transform: translateY(-2px);\r\n}\r\n\r\n#Thumbnails:not(.bottom) .thumbnail {\r\n  width: 100%;\r\n  height: clamp(92px, 30vw, 114px);\r\n}\r\n\r\n.thumbnails-toggle {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  padding-inline: 10px;\r\n}\r\n\r\n.thumbnails-toggle[aria-expanded=\"true\"] {\r\n  color: var(--mov-color-on-loud);\r\n  background: var(--mov-color-fill-loud);\r\n  border-color: var(--mov-color-fill-loud);\r\n}\r\n\r\n@media (max-width: 560px) {\r\n  nav:has(.page-slider) {\r\n    --toolbar-height: 96px;\r\n  }\r\n\r\n  form:has(.page-slider) {\r\n    display: grid;\r\n    grid-template-columns: auto auto auto minmax(0, 1fr);\r\n    grid-template-rows: 1fr 1fr;\r\n    gap: 0 4px;\r\n  }\r\n\r\n  .page-slider {\r\n    grid-column: 1 / -1;\r\n    grid-row: 2;\r\n    width: 100%;\r\n    margin: 0;\r\n  }\r\n\r\n  .thumbnails-toggle {\r\n    justify-self: end;\r\n    min-width: 0;\r\n    max-width: 100%;\r\n  }\r\n\r\n  .thumbnails-toggle span {\r\n    overflow: hidden;\r\n    text-overflow: ellipsis;\r\n    white-space: nowrap;\r\n  }\r\n}\r\n\r\n.thumbnail img {\r\n  width: 100%;\r\n  height: 100%;\r\n  border-radius: 4px;\r\n  object-fit: contain;\r\n}\r\n\r\n.thumbnail[aria-current=\"page\"] {\r\n  border-color: var(--mov-color-fill-loud);\r\n  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mov-color-fill-loud) 45%, transparent);\r\n  font-weight: 700;\r\n}\r\n\r\n.edge {\r\n  position: fixed;\r\n  z-index: 99;\r\n  top: var(--header-height, 54px);\r\n  bottom: var(--toolbar-height);\r\n  width: max(44px, 10vw);\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 0;\r\n  opacity: 0;\r\n  transition:\r\n    opacity 0.2s ease-in-out,\r\n    background 0.2s ease;\r\n  -webkit-tap-highlight-color: transparent;\r\n}\r\n\r\n.edge svg {\r\n  width: 44px;\r\n  max-width: 100%;\r\n  height: 44px;\r\n  padding: 8px;\r\n  border-radius: 999px;\r\n  background: var(--theme-surface-glass, rgba(23, 26, 33, 0.72));\r\n  border: 1px solid var(--theme-border-color);\r\n  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);\r\n}\r\n\r\n.edge.left {\r\n  left: 0;\r\n}\r\n\r\n.edge.right {\r\n  right: 0;\r\n}\r\n\r\nnav:has(#Thumbnails.left) .edge.left {\r\n  left: var(--side-rail-width);\r\n}\r\n\r\nnav:has(#Thumbnails.right) .edge.right {\r\n  right: var(--side-rail-width);\r\n}\r\n\r\n.edge:disabled {\r\n  display: none;\r\n}\r\n\r\n.edge:enabled:hover,\r\n.edge:focus-visible {\r\n  opacity: 1;\r\n  background: color-mix(in srgb, var(--mov-color-fill-loud) 8%, transparent);\r\n}\r\n\r\n.edge:enabled:active {\r\n  background: color-mix(in srgb, var(--mov-color-fill-loud) 16%, transparent);\r\n}\r\n";
+	var navbar_default = ":host {\r\n  --side-rail-width: clamp(84px, calc(23vw + 14px), 102px);\r\n  display: block;\r\n  --toolbar-height: var(--reader-toolbar-height, 54px);\r\n  font:\r\n    14px Inter,\r\n    system-ui,\r\n    -apple-system,\r\n    sans-serif;\r\n  color: var(--theme-text-color);\r\n}\r\n\r\n.dock {\r\n  position: fixed;\r\n  bottom: 14px;\r\n  left: 50%;\r\n  transform: translateX(-50%);\r\n  width: max-content;\r\n  max-width: calc(100vw - 24px);\r\n  z-index: 940;\r\n  border-radius: 16px;\r\n  background: var(--theme-surface-glass, var(--theme-hightlight-color));\r\n  backdrop-filter: blur(16px) saturate(140%);\r\n  -webkit-backdrop-filter: blur(16px) saturate(140%);\r\n  border: 1px solid var(--theme-border-color);\r\n  box-shadow: var(--theme-shadow-lg, 0 12px 32px rgba(0, 0, 0, 0.35));\r\n  overflow: hidden;\r\n  transition:\r\n    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),\r\n    opacity 0.2s ease;\r\n}\r\n\r\n:host([zenmode]) .dock,\r\n:host([zenMode]) .dock {\r\n  transform: translate(-50%, calc(100% + 28px));\r\n  opacity: 0;\r\n  pointer-events: none;\r\n}\r\n\r\n:host([zenmode]) #Thumbnails,\r\n:host([zenMode]) #Thumbnails {\r\n  opacity: 0;\r\n  pointer-events: none;\r\n}\r\n\r\n.reading-progress {\r\n  position: fixed;\r\n  inset: auto 0 0;\r\n  height: 3px;\r\n  background: color-mix(in srgb, var(--theme-text-color) 10%, transparent);\r\n  z-index: 945;\r\n  pointer-events: none;\r\n}\r\n\r\n.reading-progress-fill {\r\n  height: 100%;\r\n  background: var(--mov-color-fill-loud);\r\n  transition: width 200ms ease;\r\n}\r\n\r\nform {\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  gap: 6px;\r\n  box-sizing: border-box;\r\n  height: calc(var(--toolbar-height) - 2px);\r\n  max-width: 880px;\r\n  margin: 0 auto;\r\n  padding: 0 10px;\r\n}\r\n\r\nform:has(.page-slider) {\r\n  min-width: min(520px, calc(100vw - 32px));\r\n}\r\n\r\nbutton {\r\n  display: inline-grid;\r\n  place-items: center;\r\n  box-sizing: border-box;\r\n  min-width: 44px;\r\n  min-height: 44px;\r\n  padding: 4px;\r\n  border: 1px solid transparent;\r\n  border-radius: 8px;\r\n  background: transparent;\r\n  color: inherit;\r\n  font: inherit;\r\n  cursor: pointer;\r\n  transition:\r\n    background-color 140ms ease,\r\n    border-color 140ms ease,\r\n    transform 120ms ease;\r\n}\r\n\r\nbutton:disabled {\r\n  opacity: 0.35;\r\n  cursor: default;\r\n}\r\n\r\nbutton:enabled:hover,\r\n.thumbnails-toggle[aria-expanded=\"true\"] {\r\n  background: color-mix(in srgb, var(--mov-color-fill-loud) 18%, transparent);\r\n  border-color: color-mix(in srgb, var(--mov-color-fill-loud) 40%, var(--theme-border-color));\r\n}\r\n\r\nbutton:enabled:active {\r\n  transform: scale(0.95);\r\n}\r\n\r\nbutton:focus-visible,\r\ninput:focus-visible {\r\n  outline: 2px solid var(--mov-color-fill-loud);\r\n  outline-offset: -2px;\r\n}\r\n\r\nbutton svg {\r\n  width: 19px;\r\n  height: 19px;\r\n}\r\n\r\n.counter {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 5px;\r\n  white-space: nowrap;\r\n  font-size: 13px;\r\n  font-weight: 500;\r\n  font-variant-numeric: tabular-nums;\r\n}\r\n\r\n#PageNumber {\r\n  box-sizing: border-box;\r\n  width: 54px;\r\n  min-height: 38px;\r\n  padding: 0 4px;\r\n  border: 1px solid var(--theme-border-color);\r\n  border-radius: 8px;\r\n  background: var(--theme-body-background);\r\n  color: inherit;\r\n  text-align: center;\r\n  font: inherit;\r\n  font-size: 15px;\r\n  font-weight: 600;\r\n  transition:\r\n    border-color 140ms ease,\r\n    box-shadow 140ms ease;\r\n}\r\n\r\n#PageNumber:focus {\r\n  border-color: var(--mov-color-fill-loud);\r\n  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mov-color-fill-loud) 28%, transparent);\r\n  outline: none;\r\n}\r\n\r\n.page-slider {\r\n  flex: 1;\r\n  width: 0;\r\n  min-width: 32px;\r\n  min-height: 44px;\r\n  margin: 0 4px;\r\n  accent-color: var(--mov-color-fill-loud);\r\n  cursor: pointer;\r\n}\r\n\r\n#Thumbnails {\r\n  position: fixed;\r\n  display: flex;\r\n  gap: 8px;\r\n  padding: 8px;\r\n  bottom: var(--toolbar-height);\r\n  box-sizing: border-box;\r\n  overscroll-behavior: contain;\r\n  background: var(--theme-surface-glass, var(--theme-hightlight-color));\r\n  backdrop-filter: blur(16px) saturate(140%);\r\n  -webkit-backdrop-filter: blur(16px) saturate(140%);\r\n  border: 1px solid var(--theme-border-color);\r\n  scrollbar-width: thin;\r\n}\r\n\r\n#Thumbnails.bottom {\r\n  position: static;\r\n  justify-content: safe center;\r\n  overflow-x: auto;\r\n  border-width: 1px 0 0;\r\n  background: transparent;\r\n  backdrop-filter: none;\r\n  -webkit-backdrop-filter: none;\r\n}\r\n\r\n#Thumbnails.left,\r\n#Thumbnails.right {\r\n  flex-direction: column;\r\n  width: var(--side-rail-width);\r\n  max-height: calc(100dvh - var(--toolbar-height) - 80px);\r\n  overflow-y: auto;\r\n  box-shadow: var(--theme-shadow-lg, 0 12px 32px rgba(0, 0, 0, 0.4));\r\n}\r\n\r\n#Thumbnails.left {\r\n  left: 0;\r\n  border-radius: 0 12px 0 0;\r\n}\r\n\r\n#Thumbnails.right {\r\n  right: 0;\r\n  border-radius: 12px 0 0 0;\r\n}\r\n\r\n.thumbnail {\r\n  flex: 0 0 auto;\r\n  width: 72px;\r\n  height: 96px;\r\n  padding: 4px;\r\n  border-radius: 8px;\r\n  border: 1px solid var(--theme-border-color);\r\n  background: var(--theme-body-background);\r\n  grid-template-rows: minmax(0, 1fr) auto;\r\n  gap: 4px;\r\n  font-size: 12px;\r\n  font-variant-numeric: tabular-nums;\r\n}\r\n\r\n.thumbnail:hover {\r\n  transform: translateY(-2px);\r\n}\r\n\r\n#Thumbnails:not(.bottom) .thumbnail {\r\n  width: 100%;\r\n  height: clamp(92px, 30vw, 114px);\r\n}\r\n\r\n.thumbnails-toggle {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  padding-inline: 10px;\r\n}\r\n\r\n.thumbnails-toggle[aria-expanded=\"true\"] {\r\n  color: var(--mov-color-on-loud);\r\n  background: var(--mov-color-fill-loud);\r\n  border-color: var(--mov-color-fill-loud);\r\n}\r\n\r\n@media (max-width: 560px) {\r\n  nav:has(.page-slider) {\r\n    --toolbar-height: 96px;\r\n  }\r\n\r\n  form:has(.page-slider) {\r\n    display: grid;\r\n    grid-template-columns: auto auto auto minmax(0, 1fr);\r\n    grid-template-rows: 1fr 1fr;\r\n    gap: 0 4px;\r\n  }\r\n\r\n  .page-slider {\r\n    grid-column: 1 / -1;\r\n    grid-row: 2;\r\n    width: 100%;\r\n    margin: 0;\r\n  }\r\n\r\n  .thumbnails-toggle {\r\n    justify-self: end;\r\n    min-width: 0;\r\n    max-width: 100%;\r\n  }\r\n\r\n  .thumbnails-toggle span {\r\n    overflow: hidden;\r\n    text-overflow: ellipsis;\r\n    white-space: nowrap;\r\n  }\r\n}\r\n\r\n.thumbnail img {\r\n  width: 100%;\r\n  height: 100%;\r\n  border-radius: 4px;\r\n  object-fit: contain;\r\n}\r\n\r\n.thumbnail[aria-current=\"page\"] {\r\n  border-color: var(--mov-color-fill-loud);\r\n  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mov-color-fill-loud) 45%, transparent);\r\n  font-weight: 700;\r\n}\r\n\r\n.edge {\r\n  position: fixed;\r\n  z-index: 99;\r\n  top: var(--header-height, 54px);\r\n  bottom: var(--toolbar-height);\r\n  width: max(44px, 10vw);\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 0;\r\n  opacity: 0;\r\n  transition:\r\n    opacity 0.2s ease-in-out,\r\n    background 0.2s ease;\r\n  -webkit-tap-highlight-color: transparent;\r\n}\r\n\r\n.edge svg {\r\n  width: 44px;\r\n  max-width: 100%;\r\n  height: 44px;\r\n  padding: 8px;\r\n  border-radius: 999px;\r\n  background: var(--theme-surface-glass, rgba(23, 26, 33, 0.72));\r\n  border: 1px solid var(--theme-border-color);\r\n  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);\r\n}\r\n\r\n.edge.left {\r\n  left: 0;\r\n}\r\n\r\n.edge.right {\r\n  right: 0;\r\n}\r\n\r\nnav:has(#Thumbnails.left) .edge.left {\r\n  left: var(--side-rail-width);\r\n}\r\n\r\nnav:has(#Thumbnails.right) .edge.right {\r\n  right: var(--side-rail-width);\r\n}\r\n\r\n.edge:disabled {\r\n  display: none;\r\n}\r\n\r\n.edge:enabled:hover,\r\n.edge:focus-visible {\r\n  opacity: 1;\r\n  background: color-mix(in srgb, var(--mov-color-fill-loud) 8%, transparent);\r\n}\r\n\r\n.edge:enabled:active {\r\n  background: color-mix(in srgb, var(--mov-color-fill-loud) 16%, transparent);\r\n}\r\n";
 	//#endregion
 	//#region src/ui/Navbar.ts
 	var Navbar = class Navbar extends i$1 {
@@ -9729,7 +9798,8 @@
 			this.mode = "bottom";
 			this.showSlider = false;
 			this.showEdgeArrows = false;
-			this.thumbnailsOpen = true;
+			this.thumbnailsOpen = false;
+			this.zenMode = false;
 			this.pageInputValue = null;
 			this.dockObserver = new ResizeObserver(([entry]) => {
 				this.style.height = `${entry.borderBoxSize[0].blockSize}px`;
@@ -9828,6 +9898,7 @@
 			const jump = getLocaleString("GO_TO_PAGE");
 			const shortcut = getSettingsValue("keybinds").GO_TO_PAGE?.join(" / ");
 			const thumbnailLabel = getLocaleString("THUMBNAILS");
+			const progress = (current - first + 1) / (last - first + 1) * 100;
 			return b$1`
       <nav aria-label=${getLocaleString("READER_NAVIGATION")}>
         ${this.showEdgeArrows ? b$1`
@@ -9840,6 +9911,7 @@
             ${IconChevronRight}
           </button>
         ` : A}
+        ${thumbnailsVisible && this.mode !== "bottom" ? this.renderThumbnails(first, last, current) : A}
         <div class="dock">
           <form @submit=${this.submitPage}>
             <button class="step" type="button" ?disabled=${current <= first}
@@ -9891,7 +9963,20 @@
               >${IconCategory}<span>${thumbnailLabel}</span></button>
             ` : A}
           </form>
-          ${thumbnailsVisible ? this.renderThumbnails(first, last, current) : A}
+          ${thumbnailsVisible && this.mode === "bottom" ? this.renderThumbnails(first, last, current) : A}
+        </div>
+        <div
+          class="reading-progress"
+          role="progressbar"
+          aria-label="Reading progress"
+          aria-valuemin=${first}
+          aria-valuemax=${last}
+          aria-valuenow=${current}
+        >
+          <div
+            class="reading-progress-fill"
+            style="width: ${progress}%"
+          ></div>
         </div>
       </nav>
     `;
@@ -9901,6 +9986,10 @@
 	__decorate([n$1({ type: Boolean })], Navbar.prototype, "showSlider", void 0);
 	__decorate([n$1({ type: Boolean })], Navbar.prototype, "showEdgeArrows", void 0);
 	__decorate([n$1({ type: Boolean })], Navbar.prototype, "thumbnailsOpen", void 0);
+	__decorate([n$1({
+		type: Boolean,
+		reflect: true
+	})], Navbar.prototype, "zenMode", void 0);
 	__decorate([r$1()], Navbar.prototype, "pageInputValue", void 0);
 	__decorate([e$2("#PageNumber")], Navbar.prototype, "pageInput", void 0);
 	__decorate([e$2("#Thumbnails")], Navbar.prototype, "thumbnailStrip", void 0);
@@ -9956,6 +10045,9 @@
     <segmented-control
       .value=${value}
       @change=${changeDeviceMode}
+      labelPosition="bottom"
+      size="small"
+      .columns=${4}
     >
       <segmented-control-option
         value="auto"
@@ -10090,26 +10182,22 @@
         ></segmented-control-option>
       </segmented-control>
     </div>
-    <label class="ControlLabel">
+    <div class="ControlLabel">
       ${getLocaleString("PAGE_SLIDER")}
-      <input
-        type="checkbox"
-        role="switch"
+      <mov-switch
         name="pageSlider"
-        .checked=${pageSlider}
-        @change=${(event) => savePageNavigation(event.currentTarget.checked, getPageNavigation().screenEdgeArrows)}
-      />
-    </label>
-    <label class="ControlLabel">
+        ?checked=${pageSlider}
+        @change=${(event) => savePageNavigation(event.detail.checked, getPageNavigation().screenEdgeArrows)}
+      ></mov-switch>
+    </div>
+    <div class="ControlLabel">
       ${getLocaleString("SCREEN_EDGE_ARROWS")}
-      <input
-        type="checkbox"
-        role="switch"
+      <mov-switch
         name="screenEdgeArrows"
-        .checked=${screenEdgeArrows}
-        @change=${(event) => savePageNavigation(getPageNavigation().pageSlider, event.currentTarget.checked)}
-      />
-    </label>
+        ?checked=${screenEdgeArrows}
+        @change=${(event) => savePageNavigation(getPageNavigation().pageSlider, event.detail.checked)}
+      ></mov-switch>
+    </div>
   `;
 	}
 	//#endregion
@@ -10328,7 +10416,9 @@
     <segmented-control
       .value=${getSettingsValue("zoomMode")}
       @change=${changeDefaultZoomMode}
-      labelPosition="tooltip"
+      labelPosition="bottom"
+      size="small"
+      .columns=${3}
     >
       <segmented-control-option
         value="percent"
@@ -10463,7 +10553,9 @@
       <segmented-control
         .value=${getSettingsValue("viewMode")}
         @change=${changeDefaultViewMode}
-        labelPosition="tooltip"
+        labelPosition="side"
+        size="small"
+        .columns=${2}
       >
         <segmented-control-option
           value="Vertical"
@@ -10511,10 +10603,14 @@
 	var SettingsPanelZoom_default = () => b$1`${defaultZoomMode()} ${zoomValue()} ${minZoom()} ${zoomStep()} ${viewMode()}`;
 	//#endregion
 	//#region src/ui/styles/settings.css?inline
-	var settings_default = "#SettingsPanel {\r\n  color: var(--theme-text-color);\r\n}\r\n\r\n#SettingsPanel .content {\r\n  display: flex;\r\n  flex-direction: column;\r\n  gap: 12px;\r\n  margin-top: 12px;\r\n}\r\n\r\n#SettingsPanel fieldset {\r\n  border: 1px solid var(--theme-border-color);\r\n  background: var(--theme-hightlight-color);\r\n  padding: 12px 14px;\r\n  margin: 0;\r\n  border-radius: 12px;\r\n  display: flex;\r\n  flex-direction: column;\r\n  gap: 10px;\r\n}\r\n\r\n#SettingsPanel legend {\r\n  font-size: 11px;\r\n  font-weight: 700;\r\n  letter-spacing: 0.08em;\r\n  text-transform: uppercase;\r\n  color: var(--theme-muted-text-color, var(--theme-text-color));\r\n  padding: 0 6px;\r\n}\r\n\r\n#SettingsPanel .ControlLabel {\r\n  display: flex;\r\n  flex-flow: row wrap;\r\n  justify-content: space-between;\r\n  align-items: center;\r\n  gap: 8px;\r\n  padding: 4px 0;\r\n  font-size: 14px;\r\n}\r\n\r\n#SettingsPanelNavigation label {\r\n  min-height: 36px;\r\n  cursor: pointer;\r\n  gap: 8px;\r\n}\r\n\r\n#SettingsPanelNavigation input[role=\"switch\"] {\r\n  appearance: none;\r\n  display: inline-flex;\r\n  align-items: center;\r\n  box-sizing: border-box;\r\n  width: 42px;\r\n  height: 24px;\r\n  margin: 0;\r\n  padding: 2px;\r\n  border: 1px solid var(--theme-border-color);\r\n  border-radius: 999px;\r\n  background: var(--theme-body-background);\r\n  color: var(--theme-text-color);\r\n  cursor: inherit;\r\n  transition:\r\n    background-color 180ms ease,\r\n    border-color 180ms ease;\r\n}\r\n\r\n#SettingsPanelNavigation input[role=\"switch\"]::before {\r\n  content: \"\";\r\n  width: 18px;\r\n  height: 18px;\r\n  border-radius: 50%;\r\n  background: currentColor;\r\n  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);\r\n}\r\n\r\n#SettingsPanelNavigation input[role=\"switch\"]:checked {\r\n  justify-content: flex-end;\r\n  background: var(--mov-color-fill-loud);\r\n  border-color: var(--mov-color-fill-loud);\r\n  color: var(--mov-color-on-loud);\r\n}\r\n\r\n#SettingsPanel .ControlLabelItem {\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: space-between;\r\n}\r\n\r\n#SettingsPanel .ControlLabelItem:not(.show) {\r\n  display: none;\r\n}\r\n\r\n#SettingsPanel input[type=\"range\"] {\r\n  width: 100%;\r\n}\r\n\r\n#SettingsPanel .RangeValue {\r\n  display: inline-block;\r\n  color: var(--mov-color-on-loud);\r\n  line-height: 18px;\r\n  font-size: 12px;\r\n  font-weight: 600;\r\n  font-variant-numeric: tabular-nums;\r\n  text-align: center;\r\n  border-radius: 999px;\r\n  background: var(--mov-color-fill-loud);\r\n  padding: 2px 8px;\r\n  margin-left: 8px;\r\n}\r\n\r\n#SettingsPanel select {\r\n  height: 34px;\r\n  padding: 4px 10px;\r\n  border-radius: 8px;\r\n  border: 1px solid var(--theme-border-color);\r\n  background: var(--theme-body-background);\r\n  color: var(--theme-text-color);\r\n  font-size: 13px;\r\n}\r\n\r\n#SettingsPanel datalist {\r\n  display: flex;\r\n  flex-direction: row;\r\n  justify-content: space-between;\r\n  width: 100%;\r\n}\r\n\r\n#SettingsPanel datalist option {\r\n  padding: 0;\r\n  writing-mode: vertical-lr;\r\n}\r\n\r\n#ThemeSelector {\r\n  width: 110px;\r\n}\r\n\r\n#ColorRecommendations {\r\n  display: flex;\r\n  flex-direction: row;\r\n  flex-wrap: wrap;\r\n  gap: 6px;\r\n}\r\n\r\n#Chapter:not(.Vertical) ~ #SettingsPanel .verticalSeparator {\r\n  display: none;\r\n}\r\n\r\n#ColorScheme {\r\n  padding: 4px;\r\n  min-height: 28px;\r\n  min-width: 28px;\r\n}\r\n\r\n#ResetSettings,\r\n#ResetSettings::part(base) {\r\n  width: 100%;\r\n}\r\n";
+	var settings_default = "#SettingsPanel {\r\n  color: var(--theme-text-color);\r\n}\r\n\r\n#SettingsPanel .settings-tabs {\r\n  position: sticky;\r\n  top: -1rem;\r\n  z-index: 5;\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 4px;\r\n  padding: 5px;\r\n  margin: -4px 0 8px;\r\n  border-radius: 10px;\r\n  border: 1px solid var(--theme-border-color);\r\n  background: var(--theme-background-color);\r\n}\r\n\r\n#SettingsPanel .settings-tab {\r\n  appearance: none;\r\n  flex: 1 1 auto;\r\n  border: none;\r\n  border-radius: 7px;\r\n  background: transparent;\r\n  color: var(--theme-muted-text-color, var(--theme-text-color));\r\n  font: inherit;\r\n  font-size: 12px;\r\n  font-weight: 600;\r\n  padding: 7px 6px;\r\n  cursor: pointer;\r\n  white-space: nowrap;\r\n  transition:\r\n    background-color 140ms ease,\r\n    color 140ms ease;\r\n}\r\n\r\n#SettingsPanel .settings-tab:hover {\r\n  color: var(--theme-text-color);\r\n  background: var(--theme-hightlight-color);\r\n}\r\n\r\n#SettingsPanel .settings-tab.active {\r\n  background: var(--mov-color-fill-loud);\r\n  color: var(--mov-color-on-loud);\r\n}\r\n\r\n#SettingsPanel .settings-tab:focus-visible {\r\n  outline: 2px solid var(--mov-color-fill-loud);\r\n  outline-offset: 1px;\r\n}\r\n\r\n#SettingsPanel .content {\r\n  display: flex;\r\n  flex-direction: column;\r\n  gap: 12px;\r\n  margin-top: 8px;\r\n}\r\n\r\n#SettingsPanel fieldset {\r\n  border: 1px solid var(--theme-border-color);\r\n  background: var(--theme-hightlight-color);\r\n  padding: 12px 14px;\r\n  margin: 0;\r\n  border-radius: 12px;\r\n  display: flex;\r\n  flex-direction: column;\r\n  gap: 10px;\r\n}\r\n\r\n#SettingsPanel legend {\r\n  font-size: 11px;\r\n  font-weight: 700;\r\n  letter-spacing: 0.08em;\r\n  text-transform: uppercase;\r\n  color: var(--theme-muted-text-color, var(--theme-text-color));\r\n  padding: 0 6px;\r\n}\r\n\r\n#SettingsPanel .ControlLabel {\r\n  display: flex;\r\n  flex-flow: row wrap;\r\n  justify-content: space-between;\r\n  align-items: center;\r\n  gap: 8px;\r\n  padding: 4px 0;\r\n  font-size: 14px;\r\n}\r\n\r\n#SettingsPanel .ControlLabelItem {\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: space-between;\r\n}\r\n\r\n#SettingsPanel .ControlLabelItem:not(.show) {\r\n  display: none;\r\n}\r\n\r\n#SettingsPanel input[type=\"range\"] {\r\n  width: 100%;\r\n}\r\n\r\n#SettingsPanel .RangeValue {\r\n  display: inline-block;\r\n  color: var(--mov-color-on-loud);\r\n  line-height: 18px;\r\n  font-size: 12px;\r\n  font-weight: 600;\r\n  font-variant-numeric: tabular-nums;\r\n  text-align: center;\r\n  border-radius: 999px;\r\n  background: var(--mov-color-fill-loud);\r\n  padding: 2px 8px;\r\n  margin-left: 8px;\r\n}\r\n\r\n#SettingsPanel select {\r\n  height: 34px;\r\n  padding: 4px 10px;\r\n  border-radius: 8px;\r\n  border: 1px solid var(--theme-border-color);\r\n  background: var(--theme-body-background);\r\n  color: var(--theme-text-color);\r\n  font-size: 13px;\r\n}\r\n\r\n#SettingsPanel datalist {\r\n  display: flex;\r\n  flex-direction: row;\r\n  justify-content: space-between;\r\n  width: 100%;\r\n}\r\n\r\n#SettingsPanel datalist option {\r\n  padding: 0;\r\n  writing-mode: vertical-lr;\r\n}\r\n\r\n#ThemeSelector {\r\n  width: 110px;\r\n}\r\n\r\n#ColorRecommendations {\r\n  display: flex;\r\n  flex-direction: row;\r\n  flex-wrap: wrap;\r\n  gap: 6px;\r\n}\r\n\r\n#Chapter:not(.Vertical) ~ #SettingsPanel .verticalSeparator {\r\n  display: none;\r\n}\r\n\r\n#ColorScheme {\r\n  padding: 4px;\r\n  min-height: 28px;\r\n  min-width: 28px;\r\n}\r\n\r\n#ResetSettings,\r\n#ResetSettings::part(base) {\r\n  width: 100%;\r\n}\r\n";
 	//#endregion
 	//#region src/ui/SettingsPanel.ts
 	var SettingsPanel = class SettingsPanel extends i$1 {
+		constructor(..._args) {
+			super(..._args);
+			this.activeTab = "general";
+		}
 		static {
 			this.styles = [i$3`
       #SettingsPanel.mobile #SettingsPanelZoom,
@@ -10531,6 +10627,25 @@
     `, r$4(settings_default)];
 		}
 		render() {
+			const show = (tab) => this.activeTab === "all" || this.activeTab === tab;
+			const tabs = [
+				{
+					id: "general",
+					label: getLocaleString("GENERAL")
+				},
+				{
+					id: "reader",
+					label: getLocaleString("ZOOM")
+				},
+				{
+					id: "navigation",
+					label: getLocaleString("READER_NAVIGATION")
+				},
+				{
+					id: "all",
+					label: "All"
+				}
+			];
 			return b$1`
       <mov-drawer
         id="SettingsPanel"
@@ -10540,48 +10655,75 @@
         class="${getAppStateValue("device")}"
       >
         <h2 slot="label">${getLocaleString("SETTINGS")}</h2>
-        <mov-button
-          id="ResetSettings"
-          @click="${resetSettings}"
-          title="${getLocaleString("BUTTON_RESET_SETTINGS")}"
+        <div
+          class="settings-tabs"
+          role="tablist"
+          aria-label="${getLocaleString("SETTINGS")}"
         >
-          <mov-icon
-            name="IconSettingsOff"
-            size="20px"
-            slot="start"
-          ></mov-icon>
-          ${getLocaleString("BUTTON_RESET_SETTINGS")}
-        </mov-button>
+          ${tabs.map((tab) => b$1`
+              <button
+                type="button"
+                role="tab"
+                class="settings-tab ${this.activeTab === tab.id ? "active" : ""}"
+                aria-selected="${this.activeTab === tab.id}"
+                @click=${() => {
+				this.activeTab = tab.id;
+			}}
+              >
+                ${tab.label}
+              </button>
+            `)}
+        </div>
         <div class="content">
-          <fieldset id="SettingsPanelGeneral">
-            <legend>${getLocaleString("GENERAL")}</legend>
-            ${SettingsPanelGeneral_default()}
-          </fieldset>
-          <fieldset id="SettingsPanelTheme">
-            <legend>${getLocaleString("THEME")}</legend>
-            ${theme()}
-          </fieldset>
-          <fieldset id="SettingsPanelLoading">
-            <legend>${getLocaleString("LOADING")}</legend>
-            ${SettingsPanelLoading_default()}
-          </fieldset>
-          <fieldset id="SettingsPanelZoom">
-            <legend>${getLocaleString("ZOOM")}</legend>
-            ${SettingsPanelZoom_default()}
-          </fieldset>
-          <fieldset id="SettingsPanelNavigation">
-            <legend>${getLocaleString("READER_NAVIGATION")}</legend>
-            ${SettingsPanelNavigation()}
-          </fieldset>
-          <fieldset id="SettingsPanelOthers">
-            <legend>${getLocaleString("OTHERS")}</legend>
-            ${SettingsPanelOthers_default()}
-          </fieldset>
+          ${show("general") ? b$1`
+                <fieldset id="SettingsPanelGeneral">
+                  <legend>${getLocaleString("GENERAL")}</legend>
+                  ${SettingsPanelGeneral_default()}
+                </fieldset>
+                <fieldset id="SettingsPanelTheme">
+                  <legend>${getLocaleString("THEME")}</legend>
+                  ${theme()}
+                </fieldset>
+              ` : A}
+          ${show("reader") ? b$1`
+                <fieldset id="SettingsPanelLoading">
+                  <legend>${getLocaleString("LOADING")}</legend>
+                  ${SettingsPanelLoading_default()}
+                </fieldset>
+                <fieldset id="SettingsPanelZoom">
+                  <legend>${getLocaleString("ZOOM")}</legend>
+                  ${SettingsPanelZoom_default()}
+                </fieldset>
+              ` : A}
+          ${show("navigation") ? b$1`
+                <fieldset id="SettingsPanelNavigation">
+                  <legend>${getLocaleString("READER_NAVIGATION")}</legend>
+                  ${SettingsPanelNavigation()}
+                </fieldset>
+                <fieldset id="SettingsPanelOthers">
+                  <legend>${getLocaleString("OTHERS")}</legend>
+                  ${SettingsPanelOthers_default()}
+                </fieldset>
+              ` : A}
+          <mov-button
+            id="ResetSettings"
+            appearance="outlined"
+            @click="${resetSettings}"
+            title="${getLocaleString("BUTTON_RESET_SETTINGS")}"
+          >
+            <mov-icon
+              name="IconSettingsOff"
+              size="18px"
+              slot="start"
+            ></mov-icon>
+            ${getLocaleString("BUTTON_RESET_SETTINGS")}
+          </mov-button>
         </div>
       </mov-drawer>
     `;
 		}
 	};
+	__decorate([r$1()], SettingsPanel.prototype, "activeTab", void 0);
 	SettingsPanel = __decorate([t$1("settings-panel"), (0, import_lib.useStores)(settings, locale, appState)], SettingsPanel);
 	//#endregion
 	//#region src/utils/request.ts
@@ -11338,7 +11480,7 @@
 	* @param {IManga} manga - The manga object containing the page count and starting page number.
 	* @returns A Lit `TemplateResult` representing the reader's main container.
 	*/
-	var Reader = (manga) => b$1`
+	var Reader = (manga, onToggleZen) => b$1`
   <main
     id="Chapter"
     ${n$4(getAppStateValue("chapter"))}
@@ -11347,6 +11489,14 @@
 		[getSettingsValue("viewMode")]: true,
 		separator: getSettingsValue("viewMode") === "Vertical"
 	})}"
+    @click=${(e) => {
+		if (!onToggleZen) return;
+		const target = e.target;
+		if (!target) return;
+		if (target.closest("button, a, input, select, .PageFunctions")) return;
+		if (window.getSelection()?.toString()) return;
+		if (target.classList.contains("PageImg") || target.id === "Chapter") onToggleZen();
+	}}
     @wheel=${(e) => {
 		if (getSettingsValue("viewMode") === "FluidLTR") transformScrollToHorizontal(e);
 		else if (getSettingsValue("viewMode") === "FluidRTL") transformScrollToHorizontalReverse(e);
@@ -11523,8 +11673,8 @@
 
   ${r$4(":root {\r\n  /* Theme Colors */\r\n  --theme-primary-color: #007bff; /* Example primary color */\r\n  --theme-primary-text-color: #ffffff; /* Example primary text color */\r\n  --theme-secondary-color: #6c757d; /* Example secondary color */\r\n  --theme-secondary-text-color: #ffffff; /* Example secondary text color */\r\n\r\n  /* Dark Theme */\r\n  --theme-body-background: #212529;\r\n  --theme-body-text-color: #f8f9fa;\r\n  --theme-text-color: #f8f9fa;\r\n  --theme-background-color: #212529;\r\n  --theme-hightlight-color: #343a40;\r\n  --theme-border-color: #495057;\r\n\r\n  /* Custom Color Scales (based on gradient) */\r\n  --mov-color-fill-quiet: #ced4da;\r\n  --mov-color-fill-normal: #adb5bd;\r\n  --mov-color-fill-loud: #007bff;\r\n  --mov-color-border-quiet: #adb5bd;\r\n  --mov-color-border-normal: #6c757d;\r\n  --mov-color-border-loud: #495057;\r\n  --mov-color-on-quiet: #343a40;\r\n  --mov-color-on-normal: #ffffff;\r\n  --mov-color-on-loud: #ffffff;\r\n\r\n  --mov-color-mix-hover: rgba(0, 0, 0, 0.08);\r\n  --mov-color-mix-active: rgba(0, 0, 0, 0.16);\r\n}\r\n\r\n.light {\r\n  /* Light Theme */\r\n  --theme-body-background: #f8f9fa;\r\n  --theme-body-text-color: #212529;\r\n  --theme-text-color: #212529;\r\n  --theme-background-color: #f8f9fa;\r\n  --theme-hightlight-color: #e9ecef;\r\n  --theme-border-color: #dee2e6;\r\n\r\n  /* Custom Color Scales (based on gradient) */\r\n  --mov-color-fill-quiet: #f8f9fa;\r\n  --mov-color-fill-normal: #e9ecef;\r\n  --mov-color-fill-loud: #007bff;\r\n  --mov-color-border-quiet: #e9ecef;\r\n  --mov-color-border-normal: #dee2e6;\r\n  --mov-color-border-loud: #adb5bd;\r\n  --mov-color-on-quiet: #6c757d;\r\n  --mov-color-on-normal: #ffffff;\r\n  --mov-color-on-loud: #ffffff;\r\n\r\n  --mov-color-mix-hover: rgba(0, 0, 0, 0.1);\r\n  --mov-color-mix-active: rgba(0, 0, 0, 0.2);\r\n}\r\n")}
   ${r$4("/* Modern Reader Base Normalizer */\r\n#MangaOnlineViewer {\r\n  margin: 0;\r\n  font-family:\r\n    Inter, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial,\r\n    sans-serif;\r\n  font-size: 15px;\r\n  line-height: 1.45;\r\n  -webkit-font-smoothing: antialiased;\r\n  -moz-osx-font-smoothing: grayscale;\r\n  color: var(--theme-body-text-color);\r\n  background-color: var(--theme-body-background);\r\n  padding: 0;\r\n}\r\n\r\na,\r\na:link,\r\na:visited,\r\na:active,\r\na:focus {\r\n  color: var(--theme-body-text-color);\r\n  text-decoration: none;\r\n}\r\n\r\nimg {\r\n  height: auto;\r\n  vertical-align: middle;\r\n  border: 0 none;\r\n}\r\n")}
-  ${r$4(":root:not(.light, .dark) {\r\n  --theme-body-background: #0f1115;\r\n  --theme-body-text-color: #e6e8ee;\r\n  --theme-text-color: #e6e8ee;\r\n  --theme-muted-text-color: #9aa2b1;\r\n  --theme-primary-color: #29487d;\r\n  --theme-primary-text-color: #ffffff;\r\n  --theme-background-color: #171a21;\r\n  --theme-hightlight-color: #1f2430;\r\n  --theme-surface-glass: rgba(23, 26, 33, 0.84);\r\n  --theme-border-color: rgba(255, 255, 255, 0.1);\r\n  --theme-secondary-color: #1f2430;\r\n  --theme-secondary-text-color: #e6e8ee;\r\n}\r\n\r\n:host {\r\n  all: initial;\r\n  display: block;\r\n  box-sizing: border-box;\r\n}\r\n\r\n#MangaOnlineViewer {\r\n  text-decoration: none;\r\n  color: var(--theme-body-text-color);\r\n  background-color: var(--theme-body-background);\r\n  box-sizing: border-box;\r\n  min-height: 100vh;\r\n  --mov-font-size-m: 15px;\r\n  scrollbar-width: thin;\r\n  scrollbar-color: var(--theme-border-color) transparent;\r\n}\r\n\r\n#Chapter {\r\n  display: grid;\r\n  grid-template-columns: minmax(0, 1fr);\r\n  min-width: 0;\r\n  box-sizing: border-box;\r\n}\r\n\r\n#Chapter.Vertical .PageContent {\r\n  margin-bottom: 12px;\r\n  margin-top: 12px;\r\n}\r\n\r\n.closeButton {\r\n  width: fit-content;\r\n  height: fit-content;\r\n  position: absolute;\r\n  right: 12px;\r\n  top: 12px;\r\n}\r\n\r\n.overlay {\r\n  position: fixed;\r\n  display: none;\r\n  inset: 0;\r\n  background-color: rgba(0, 0, 0, 0.55);\r\n  backdrop-filter: blur(4px);\r\n  z-index: 950;\r\n  cursor: pointer;\r\n}\r\n\r\n.overlay.visible {\r\n  display: block;\r\n}\r\n\r\nselect {\r\n  height: 34px;\r\n  padding: 4px 10px;\r\n  border-radius: 8px;\r\n  border: 1px solid var(--theme-border-color);\r\n  background-color: var(--theme-hightlight-color);\r\n  color: var(--theme-text-color);\r\n  font-family: inherit;\r\n  font-size: 14px;\r\n  cursor: pointer;\r\n}\r\n\r\nselect:focus-visible {\r\n  outline: 2px solid var(--mov-color-fill-loud);\r\n  outline-offset: 1px;\r\n}\r\n\r\n:not(.FluidRTL, .FluidLTR).fitWidthIfOversize .PageContent .PageImg {\r\n  max-width: 100%;\r\n  object-fit: contain;\r\n}\r\n\r\n.hideControls .PageFunctions {\r\n  visibility: hidden;\r\n}\r\n")}
-  ${r$4(".PageButton .icon-tabler {\r\n  height: 1rem;\r\n  width: 1rem;\r\n  vertical-align: sub;\r\n}\r\n\r\n.PageButton,\r\n.PageButton:visited,\r\n.PageButton:link {\r\n  cursor: pointer;\r\n  border-radius: 999px;\r\n  border: 1px solid transparent;\r\n  padding: 5px;\r\n  min-height: 28px;\r\n  min-width: 28px;\r\n  color: var(--theme-text-color);\r\n  background-color: transparent;\r\n  text-decoration: none;\r\n  transition:\r\n    background-color 140ms ease,\r\n    color 140ms ease,\r\n    transform 120ms ease;\r\n}\r\n\r\n.PageButton:hover {\r\n  background-color: var(--mov-color-fill-loud);\r\n  color: var(--mov-color-on-loud);\r\n}\r\n\r\n.PageButton:active {\r\n  transform: scale(0.92);\r\n}\r\n\r\n.PageButton[selected] {\r\n  background-color: var(--mov-color-fill-normal);\r\n  color: var(--mov-color-on-normal);\r\n  border-color: var(--theme-border-color);\r\n}\r\n\r\n.PageButton.hidden {\r\n  display: none;\r\n}\r\n\r\n.MangaPage {\r\n  position: relative;\r\n  width: 100%;\r\n  display: inline-block;\r\n  text-align: center;\r\n  line-height: 0;\r\n  min-height: 22px;\r\n  min-width: 100%;\r\n}\r\n\r\n.PageContent {\r\n  text-align: center;\r\n  display: inline-block;\r\n  overflow-x: auto;\r\n  max-width: 100%;\r\n  transition: all 0.25s ease-in-out;\r\n  height: 100%;\r\n  overflow-y: hidden;\r\n}\r\n\r\n.MangaPage.hide .PageContent {\r\n  height: 0;\r\n}\r\n\r\n.PageContent .PageImg[src=\"\"],\r\n.PageContent .PageImg:not([src]),\r\n.PageContent .PageImg.imgBroken {\r\n  width: 40vw;\r\n  height: 80vh;\r\n  display: inline-block;\r\n  background-position: center;\r\n  background-repeat: no-repeat;\r\n  background-size: 72px;\r\n  background-color: var(--theme-hightlight-color);\r\n  border: 1px dashed var(--theme-border-color);\r\n  border-radius: 12px;\r\n  position: relative;\r\n  text-align: center;\r\n  line-height: 80vh;\r\n  vertical-align: top;\r\n  color: var(--theme-muted-text-color, var(--theme-text-color));\r\n  font-size: 14px;\r\n  font-weight: 500;\r\n  min-width: 40vw;\r\n  min-height: 50vh;\r\n  max-width: 100%;\r\n  max-height: 100%;\r\n  margin: 0;\r\n}\r\n\r\n.PageContent .PageImg[src=\"\"]:before,\r\n.PageContent .PageImg:not([src]):before,\r\n.PageContent .PageImg.imgBroken:before {\r\n  content: attr(alt);\r\n  position: absolute;\r\n  top: 40%;\r\n  left: 50%;\r\n  transform: translate(-50%, -50%);\r\n  white-space: pre-wrap;\r\n  text-align: center;\r\n  color: var(--theme-muted-text-color, var(--theme-text-color));\r\n  font-size: 14px;\r\n}\r\n\r\n.PageFunctions {\r\n  font-family: Inter, system-ui, sans-serif;\r\n  display: flex;\r\n  justify-content: flex-end;\r\n  align-items: center;\r\n  margin: 0;\r\n  padding: 4px 6px;\r\n  gap: 2px;\r\n  position: absolute;\r\n  top: 10px;\r\n  right: 12px;\r\n  z-index: 10;\r\n  border-radius: 999px;\r\n  background: var(--theme-surface-glass, rgba(23, 26, 33, 0.8));\r\n  backdrop-filter: blur(10px);\r\n  -webkit-backdrop-filter: blur(10px);\r\n  border: 1px solid var(--theme-border-color);\r\n  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);\r\n  opacity: 0.42;\r\n  transition:\r\n    opacity 180ms ease,\r\n    transform 180ms ease;\r\n}\r\n\r\n.PageFunctions:hover {\r\n  opacity: 1;\r\n}\r\n\r\n.PageFunctions > .PageIndex {\r\n  background-color: var(--mov-color-fill-loud);\r\n  color: var(--mov-color-on-loud);\r\n  min-width: 24px;\r\n  text-align: center;\r\n  display: inline-block;\r\n  padding: 4px 8px;\r\n  margin-left: 2px;\r\n  font-size: 12px;\r\n  font-weight: 600;\r\n  font-variant-numeric: tabular-nums;\r\n  line-height: 1.1;\r\n  border-radius: 999px;\r\n}\r\n\r\n.PageFunctions .PageButton {\r\n  padding: 4px;\r\n  display: flex;\r\n  justify-content: center;\r\n  align-items: center;\r\n  margin: 0;\r\n  min-height: 26px;\r\n  min-width: 26px;\r\n  opacity: 0.9;\r\n}\r\n\r\n.PageFunctions .PageButton:hover {\r\n  opacity: 1;\r\n}\r\n\r\n#Chapter.Vertical .separator {\r\n  display: flex;\r\n  align-items: center;\r\n  text-align: center;\r\n  font-size: 12px;\r\n  font-weight: 500;\r\n  font-variant-numeric: tabular-nums;\r\n  color: var(--theme-muted-text-color, var(--theme-text-color));\r\n  padding: 6px 24px;\r\n  gap: 12px;\r\n}\r\n\r\n#Chapter.Vertical .separator::before,\r\n#Chapter.Vertical .separator::after {\r\n  content: \"\";\r\n  flex: 1;\r\n  border-bottom: 1px solid var(--theme-border-color);\r\n}\r\n\r\n#Chapter:not(.separator) .separator,\r\n#Chapter:not(.Vertical) .separator {\r\n  display: none;\r\n}\r\n")}
+  ${r$4(":root:not(.light, .dark) {\r\n  --theme-body-background: #0f1115;\r\n  --theme-body-text-color: #e6e8ee;\r\n  --theme-text-color: #e6e8ee;\r\n  --theme-muted-text-color: #9aa2b1;\r\n  --theme-primary-color: #29487d;\r\n  --theme-primary-text-color: #ffffff;\r\n  --theme-background-color: #171a21;\r\n  --theme-hightlight-color: #1f2430;\r\n  --theme-surface-glass: rgba(23, 26, 33, 0.84);\r\n  --theme-border-color: rgba(255, 255, 255, 0.1);\r\n  --theme-secondary-color: #1f2430;\r\n  --theme-secondary-text-color: #e6e8ee;\r\n}\r\n\r\n:host {\r\n  all: initial;\r\n  display: block;\r\n  box-sizing: border-box;\r\n}\r\n\r\n#MangaOnlineViewer {\r\n  text-decoration: none;\r\n  color: var(--theme-body-text-color);\r\n  background-color: var(--theme-body-background);\r\n  box-sizing: border-box;\r\n  min-height: 100vh;\r\n  --mov-font-size-m: 15px;\r\n  scrollbar-width: thin;\r\n  scrollbar-color: var(--theme-border-color) transparent;\r\n}\r\n\r\n#Chapter {\r\n  display: grid;\r\n  grid-template-columns: minmax(0, 1fr);\r\n  min-width: 0;\r\n  box-sizing: border-box;\r\n}\r\n\r\n#Chapter.Vertical .PageContent {\r\n  margin-bottom: 12px;\r\n  margin-top: 12px;\r\n}\r\n\r\n.closeButton {\r\n  width: fit-content;\r\n  height: fit-content;\r\n  position: absolute;\r\n  right: 12px;\r\n  top: 12px;\r\n}\r\n\r\n.overlay {\r\n  position: fixed;\r\n  display: none;\r\n  inset: 0;\r\n  background-color: rgba(0, 0, 0, 0.55);\r\n  backdrop-filter: blur(4px);\r\n  z-index: 950;\r\n  cursor: pointer;\r\n}\r\n\r\n.overlay.visible {\r\n  display: block;\r\n}\r\n\r\nselect {\r\n  height: 34px;\r\n  padding: 4px 10px;\r\n  border-radius: 8px;\r\n  border: 1px solid var(--theme-border-color);\r\n  background-color: var(--theme-hightlight-color);\r\n  color: var(--theme-text-color);\r\n  font-family: inherit;\r\n  font-size: 14px;\r\n  cursor: pointer;\r\n}\r\n\r\nselect:focus-visible {\r\n  outline: 2px solid var(--mov-color-fill-loud);\r\n  outline-offset: 1px;\r\n}\r\n\r\n:not(.FluidRTL, .FluidLTR).fitWidthIfOversize .PageContent .PageImg {\r\n  max-width: 100%;\r\n  object-fit: contain;\r\n}\r\n\r\n.hideControls .PageFunctions {\r\n  visibility: hidden;\r\n}\r\n\r\n#MangaOnlineViewer.zen-mode .PageFunctions,\r\n#MangaOnlineViewer.zen-mode .PageFunctions:hover {\r\n  opacity: 0;\r\n  pointer-events: none;\r\n}\r\n")}
+  ${r$4(".PageButton .icon-tabler {\r\n  height: 1rem;\r\n  width: 1rem;\r\n  vertical-align: sub;\r\n}\r\n\r\n.PageButton,\r\n.PageButton:visited,\r\n.PageButton:link {\r\n  cursor: pointer;\r\n  border-radius: 999px;\r\n  border: 1px solid transparent;\r\n  padding: 5px;\r\n  min-height: 28px;\r\n  min-width: 28px;\r\n  color: var(--theme-text-color);\r\n  background-color: transparent;\r\n  text-decoration: none;\r\n  transition:\r\n    background-color 140ms ease,\r\n    color 140ms ease,\r\n    transform 120ms ease;\r\n}\r\n\r\n.PageButton:hover {\r\n  background-color: var(--mov-color-fill-loud);\r\n  color: var(--mov-color-on-loud);\r\n}\r\n\r\n.PageButton:active {\r\n  transform: scale(0.92);\r\n}\r\n\r\n.PageButton[selected] {\r\n  background-color: var(--mov-color-fill-normal);\r\n  color: var(--mov-color-on-normal);\r\n  border-color: var(--theme-border-color);\r\n}\r\n\r\n.PageButton.hidden {\r\n  display: none;\r\n}\r\n\r\n.MangaPage {\r\n  position: relative;\r\n  width: 100%;\r\n  display: inline-block;\r\n  text-align: center;\r\n  line-height: 0;\r\n  min-height: 22px;\r\n  min-width: 100%;\r\n}\r\n\r\n.PageContent {\r\n  text-align: center;\r\n  display: inline-block;\r\n  overflow-x: auto;\r\n  max-width: 100%;\r\n  transition: all 0.25s ease-in-out;\r\n  height: 100%;\r\n  overflow-y: hidden;\r\n}\r\n\r\n.MangaPage.hide .PageContent {\r\n  height: 0;\r\n}\r\n\r\n.PageContent .PageImg[src=\"\"],\r\n.PageContent .PageImg:not([src]),\r\n.PageContent .PageImg.imgBroken {\r\n  width: 40vw;\r\n  height: 80vh;\r\n  display: inline-block;\r\n  background-position: center;\r\n  background-repeat: no-repeat;\r\n  background-size: 72px;\r\n  background-color: var(--theme-hightlight-color);\r\n  border: 1px dashed var(--theme-border-color);\r\n  border-radius: 12px;\r\n  position: relative;\r\n  text-align: center;\r\n  line-height: 80vh;\r\n  vertical-align: top;\r\n  color: var(--theme-muted-text-color, var(--theme-text-color));\r\n  font-size: 14px;\r\n  font-weight: 500;\r\n  min-width: 40vw;\r\n  min-height: 50vh;\r\n  max-width: 100%;\r\n  max-height: 100%;\r\n  margin: 0;\r\n}\r\n\r\n.PageContent .PageImg[src=\"\"]:before,\r\n.PageContent .PageImg:not([src]):before,\r\n.PageContent .PageImg.imgBroken:before {\r\n  content: attr(alt);\r\n  position: absolute;\r\n  top: 40%;\r\n  left: 50%;\r\n  transform: translate(-50%, -50%);\r\n  white-space: pre-wrap;\r\n  text-align: center;\r\n  color: var(--theme-muted-text-color, var(--theme-text-color));\r\n  font-size: 14px;\r\n}\r\n\r\n.PageFunctions {\r\n  font-family: Inter, system-ui, sans-serif;\r\n  display: flex;\r\n  justify-content: flex-end;\r\n  align-items: center;\r\n  margin: 0;\r\n  padding: 3px 4px;\r\n  gap: 0;\r\n  position: absolute;\r\n  top: 10px;\r\n  right: 12px;\r\n  z-index: 10;\r\n  border-radius: 999px;\r\n  background: var(--theme-surface-glass, rgba(23, 26, 33, 0.8));\r\n  backdrop-filter: blur(10px);\r\n  -webkit-backdrop-filter: blur(10px);\r\n  border: 1px solid var(--theme-border-color);\r\n  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);\r\n  opacity: 0.65;\r\n  transition:\r\n    opacity 180ms ease,\r\n    gap 180ms ease,\r\n    padding 180ms ease;\r\n}\r\n\r\n.PageFunctions:hover,\r\n.PageFunctions:focus-within {\r\n  opacity: 1;\r\n  gap: 2px;\r\n  padding: 4px 6px;\r\n}\r\n\r\n.PageFunctions > .PageIndex {\r\n  background-color: var(--mov-color-fill-loud);\r\n  color: var(--mov-color-on-loud);\r\n  min-width: 24px;\r\n  text-align: center;\r\n  display: inline-block;\r\n  padding: 4px 8px;\r\n  margin-left: 0;\r\n  font-size: 12px;\r\n  font-weight: 600;\r\n  font-variant-numeric: tabular-nums;\r\n  line-height: 1.1;\r\n  border-radius: 999px;\r\n}\r\n\r\n.PageFunctions .PageButton {\r\n  padding: 0;\r\n  display: flex;\r\n  justify-content: center;\r\n  align-items: center;\r\n  margin: 0;\r\n  min-height: 26px;\r\n  min-width: 0;\r\n  max-width: 0;\r\n  overflow: hidden;\r\n  opacity: 0;\r\n  transition:\r\n    max-width 180ms ease,\r\n    padding 180ms ease,\r\n    opacity 150ms ease,\r\n    background-color 140ms ease,\r\n    color 140ms ease,\r\n    transform 120ms ease;\r\n}\r\n\r\n#MangaOnlineViewer .PageFunctions .PageButton svg,\r\n#MangaOnlineViewer .PageFunctions .PageButton svg * {\r\n  stroke: currentColor;\r\n}\r\n\r\n.bookmarked .PageFunctions .PageButton.Bookmark {\r\n  color: var(--mov-color-fill-loud);\r\n}\r\n\r\n.PageFunctions:hover .PageButton,\r\n.PageFunctions:focus-within .PageButton {\r\n  max-width: 32px;\r\n  min-width: 26px;\r\n  padding: 4px;\r\n  opacity: 0.9;\r\n}\r\n\r\n.PageFunctions .PageButton:hover {\r\n  opacity: 1;\r\n}\r\n\r\n#Chapter.Vertical .separator {\r\n  display: flex;\r\n  align-items: center;\r\n  text-align: center;\r\n  font-size: 12px;\r\n  font-weight: 500;\r\n  font-variant-numeric: tabular-nums;\r\n  color: var(--theme-muted-text-color, var(--theme-text-color));\r\n  padding: 6px 24px;\r\n  gap: 12px;\r\n}\r\n\r\n#Chapter.Vertical .separator::before,\r\n#Chapter.Vertical .separator::after {\r\n  content: \"\";\r\n  flex: 1;\r\n  border-bottom: 1px solid var(--theme-border-color);\r\n}\r\n\r\n#Chapter:not(.separator) .separator,\r\n#Chapter:not(.Vertical) .separator {\r\n  display: none;\r\n}\r\n")}
   ${r$4("#Chapter.FluidLTR,\r\n#Chapter.FluidRTL {\r\n  display: flex;\r\n  overflow-x: auto;\r\n  min-width: auto;\r\n\r\n  .ZoomWidth {\r\n    display: none;\r\n  }\r\n\r\n  .PageImg {\r\n    min-width: unset;\r\n  }\r\n\r\n  .MangaPage {\r\n    width: initial;\r\n    min-width: fit-content;\r\n    position: relative;\r\n  }\r\n\r\n  .MangaPage.DoublePage {\r\n    grid-column: span 2;\r\n  }\r\n}\r\n\r\n#Chapter.FluidLTR {\r\n  flex-direction: row;\r\n\r\n  .MangaPage .PageFunctions {\r\n    right: auto;\r\n    left: 0;\r\n    direction: rtl;\r\n  }\r\n}\r\n\r\n#Chapter.FluidRTL {\r\n  flex-direction: row-reverse;\r\n}\r\n")}
   ${r$4("/* Book mode - Left to Right (Western comic/manga style) */\r\n#Chapter:where(.Book, .Manga) {\r\n  display: grid;\r\n  grid-template-columns: 1fr 1fr;\r\n  grid-auto-flow: row;\r\n  width: 100%;\r\n  min-width: auto;\r\n  gap: 0;\r\n}\r\n\r\n#Chapter:where(.Book, .Manga) .MangaPage {\r\n  width: 100%;\r\n  display: block;\r\n  position: relative;\r\n  min-height: 22px;\r\n  overflow: hidden;\r\n}\r\n\r\n/* Default positioning for all controls in Book mode - top right */\r\n#Chapter:where(.Book, .Manga) .MangaPage .PageFunctions {\r\n  top: 0;\r\n  right: 0;\r\n  left: auto;\r\n  flex-direction: row;\r\n  border-radius: 0 0 0 4px;\r\n}\r\n\r\n/* Left-side images - controls at top left with reversed order */\r\n#Chapter:where(.Book, .Manga) .MangaPage.LeftPage .PageFunctions {\r\n  right: auto;\r\n  left: 0;\r\n  flex-direction: row-reverse;\r\n  border-radius: 0 0 4px 0;\r\n}\r\n\r\n#Chapter:where(.Book, .Manga) .MangaPage.DoublePage {\r\n  grid-column: span 2;\r\n}\r\n\r\n#Chapter:where(.Book, .Manga) .MangaPage .PageContent {\r\n  display: flex;\r\n  justify-content: center;\r\n  align-items: center;\r\n  flex-shrink: 0;\r\n  overflow: hidden;\r\n}\r\n\r\n/* Left page - align image to the right (toward middle) */\r\n#Chapter:where(.Book, .Manga) .MangaPage.LeftPage .PageContent {\r\n  justify-content: flex-end;\r\n  padding-right: 0;\r\n}\r\n\r\n/* Right page - align image to the left (toward middle) */\r\n#Chapter:where(.Book, .Manga) .MangaPage.RightPage .PageContent {\r\n  justify-content: flex-start;\r\n  padding-left: 0;\r\n}\r\n\r\n/* Double page - center the image */\r\n#Chapter:where(.Book, .Manga) .MangaPage.DoublePage .PageContent {\r\n  justify-content: center;\r\n}\r\n\r\n/* Manga mode - Right to Left (Traditional manga/comic style) */\r\n#Chapter.Manga {\r\n  direction: rtl;\r\n}\r\n\r\n#Chapter.Manga .MangaPage {\r\n  direction: ltr; /* Reset text direction for page contents */\r\n}\r\n")}
   ${r$4("#Chapter.Gallery {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  justify-content: center;\r\n  gap: 10px;\r\n  padding: 10px;\r\n}\r\n\r\n.Gallery .MangaPage {\r\n  width: auto;\r\n  min-width: unset;\r\n  flex: 0 1 auto;\r\n}\r\n\r\n.Gallery .MangaPage .PageContent .PageImg {\r\n  min-width: unset;\r\n}\r\n\r\n.Gallery .PageFunctions,\r\n.Gallery .separator {\r\n  display: none;\r\n}\r\n")}
@@ -11832,6 +11982,10 @@
 		constructor(..._args) {
 			super(..._args);
 			this.loadMode = "wait";
+			this.zenMode = false;
+			this.toggleZenMode = () => {
+				this.zenMode = !this.zenMode;
+			};
 		}
 		static {
 			this.styles = [i$3``, r$4(styles_default)];
@@ -11893,17 +12047,22 @@
 				[getSettingsValue("colorScheme")]: true,
 				hideControls: getSettingsValue("hidePageControls"),
 				bookmarked: !!isBookmarked(),
+				"zen-mode": this.zenMode,
 				[getAppStateValue("device")]: true
 			})}"
         style="${o$1({ "--reader-toolbar-height": `52px` })}"
         .locale="${getSettingsValue("locale")}"
       >
-        ${manga ? b$1` <reader-header .manga=${manga}></reader-header>
-              ${Reader(manga)}
+        ${manga ? b$1` <reader-header
+                .manga=${manga}
+                ?zenMode=${this.zenMode}
+              ></reader-header>
+              ${Reader(manga, this.toggleZenMode)}
               <navbar-thumbnails
                 .mode=${getSettingsValue("navbar")}
                 .showSlider=${pageSlider}
                 .showEdgeArrows=${screenEdgeArrows}
+                ?zenMode=${this.zenMode}
               ></navbar-thumbnails>
               <keybindings-panel></keybindings-panel>
               <bookmark-panel></bookmark-panel>
@@ -11937,6 +12096,7 @@
 		reflect: true
 	})], App.prototype, "loadMode", void 0);
 	__decorate([n$1({ type: Object })], App.prototype, "manga", void 0);
+	__decorate([r$1()], App.prototype, "zenMode", void 0);
 	App = __decorate([t$1("manga-online-viewer"), (0, import_lib.useStores)(settings, locale, appState)], App);
 	//#endregion
 	//#region src/ui/styles/externalStyle.ts

@@ -17,7 +17,9 @@ function defaultZoomMode() {
     <segmented-control
       .value=${getSettingsValue('zoomMode')}
       @change=${changeDefaultZoomMode}
-      labelPosition="tooltip"
+      labelPosition="bottom"
+      size="small"
+      .columns=${3}
     >
       <segmented-control-option
         value="percent"
@@ -156,7 +158,9 @@ function viewMode() {
       <segmented-control
         .value=${getSettingsValue('viewMode')}
         @change=${changeDefaultViewMode}
-        labelPosition="tooltip"
+        labelPosition="side"
+        size="small"
+        .columns=${2}
       >
         <segmented-control-option
           value="Vertical"

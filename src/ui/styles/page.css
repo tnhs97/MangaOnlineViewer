@@ -111,8 +111,8 @@
   justify-content: flex-end;
   align-items: center;
   margin: 0;
-  padding: 4px 6px;
-  gap: 2px;
+  padding: 3px 4px;
+  gap: 0;
   position: absolute;
   top: 10px;
   right: 12px;
@@ -123,14 +123,18 @@
   -webkit-backdrop-filter: blur(10px);
   border: 1px solid var(--theme-border-color);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
-  opacity: 0.42;
+  opacity: 0.65;
   transition:
     opacity 180ms ease,
-    transform 180ms ease;
+    gap 180ms ease,
+    padding 180ms ease;
 }
 
-.PageFunctions:hover {
+.PageFunctions:hover,
+.PageFunctions:focus-within {
   opacity: 1;
+  gap: 2px;
+  padding: 4px 6px;
 }
 
 .PageFunctions > .PageIndex {
@@ -140,7 +144,7 @@
   text-align: center;
   display: inline-block;
   padding: 4px 8px;
-  margin-left: 2px;
+  margin-left: 0;
   font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -149,13 +153,39 @@
 }
 
 .PageFunctions .PageButton {
-  padding: 4px;
+  padding: 0;
   display: flex;
   justify-content: center;
   align-items: center;
   margin: 0;
   min-height: 26px;
+  min-width: 0;
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    max-width 180ms ease,
+    padding 180ms ease,
+    opacity 150ms ease,
+    background-color 140ms ease,
+    color 140ms ease,
+    transform 120ms ease;
+}
+
+#MangaOnlineViewer .PageFunctions .PageButton svg,
+#MangaOnlineViewer .PageFunctions .PageButton svg * {
+  stroke: currentColor;
+}
+
+.bookmarked .PageFunctions .PageButton.Bookmark {
+  color: var(--mov-color-fill-loud);
+}
+
+.PageFunctions:hover .PageButton,
+.PageFunctions:focus-within .PageButton {
+  max-width: 32px;
   min-width: 26px;
+  padding: 4px;
   opacity: 0.9;
 }
 

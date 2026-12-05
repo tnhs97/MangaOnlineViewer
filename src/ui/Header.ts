@@ -49,6 +49,9 @@ export class Header extends LitElement {
   @property({ type: Object })
   manga?: IManga;
 
+  @property({ type: Boolean, reflect: true })
+  zenMode = false;
+
   protected updated(changedProperties: Map<string | number | symbol, unknown>) {
     super.updated(changedProperties);
     if (changedProperties.has('manga') && this.manga) {
@@ -93,7 +96,8 @@ export class Header extends LitElement {
         class="${classMap({
           [getSettingsValue('header')]: true,
           [`headroom-${headroom}`]: true,
-          visible: headerVisible && ['hide', 'none'].includes(headroom),
+          visible: !this.zenMode && headerVisible && ['hide', 'none'].includes(headroom),
+          zen: this.zenMode,
           [getAppStateValue('device')]: true,
         })}"
       >
@@ -106,6 +110,7 @@ export class Header extends LitElement {
           <mov-dropdown id="FileDropdown">
             <mov-button
               slot="trigger"
+              appearance="plain"
               title="${getLocaleString('FILE_MENU')}"
             >
               <mov-icon
@@ -176,6 +181,7 @@ export class Header extends LitElement {
           >
             <mov-button
               slot="trigger"
+              appearance="plain"
               title="${getLocaleString('VIEW_MENU')}"
             >
               <mov-icon
@@ -272,6 +278,7 @@ export class Header extends LitElement {
           >
             <mov-button
               slot="trigger"
+              appearance="plain"
               title="${getLocaleString('ZOOM_MENU')}"
             >
               <mov-icon
@@ -342,6 +349,7 @@ export class Header extends LitElement {
         >
           <mov-button
             id="series"
+            appearance="plain"
             href="${this.manga.series ?? nothing}"
             @click=${buttonRedirectURL}
             title="${getLocaleString('RETURN_CHAPTER_LIST')}"
@@ -351,6 +359,7 @@ export class Header extends LitElement {
           </mov-button>
           <mov-button
             id="download"
+            appearance="plain"
             title="${getLocaleString('DOWNLOAD_ZIP')}"
             @click=${buttonStartDownload}
             ?disabled=${getAppStateValue('download') !== 'available'}
@@ -364,6 +373,7 @@ export class Header extends LitElement {
           </mov-button>
           <mov-button
             id="prev"
+            appearance="plain"
             href="${this.manga.prev ?? nothing}"
             title="${getLocaleString('PREVIOUS_CHAPTER')}"
             @click=${buttonRedirectURL}
@@ -373,6 +383,7 @@ export class Header extends LitElement {
           </mov-button>
           <mov-button
             id="next"
+            appearance="plain"
             href="${this.manga.next ?? nothing}"
             title="${getLocaleString('NEXT_CHAPTER')}"
             @click=${buttonRedirectURL}

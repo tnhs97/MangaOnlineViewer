@@ -17,7 +17,7 @@ import listPages from './MangaPage.ts';
  * @param {IManga} manga - The manga object containing the page count and starting page number.
  * @returns A Lit `TemplateResult` representing the reader's main container.
  */
-const Reader = (manga: IManga) => html`
+const Reader = (manga: IManga, onToggleZen?: () => void) => html`
   <main
     id="Chapter"
     ${ref(getAppStateValue('chapter'))}
@@ -26,6 +26,16 @@ const Reader = (manga: IManga) => html`
       [getSettingsValue('viewMode')]: true,
       separator: getSettingsValue('viewMode') === 'Vertical',
     })}"
+    @click=${(e: MouseEvent) => {
+      if (!onToggleZen) return;
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      if (target.closest('button, a, input, select, .PageFunctions')) return;
+      if (window.getSelection()?.toString()) return;
+      if (target.classList.contains('PageImg') || target.id === 'Chapter') {
+        onToggleZen();
+      }
+    }}
     @wheel=${(e: WheelEvent) => {
       if (getSettingsValue('viewMode') === 'FluidLTR') transformScrollToHorizontal(e);
       else if (getSettingsValue('viewMode') === 'FluidRTL') transformScrollToHorizontalReverse(e);

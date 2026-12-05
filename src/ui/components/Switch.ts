@@ -1,7 +1,6 @@
-import { css, html, LitElement, type TemplateResult } from 'lit';
+import { css, html, LitElement, nothing, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
-import { IconCheck, IconX } from '../icons/index.ts';
 
 /**
  * Custom switch
@@ -25,9 +24,9 @@ export class Switch extends LitElement {
 
   static readonly styles = css`
     :host {
-      --switch-width: 3rem;
+      --switch-width: 2.75rem;
       --switch-height: 1.5rem;
-      --knob-size: 1.25rem;
+      --knob-size: 1.125rem;
       display: inline-block;
     }
 
@@ -49,8 +48,19 @@ export class Switch extends LitElement {
       box-sizing: border-box;
     }
 
+    .label {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
     input {
-      display: none;
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      pointer-events: none;
     }
 
     .switch {
@@ -90,29 +100,29 @@ export class Switch extends LitElement {
 
     .knob {
       position: absolute;
-      top: 1px;
-      left: 1px;
+      top: 50%;
+      left: 2px;
+      transform: translateY(-50%);
       width: var(--knob-size);
       height: var(--knob-size);
       background-color: #fff;
       border-radius: 50%;
-      box-shadow: 0 0 3px rgba(0, 0, 0, 0.3);
-      transition: left 0.3s;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 16px;
+      font-size: 12px;
       font-weight: bold;
-      font-family: Arial;
       color: #333;
     }
 
     input:checked + .switch .knob {
-      left: calc(100% - var(--knob-size) - 1px);
+      transform: translate(calc(var(--switch-width) - var(--knob-size) - 6px), -50%);
     }
 
-    .switch:focus {
-      outline: 2px solid #0a6ed1;
+    input:focus-visible + .switch {
+      outline: 2px solid var(--mov-color-fill-loud, #29487d);
       outline-offset: 2px;
     }
 
@@ -161,10 +171,8 @@ export class Switch extends LitElement {
 
   protected render() {
     const design = this.design.toLowerCase();
-    let knobContent: TemplateResult<1>;
-    if (design === 'graphical') {
-      knobContent = html`${this.checked ? IconCheck : IconX}`;
-    } else {
+    let knobContent: TemplateResult<1> | typeof nothing = nothing;
+    if (design !== 'graphical') {
       knobContent = html`<span class="text">${this.checked ? this.textOn : this.textOff}</span>`;
     }
 
@@ -174,6 +182,8 @@ export class Switch extends LitElement {
           <slot></slot>
           <input
             type="checkbox"
+            role="switch"
+            aria-checked="${this.checked}"
             .name="${this.name}"
             .value="${this.value}"
             .checked=${this.checked}

@@ -89,3 +89,9 @@ select:focus-visible {
 .hideControls .PageFunctions {
   visibility: hidden;
 }
+
+#MangaOnlineViewer.zen-mode .PageFunctions,
+#MangaOnlineViewer.zen-mode .PageFunctions:hover {
+  opacity: 0;
+  pointer-events: none;
+}

@@ -12,13 +12,50 @@
 
 .dock {
   position: fixed;
-  inset: auto 0 0;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 24px);
   z-index: 940;
+  border-radius: 16px;
   background: var(--theme-surface-glass, var(--theme-hightlight-color));
   backdrop-filter: blur(16px) saturate(140%);
   -webkit-backdrop-filter: blur(16px) saturate(140%);
-  border-top: 1px solid var(--theme-border-color);
-  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.22);
+  border: 1px solid var(--theme-border-color);
+  box-shadow: var(--theme-shadow-lg, 0 12px 32px rgba(0, 0, 0, 0.35));
+  overflow: hidden;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+}
+
+:host([zenmode]) .dock,
+:host([zenMode]) .dock {
+  transform: translate(-50%, calc(100% + 28px));
+  opacity: 0;
+  pointer-events: none;
+}
+
+:host([zenmode]) #Thumbnails,
+:host([zenMode]) #Thumbnails {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.reading-progress {
+  position: fixed;
+  inset: auto 0 0;
+  height: 3px;
+  background: color-mix(in srgb, var(--theme-text-color) 10%, transparent);
+  z-index: 945;
+  pointer-events: none;
+}
+
+.reading-progress-fill {
+  height: 100%;
+  background: var(--mov-color-fill-loud);
+  transition: width 200ms ease;
 }
 
 form {
@@ -27,10 +64,14 @@ form {
   justify-content: center;
   gap: 6px;
   box-sizing: border-box;
-  height: calc(var(--toolbar-height) - 1px);
+  height: calc(var(--toolbar-height) - 2px);
   max-width: 880px;
   margin: 0 auto;
   padding: 0 10px;
+}
+
+form:has(.page-slider) {
+  min-width: min(520px, calc(100vw - 32px));
 }
 
 button {

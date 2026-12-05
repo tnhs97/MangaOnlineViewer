@@ -101,13 +101,32 @@ export default class Drawer extends LitElement {
       min-width: 40px;
     }
     .close-button {
-      background: none;
-      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: transparent;
+      border: 1px solid transparent;
       cursor: pointer;
-      font-size: 24px;
-      line-height: 1;
       padding: 0;
-      color: inherit;
+      color: var(--theme-muted-text-color, inherit);
+      transition:
+        background-color 140ms ease,
+        color 140ms ease;
+    }
+    .close-button:hover {
+      background-color: color-mix(in srgb, var(--theme-text-color, #fff) 10%, transparent);
+      color: var(--theme-text-color, inherit);
+    }
+    .close-button:focus-visible {
+      outline: 2px solid var(--mov-color-fill-loud, #29487d);
+      outline-offset: 2px;
+    }
+    .close-button svg {
+      width: 20px;
+      height: 20px;
     }
     .content-slot {
       display: block;
@@ -168,6 +187,18 @@ export default class Drawer extends LitElement {
   @query('dialog')
   private readonly dialog!: HTMLDialogElement;
 
+  private readonly handleKeydown = (e: KeyboardEvent) => {
+    if (e.key === 'Escape' && this.open && this.lightDismiss) {
+      e.preventDefault();
+      this.close();
+    }
+  };
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    window.removeEventListener('keydown', this.handleKeydown);
+  }
+
   close() {
     this.open = false;
   }
@@ -192,6 +223,7 @@ export default class Drawer extends LitElement {
   protected updated(changedProperties: PropertyValueMap<this>): void {
     if (changedProperties.has('open')) {
       if (this.open) {
+        window.addEventListener('keydown', this.handleKeydown);
         this.dialog.classList.remove('closing');
         this.dialog.show();
         this.dispatchEvent(new CustomEvent('open', { bubbles: true, composed: true }));
@@ -201,6 +233,7 @@ export default class Drawer extends LitElement {
           this.dispatchEvent(new CustomEvent('wa-after-show', { bubbles: true, composed: true }));
         }, 250);
       } else if (changedProperties.get('open') === true) {
+        window.removeEventListener('keydown', this.handleKeydown);
         this.dispatchEvent(new CustomEvent('close', { bubbles: true, composed: true }));
         this.dispatchEvent(new CustomEvent('wa-hide', { bubbles: true, composed: true }));
         this.dialog.classList.add('closing');

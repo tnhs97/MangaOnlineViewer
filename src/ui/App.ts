@@ -1,6 +1,6 @@
 import { useStores } from '@nanostores/lit';
 import { css, html, LitElement, unsafeCSS } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { customElement, property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import loadImages from '../core/Image.ts';
@@ -40,6 +40,13 @@ export default class App extends LitElement {
 
   @property({ type: Object })
   manga?: IManga;
+
+  @state()
+  private zenMode = false;
+
+  private readonly toggleZenMode = () => {
+    this.zenMode = !this.zenMode;
+  };
 
   async start(begin?: number, end?: number) {
     if (this.manga) {
@@ -109,6 +116,7 @@ export default class App extends LitElement {
           [getSettingsValue('colorScheme')]: true,
           hideControls: getSettingsValue('hidePageControls'),
           bookmarked: !!isBookmarked(),
+          'zen-mode': this.zenMode,
           [getAppStateValue('device')]: true,
         })}"
         style="${styleMap({
@@ -118,12 +126,16 @@ export default class App extends LitElement {
       >
         ${
           manga
-            ? html` <reader-header .manga=${manga}></reader-header>
-              ${Reader(manga)}
+            ? html` <reader-header
+                .manga=${manga}
+                ?zenMode=${this.zenMode}
+              ></reader-header>
+              ${Reader(manga, this.toggleZenMode)}
               <navbar-thumbnails
                 .mode=${getSettingsValue('navbar')}
                 .showSlider=${pageSlider}
                 .showEdgeArrows=${screenEdgeArrows}
+                ?zenMode=${this.zenMode}
               ></navbar-thumbnails>
               <keybindings-panel></keybindings-panel>
               <bookmark-panel></bookmark-panel>

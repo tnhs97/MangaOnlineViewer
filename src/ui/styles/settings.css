@@ -2,11 +2,58 @@
   color: var(--theme-text-color);
 }
 
+#SettingsPanel .settings-tabs {
+  position: sticky;
+  top: -1rem;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  margin: -4px 0 8px;
+  border-radius: 10px;
+  border: 1px solid var(--theme-border-color);
+  background: var(--theme-background-color);
+}
+
+#SettingsPanel .settings-tab {
+  appearance: none;
+  flex: 1 1 auto;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--theme-muted-text-color, var(--theme-text-color));
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+#SettingsPanel .settings-tab:hover {
+  color: var(--theme-text-color);
+  background: var(--theme-hightlight-color);
+}
+
+#SettingsPanel .settings-tab.active {
+  background: var(--mov-color-fill-loud);
+  color: var(--mov-color-on-loud);
+}
+
+#SettingsPanel .settings-tab:focus-visible {
+  outline: 2px solid var(--mov-color-fill-loud);
+  outline-offset: 1px;
+}
+
 #SettingsPanel .content {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  margin-top: 12px;
+  margin-top: 8px;
 }
 
 #SettingsPanel fieldset {
@@ -37,47 +84,6 @@
   gap: 8px;
   padding: 4px 0;
   font-size: 14px;
-}
-
-#SettingsPanelNavigation label {
-  min-height: 36px;
-  cursor: pointer;
-  gap: 8px;
-}
-
-#SettingsPanelNavigation input[role="switch"] {
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  box-sizing: border-box;
-  width: 42px;
-  height: 24px;
-  margin: 0;
-  padding: 2px;
-  border: 1px solid var(--theme-border-color);
-  border-radius: 999px;
-  background: var(--theme-body-background);
-  color: var(--theme-text-color);
-  cursor: inherit;
-  transition:
-    background-color 180ms ease,
-    border-color 180ms ease;
-}
-
-#SettingsPanelNavigation input[role="switch"]::before {
-  content: "";
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: currentColor;
-  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-#SettingsPanelNavigation input[role="switch"]:checked {
-  justify-content: flex-end;
-  background: var(--mov-color-fill-loud);
-  border-color: var(--mov-color-fill-loud);
-  color: var(--mov-color-on-loud);
 }
 
 #SettingsPanel .ControlLabelItem {

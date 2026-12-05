@@ -39,33 +39,23 @@ export default function SettingsPanelNavigation() {
         ></segmented-control-option>
       </segmented-control>
     </div>
-    <label class="ControlLabel">
+    <div class="ControlLabel">
       ${getLocaleString('PAGE_SLIDER')}
-      <input
-        type="checkbox"
-        role="switch"
+      <mov-switch
         name="pageSlider"
-        .checked=${pageSlider}
-        @change=${(event: Event) =>
-          savePageNavigation(
-            (event.currentTarget as HTMLInputElement).checked,
-            getPageNavigation().screenEdgeArrows,
-          )}
-      />
-    </label>
-    <label class="ControlLabel">
+        ?checked=${pageSlider}
+        @change=${(event: CustomEvent<{ checked: boolean }>) =>
+          savePageNavigation(event.detail.checked, getPageNavigation().screenEdgeArrows)}
+      ></mov-switch>
+    </div>
+    <div class="ControlLabel">
       ${getLocaleString('SCREEN_EDGE_ARROWS')}
-      <input
-        type="checkbox"
-        role="switch"
+      <mov-switch
         name="screenEdgeArrows"
-        .checked=${screenEdgeArrows}
-        @change=${(event: Event) =>
-          savePageNavigation(
-            getPageNavigation().pageSlider,
-            (event.currentTarget as HTMLInputElement).checked,
-          )}
-      />
-    </label>
+        ?checked=${screenEdgeArrows}
+        @change=${(event: CustomEvent<{ checked: boolean }>) =>
+          savePageNavigation(getPageNavigation().pageSlider, event.detail.checked)}
+      ></mov-switch>
+    </div>
   `;
 }
