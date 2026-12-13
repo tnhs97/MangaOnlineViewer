@@ -21,8 +21,8 @@ export function updateViewMode(mode: ViewMode) {
       refreshSettings('zoomMode');
       refreshSettings('zoomValue');
       refreshSettings('header');
+      applyZoom();
     }
-    applyZoom();
   };
 }
 

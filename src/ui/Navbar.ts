@@ -1,14 +1,16 @@
 import { useStores } from '@nanostores/lit';
 import { html, LitElement, nothing, type PropertyValues, unsafeCSS } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
+import { guard } from 'lit/directives/guard.js';
 import { live } from 'lit/directives/live.js';
 import { repeat } from 'lit/directives/repeat.js';
 import {
-  appState,
   getAppStateValue,
   getLocaleString,
   getSettingsValue,
+  imagesState,
   locale,
+  navbarAppState,
   settings,
 } from '../core/settings.ts';
 import type { NavbarMode } from '../types/index.ts';
@@ -25,7 +27,7 @@ import {
 import styles from './styles/navbar.css?inline';
 
 @customElement('navbar-thumbnails')
-@useStores(settings, locale, appState)
+@useStores(settings, locale, navbarAppState)
 export default class Navbar extends LitElement {
   static readonly styles = unsafeCSS(styles);
 
@@ -54,6 +56,8 @@ export default class Navbar extends LitElement {
   private thumbnailStrip?: HTMLElement;
 
   private activeThumbnail?: Element;
+  private observedDock?: Element;
+  private unsubscribeImages?: () => void;
 
   // Reserve the actual dock height so the final page can scroll clear of it.
   private readonly dockObserver = new ResizeObserver(([entry]) => {
@@ -68,17 +72,30 @@ export default class Navbar extends LitElement {
   connectedCallback() {
     super.connectedCallback();
     window.addEventListener('mov-focus-goto-page', this.focusPageInput);
+    // Only re-render Navbar on image updates when thumbnails are actually open
+    this.unsubscribeImages = imagesState.listen(() => {
+      if (this.thumbnailsOpen && this.mode !== 'disabled') {
+        this.requestUpdate();
+      }
+    });
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
     this.dockObserver.disconnect();
+    this.observedDock = undefined;
+    this.unsubscribeImages?.();
+    this.unsubscribeImages = undefined;
     window.removeEventListener('mov-focus-goto-page', this.focusPageInput);
   }
 
   protected updated(changed: PropertyValues<this>) {
     const dock = this.renderRoot.querySelector('.dock');
-    if (dock) this.dockObserver.observe(dock);
+    if (dock && dock !== this.observedDock) {
+      if (this.observedDock) this.dockObserver.unobserve(this.observedDock);
+      this.dockObserver.observe(dock);
+      this.observedDock = dock;
+    }
     const strip = this.thumbnailStrip;
     const active = strip?.querySelector('[aria-current="page"]') ?? undefined;
     const positionChanged = changed.has('mode');
@@ -123,6 +140,7 @@ export default class Navbar extends LitElement {
 
   private renderThumbnails(first: number, last: number, current: number) {
     const images = getAppStateValue('images');
+    const goToPageLabel = getLocaleString('GO_TO_PAGE');
     return html`
       <div
         id="Thumbnails"
@@ -136,26 +154,37 @@ export default class Navbar extends LitElement {
           page => page,
           page => {
             const image = images?.[page];
-            const label = `${getLocaleString('GO_TO_PAGE')} ${page}`;
-            return html`
-            <button
-              class="thumbnail"
-              type="button"
-              aria-label=${label}
-              title=${label}
-              aria-current=${page === current ? 'page' : nothing}
-              @click=${() => goToPage(page)}
-            >
-              ${
-                image?.src && image.status !== 'error'
-                  ? html`<img src=${image.src} alt="" loading="lazy" />`
-                  : image?.status === 'error'
-                    ? IconPhotoOff
-                    : IconPhoto
-              }
-              <span>${page}</span>
-            </button>
-          `;
+            const isCurrent = page === current;
+            const src = image?.src;
+            const status = image?.status;
+            return guard([src, status, isCurrent, goToPageLabel], () => {
+              const label = `${goToPageLabel} ${page}`;
+              return html`
+                <button
+                  class="thumbnail"
+                  type="button"
+                  aria-label=${label}
+                  title=${label}
+                  aria-current=${isCurrent ? 'page' : nothing}
+                  @click=${() => goToPage(page)}
+                >
+                  ${
+                    src && status !== 'error'
+                      ? html`<img
+                          src=${src}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          fetchpriority="low"
+                        />`
+                      : status === 'error'
+                        ? IconPhotoOff
+                        : IconPhoto
+                  }
+                  <span>${page}</span>
+                </button>
+              `;
+            });
           },
         )}
       </div>
@@ -265,7 +294,7 @@ export default class Navbar extends LitElement {
         >
           <div
             class="reading-progress-fill"
-            style="width: ${progress}%"
+            style="transform: scaleX(${progress / 100})"
           ></div>
         </div>
       </nav>

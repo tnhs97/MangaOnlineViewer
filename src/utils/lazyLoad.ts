@@ -1,4 +1,3 @@
-import { blobToDataURL } from 'blob-util';
 import _ from 'lodash';
 import { logScript } from './tampermonkey.ts';
 import { isBase64ImageUrl, isObjectURL } from './urls.ts';
@@ -77,7 +76,7 @@ async function showElement(item: LazyItem) {
     if (!isObjectURL(value) && !isBase64ImageUrl(value) && item.fetchOptions) {
       value = await fetch(value, item.fetchOptions)
         .then(resp => resp.blob())
-        .then(blob => blobToDataURL(blob));
+        .then(blob => URL.createObjectURL(blob));
     }
     item.element.setAttribute(settings.targetAttribute, value);
   }

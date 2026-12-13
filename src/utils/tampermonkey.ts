@@ -189,12 +189,22 @@ function saveLocalSettings(value: Partial<ISettings>): string {
   return setValueGM(window.location.hostname, value);
 }
 
+let cachedBrowserParser: ReturnType<typeof Bowser.getParser> | undefined;
+let cachedPlatformType: string | undefined;
+
+function getBrowserParser() {
+  if (!cachedBrowserParser) {
+    cachedBrowserParser = Bowser.getParser(window.navigator.userAgent);
+  }
+  return cachedBrowserParser;
+}
+
 /**
  * Attempts to parse the browser name and version from the user agent string.
  * @returns {string} The browser name and version (e.g., "Chrome 108").
  */
 function getBrowser(): string {
-  const result = Bowser.getParser(window.navigator.userAgent).getBrowser();
+  const result = getBrowserParser().getBrowser();
   return `${result.name} ${result.version}`;
 }
 
@@ -211,12 +221,19 @@ function getEngine(): string {
  * @returns {Device} The device type: 'mobile', 'tablet', or 'desktop'.
  */
 const getDevice = (): Device => {
-  const parser = Bowser.getParser(window.navigator.userAgent);
-  const device = parser.getPlatformType(true);
-  if (device === 'mobile' || window.matchMedia('screen and (max-width: 600px)').matches) {
+  if (cachedPlatformType === undefined) {
+    cachedPlatformType = getBrowserParser().getPlatformType(true);
+  }
+  if (
+    cachedPlatformType === 'mobile' ||
+    window.matchMedia('screen and (max-width: 600px)').matches
+  ) {
     return 'mobile';
   }
-  if (device === 'tablet' || window.matchMedia('screen and (max-width: 992px)').matches) {
+  if (
+    cachedPlatformType === 'tablet' ||
+    window.matchMedia('screen and (max-width: 992px)').matches
+  ) {
     return 'tablet';
   }
   return 'desktop';

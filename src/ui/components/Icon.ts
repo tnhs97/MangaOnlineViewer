@@ -10,6 +10,17 @@ declare global {
   }
 }
 
+const iconKeyCache = new Map<string, string>();
+
+function getIconKey(name: string): string {
+  let key = iconKeyCache.get(name);
+  if (key === undefined) {
+    key = toPascalCase(name);
+    iconKeyCache.set(name, key);
+  }
+  return key;
+}
+
 /**
  * A lightweight, self-contained icon component for rendering inline SVGs.
  * This component looks up pre-processed SVG strings from the `icons` module
@@ -30,6 +41,7 @@ export class Icon extends LitElement {
       justify-content: center;
       vertical-align: middle;
       line-height: 1;
+      contain: layout style;
     }
     :host([hidden]) {
       display: none;
@@ -82,7 +94,7 @@ export class Icon extends LitElement {
   protected updated(changedProperties: PropertyValueMap<this>) {
     super.updated(changedProperties);
     if (changedProperties.has('name')) {
-      const key = toPascalCase(this.name);
+      const key = getIconKey(this.name);
       const styledSvg = (styledIcons as Record<string, string>)[key];
       if (styledSvg) {
         this.dispatchEvent(new CustomEvent('load', { bubbles: true, composed: true }));
@@ -95,7 +107,7 @@ export class Icon extends LitElement {
   }
 
   render() {
-    const key = toPascalCase(this.name);
+    const key = getIconKey(this.name);
     const styledSvg = (styledIcons as Record<string, string>)[key];
 
     if (!styledSvg) {

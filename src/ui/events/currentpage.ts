@@ -2,62 +2,140 @@ import _ from 'lodash';
 import {
   appState,
   getAppStateValue,
+  getPageRef,
   getSettingsValue,
   setAppStateValue,
 } from '../../core/settings.ts';
+import type { Page } from '../../types/index.ts';
+
+let cachedShadowRoot: ShadowRoot | null = null;
+
+function getViewerShadowRoot(): ShadowRoot | null {
+  if (cachedShadowRoot?.host.isConnected) return cachedShadowRoot;
+  cachedShadowRoot = document.querySelector('manga-online-viewer')?.shadowRoot ?? null;
+  return cachedShadowRoot;
+}
+
+function getPageElement(
+  index: number,
+  pages: Record<number, Page> | undefined,
+): HTMLElement | null {
+  const refImage = pages?.[index]?.ref?.value ?? getPageRef(index).value;
+  if (refImage?.isConnected) return refImage;
+  const fallback = getViewerShadowRoot()?.querySelector<HTMLElement>(`#PageImg${index}`) ?? null;
+  return fallback?.isConnected ? fallback : null;
+}
+
+function getLeadingEdge(el: HTMLElement, isHorizontal: boolean, isRTL: boolean): number {
+  const rect = el.getBoundingClientRect();
+  if (isHorizontal) {
+    return isRTL ? rect.right : rect.left;
+  }
+  return rect.top;
+}
 
 /**
  * Computes which page is currently considered "active" in the viewport.
- * The logic identifies which page's leading edge (top for vertical, left/right for horizontal)
- * has most recently passed the center of the viewport.
+ * Uses O(log N) binary search for monotonic layouts (WebComic, Vertical, Book, Manga, FluidLTR, FluidRTL)
+ * instead of reading getBoundingClientRect() on every page, falling back to linear scan only for Gallery.
  * @internal
  * @returns {number | null} The current page number, or `null` if it cannot be determined.
  */
 function computeCurrentPage(): number | null {
+  const manga = getAppStateValue('manga');
   const pages = getAppStateValue('images');
-  if (!pages) return null;
+  if (!manga && !pages) return null;
+
+  const begin = manga?.begin ?? 1;
+  const total = manga?.pages ?? 0;
+  if (total < begin) return null;
 
   const viewMode = getSettingsValue('viewMode');
   const isHorizontal = viewMode === 'FluidLTR' || viewMode === 'FluidRTL';
   const isRTL = viewMode === 'FluidRTL';
+  const viewportCenter = isHorizontal ? window.innerWidth / 2 : window.innerHeight / 2;
 
-  const viewportCenterY = window.innerHeight / 2;
-  const viewportCenterX = window.innerWidth / 2;
+  // Monotonic layouts: O(log N) binary search (~8 layout reads for 256 pages instead of 256)
+  if (viewMode !== 'Gallery') {
+    if (isRTL) {
+      // In FluidRTL, rect.right decreases monotonically as index increases.
+      // Find the smallest index whose edge <= viewportCenter (which has the largest edge <= center).
+      let lo = begin;
+      let hi = total;
+      let found = -1;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        const el = getPageElement(mid, pages);
+        if (!el) {
+          lo = mid + 1;
+          continue;
+        }
+        const edge = getLeadingEdge(el, true, true);
+        if (edge <= viewportCenter) {
+          found = mid;
+          hi = mid - 1;
+        } else {
+          lo = mid + 1;
+        }
+      }
+      return found === -1 ? begin : found;
+    }
 
-  let best: { index: number; edge: number } | null = null;
-
-  const liveShadow = document.querySelector('manga-online-viewer')?.shadowRoot;
-
-  for (const index in pages) {
-    const refImage = pages[index].ref?.value;
-    const image = refImage?.isConnected
-      ? refImage
-      : liveShadow?.querySelector<HTMLElement>(`#PageImg${index}`);
-    if (!image?.isConnected) continue;
-    const rect = image?.getBoundingClientRect();
-    let edge: number;
-    if (isHorizontal) {
-      if (isRTL) {
-        edge = rect.right;
+    // In WebComic, Vertical, Book, Manga, FluidLTR: edge is non-decreasing with index.
+    // Find the largest index whose edge <= viewportCenter.
+    let lo = begin;
+    let hi = total;
+    let found = -1;
+    let foundEdge = -Infinity;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      const el = getPageElement(mid, pages);
+      if (!el) {
+        hi = mid - 1;
+        continue;
+      }
+      const edge = getLeadingEdge(el, isHorizontal, false);
+      if (edge <= viewportCenter) {
+        found = mid;
+        foundEdge = edge;
+        lo = mid + 1;
       } else {
-        edge = rect.left;
+        hi = mid - 1;
       }
-    } else {
-      edge = rect.top;
     }
-    const passed = isHorizontal ? edge <= viewportCenterX : edge <= viewportCenterY;
-    if (passed) {
+
+    if (found === -1) return begin;
+
+    // In Book/Manga 2-column rows, two adjacent pages share the same top edge; match the first page of the row.
+    if (viewMode === 'Book' || viewMode === 'Manga') {
+      while (found > begin) {
+        const prevEl = getPageElement(found - 1, pages);
+        if (!prevEl) break;
+        if (Math.abs(getLeadingEdge(prevEl, false, false) - foundEdge) <= 0.5) {
+          found -= 1;
+        } else {
+          break;
+        }
+      }
+    }
+
+    return found;
+  }
+
+  // Gallery (wrapped multi-column flex): linear scan
+  let best: { index: number; edge: number } | null = null;
+  for (let index = begin; index <= total; index++) {
+    const image = getPageElement(index, pages);
+    if (!image) continue;
+    const edge = getLeadingEdge(image, false, false);
+    if (edge <= viewportCenter) {
       if (!best || edge > best.edge) {
-        best = { index: parseInt(index, 10), edge };
+        best = { index, edge };
       }
     }
   }
 
-  if (!best) {
-    return getAppStateValue('manga')?.begin ?? 1;
-  }
-
-  return best.index;
+  return best ? best.index : begin;
 }
 
 /**
@@ -90,7 +168,10 @@ appState.listen((value, _oldValue, changedKey) => {
   }
 });
 
+let rafScheduled = false;
+
 function updateCurrentPage() {
+  rafScheduled = false;
   if (getAppStateValue('scrollToPage') !== undefined) return;
   const page = computeCurrentPage();
   if (page == null) return;
@@ -105,14 +186,17 @@ function updateCurrentPage() {
  */
 function attachListeners() {
   const handler = _.throttle(() => {
-    requestAnimationFrame(updateCurrentPage);
+    if (!rafScheduled) {
+      rafScheduled = true;
+      requestAnimationFrame(updateCurrentPage);
+    }
   }, 100);
 
-  window.addEventListener('scroll', handler, { passive: true } as AddEventListenerOptions);
-  window.addEventListener('resize', handler);
+  window.addEventListener('scroll', handler, { passive: true });
+  window.addEventListener('resize', handler, { passive: true });
   getAppStateValue('chapter').value?.addEventListener('scroll', handler, {
     passive: true,
-  } as AddEventListenerOptions);
+  });
 
   requestAnimationFrame(updateCurrentPage);
 }
@@ -123,7 +207,7 @@ function attachListeners() {
  */
 export default function trackCurrentPage() {
   if (!getAppStateValue('chapter').value) {
-    setTimeout(trackCurrentPage, 50);
+    requestAnimationFrame(trackCurrentPage);
     return;
   }
   attachListeners();

@@ -6,7 +6,7 @@
 // @supportURL    https://github.com/tnhs97/MangaOnlineViewer/issues
 // @namespace     https://github.com/TagoDR
 // @description   Shows all pages at once in online view for these sites: AkumaMoe, BestPornComix, DoujinMoeNM, Dragon Translation, 8Muses.com, 8Muses.io, ExHentai, e-Hentai, FSIComics, FreeAdultComix, GNTAI.net, HDoujin, Hentai2Read, HentaiEra, HentaiForce, HentaiFox, HentaiHand, nHentai.com, HentaIHere, HentaiNexus, HenTalk, Hitomi, Imhentai, KingComix, Chochox, Comics18, Luscious, MultPorn, MyHentaiGallery, nHentai.net, nHentai.to, nHentai.xxx, 9Hentai, PornComicsHD, Pururin, SchaleNetwork, Simply-Hentai, TMOHentai, 3Hentai, HentaiVox, Tsumino, vermangasporno, vercomicsporno, wnacg, XlecxOne, xyzcomics, Yabai, Madara WordPress Plugin, AllPornComic, Manytoon, Manga District
-// @version       2026.12.05.build-0926
+// @version       2026.12.13.build-1414
 // @license       MIT
 // @icon          https://cdn-icons-png.flaticon.com/32/9824/9824312.png
 // @run-at        document-end
@@ -403,12 +403,18 @@
 	function saveLocalSettings(value) {
 		return setValueGM(window.location.hostname, value);
 	}
+	var cachedBrowserParser;
+	var cachedPlatformType;
+	function getBrowserParser() {
+		if (!cachedBrowserParser) cachedBrowserParser = bowser.getParser(window.navigator.userAgent);
+		return cachedBrowserParser;
+	}
 	/**
 	* Attempts to parse the browser name and version from the user agent string.
 	* @returns {string} The browser name and version (e.g., "Chrome 108").
 	*/
 	function getBrowser() {
-		const result = bowser.getParser(window.navigator.userAgent).getBrowser();
+		const result = getBrowserParser().getBrowser();
 		return `${result.name} ${result.version}`;
 	}
 	/**
@@ -423,9 +429,9 @@
 	* @returns {Device} The device type: 'mobile', 'tablet', or 'desktop'.
 	*/
 	var getDevice = () => {
-		const device = bowser.getParser(window.navigator.userAgent).getPlatformType(true);
-		if (device === "mobile" || window.matchMedia("screen and (max-width: 600px)").matches) return "mobile";
-		if (device === "tablet" || window.matchMedia("screen and (max-width: 992px)").matches) return "tablet";
+		if (cachedPlatformType === void 0) cachedPlatformType = getBrowserParser().getPlatformType(true);
+		if (cachedPlatformType === "mobile" || window.matchMedia("screen and (max-width: 600px)").matches) return "mobile";
+		if (cachedPlatformType === "tablet" || window.matchMedia("screen and (max-width: 992px)").matches) return "tablet";
 		return "desktop";
 	};
 	/**
@@ -490,6 +496,7 @@
 	* @returns {Promise<boolean>} A promise that resolves to `true` when the function returns a truthy value.
 	*/
 	function waitForFunc(fn, timer = 250) {
+		if (fn()) return Promise.resolve(true);
 		return new Promise((resolve) => {
 			const intervalId = setInterval(() => {
 				if (fn()) {
@@ -586,10 +593,15 @@
 	* @returns {Promise<T>} A promise that resolves with the result of the input promise, or rejects if it times out.
 	*/
 	async function waitWithTimeout(promise, timeout = 5e3) {
+		let timerId;
 		const timeoutPromise = new Promise((_, reject) => {
-			setTimeout(() => reject(/* @__PURE__ */ new Error(`Timeout after ${timeout} ms`)), timeout);
+			timerId = setTimeout(() => reject(/* @__PURE__ */ new Error(`Timeout after ${timeout} ms`)), timeout);
 		});
-		return Promise.race([promise, timeoutPromise]);
+		try {
+			return await Promise.race([promise, timeoutPromise]);
+		} finally {
+			if (timerId !== void 0) clearTimeout(timerId);
+		}
 	}
 	//#endregion
 	//#region src/utils/bruteforce.ts
@@ -2113,9 +2125,9 @@
 	* SPDX-License-Identifier: BSD-3-Clause
 	*/
 	var t$5 = globalThis;
-	var i$6 = (t) => t;
+	var i$7 = (t) => t;
 	var s$4 = t$5.trustedTypes;
-	var e$9 = s$4 ? s$4.createPolicy("lit-html", { createHTML: (t) => t }) : void 0;
+	var e$10 = s$4 ? s$4.createPolicy("lit-html", { createHTML: (t) => t }) : void 0;
 	var h$4 = "$lit$";
 	var o$11 = `lit$${Math.random().toFixed(9).slice(2)}$`;
 	var n$7 = "?" + o$11;
@@ -2145,7 +2157,7 @@
 	var P = l$3.createTreeWalker(l$3, 129);
 	function V(t, i) {
 		if (!u$3(t) || !t.hasOwnProperty("raw")) throw Error("invalid template strings array");
-		return void 0 !== e$9 ? e$9.createHTML(i) : i;
+		return void 0 !== e$10 ? e$10.createHTML(i) : i;
 	}
 	var N = (t, i) => {
 		const s = t.length - 1, e = [];
@@ -2299,8 +2311,8 @@
 		}
 		_$AR(t = this._$AA.nextSibling, s) {
 			for (this._$AP?.(!1, !0, s); t !== this._$AB;) {
-				const s = i$6(t).nextSibling;
-				i$6(t).remove(), t = s;
+				const s = i$7(t).nextSibling;
+				i$7(t).remove(), t = s;
 			}
 		}
 		setConnected(t) {
@@ -2398,7 +2410,7 @@
 			e._$litPart$ = h = new k(i.insertBefore(c$5(), t), t, void 0, s ?? {});
 		}
 		return h._$AI(t), h;
-	}, { I: t$4 } = j$1, i$5 = (o) => o, r$6 = (o) => void 0 === o.strings, s$3 = () => document.createComment(""), v = (o, n, e) => {
+	}, { I: t$4 } = j$1, i$6 = (o) => o, r$6 = (o) => void 0 === o.strings, s$3 = () => document.createComment(""), v = (o, n, e) => {
 		/**
 		* @license
 		* Copyright 2020 Google LLC
@@ -2415,8 +2427,8 @@
 			if (t !== d || c) {
 				let o = e._$AA;
 				for (; o !== t;) {
-					const t = i$5(o).nextSibling;
-					i$5(l).insertBefore(o, d), o = t;
+					const t = i$6(o).nextSibling;
+					i$6(l).insertBefore(o, d), o = t;
 				}
 			}
 		}
@@ -2439,11 +2451,11 @@
 		EVENT: 5,
 		ELEMENT: 6
 	};
-	var e$7 = (t) => (...e) => ({
+	var e$8 = (t) => (...e) => ({
 		_$litDirective$: t,
 		values: e
 	});
-	var i$4 = class {
+	var i$5 = class {
 		constructor(t) {}
 		get _$AU() {
 			return this._$AM._$AU;
@@ -2497,7 +2509,7 @@
 	var c$3 = (i) => {
 		i.type == t$3.CHILD && (i._$AP ??= n$5, i._$AQ ??= h$2);
 	};
-	var f$1 = class extends i$4 {
+	var f$1 = class extends i$5 {
 		constructor() {
 			super(...arguments), this._$AN = void 0;
 		}
@@ -2523,10 +2535,10 @@
 	* @license
 	* Copyright 2020 Google LLC
 	* SPDX-License-Identifier: BSD-3-Clause
-	*/ var e$6 = () => new h$1();
+	*/ var e$7 = () => new h$1();
 	var h$1 = class {};
 	var o$9 = /* @__PURE__ */ new WeakMap();
-	var n$4 = e$7(class extends f$1 {
+	var n$4 = e$8(class extends f$1 {
 		render(i) {
 			return A;
 		}
@@ -3450,7 +3462,7 @@
 	* SPDX-License-Identifier: BSD-3-Clause
 	*/
 	var t$2 = globalThis;
-	var e$5 = t$2.ShadowRoot && (void 0 === t$2.ShadyCSS || t$2.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype;
+	var e$6 = t$2.ShadowRoot && (void 0 === t$2.ShadyCSS || t$2.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype;
 	var s$1 = Symbol();
 	var o$8 = /* @__PURE__ */ new WeakMap();
 	var n$3 = class {
@@ -3461,7 +3473,7 @@
 		get styleSheet() {
 			let t = this.o;
 			const s = this.t;
-			if (e$5 && void 0 === t) {
+			if (e$6 && void 0 === t) {
 				const e = void 0 !== s && 1 === s.length;
 				e && (t = o$8.get(s)), void 0 === t && ((this.o = t = new CSSStyleSheet()).replaceSync(this.cssText), e && o$8.set(s, t));
 			}
@@ -3472,7 +3484,7 @@
 		}
 	};
 	var r$4 = (t) => new n$3("string" == typeof t ? t : t + "", void 0, s$1);
-	var i$3 = (t, ...e) => {
+	var i$4 = (t, ...e) => {
 		return new n$3(1 === t.length ? t[0] : e.reduce((e, s, o) => e + ((t) => {
 			if (!0 === t._$cssResult$) return t.cssText;
 			if ("number" == typeof t) return t;
@@ -3480,13 +3492,13 @@
 		})(s) + t[o + 1], t[0]), t, s$1);
 	};
 	var S = (s, o) => {
-		if (e$5) s.adoptedStyleSheets = o.map((t) => t instanceof CSSStyleSheet ? t : t.styleSheet);
+		if (e$6) s.adoptedStyleSheets = o.map((t) => t instanceof CSSStyleSheet ? t : t.styleSheet);
 		else for (const e of o) {
 			const o = document.createElement("style"), n = t$2.litNonce;
 			void 0 !== n && o.setAttribute("nonce", n), o.textContent = e.cssText, s.appendChild(o);
 		}
 	};
-	var c$2 = e$5 ? (t) => t : (t) => t instanceof CSSStyleSheet ? ((t) => {
+	var c$2 = e$6 ? (t) => t : (t) => t instanceof CSSStyleSheet ? ((t) => {
 		let e = "";
 		for (const s of t.cssRules) e += s.cssText;
 		return r$4(e);
@@ -3497,7 +3509,7 @@
 	* @license
 	* Copyright 2017 Google LLC
 	* SPDX-License-Identifier: BSD-3-Clause
-	*/ var { is: i$2, defineProperty: e$4, getOwnPropertyDescriptor: h, getOwnPropertyNames: r$3, getOwnPropertySymbols: o$7, getPrototypeOf: n$2 } = Object, a = globalThis, c$1 = a.trustedTypes, l$1 = c$1 ? c$1.emptyScript : "", p = a.reactiveElementPolyfillSupport, d = (t, s) => t, u$1 = {
+	*/ var { is: i$3, defineProperty: e$5, getOwnPropertyDescriptor: h, getOwnPropertyNames: r$3, getOwnPropertySymbols: o$7, getPrototypeOf: n$2 } = Object, a = globalThis, c$1 = a.trustedTypes, l$1 = c$1 ? c$1.emptyScript : "", p = a.reactiveElementPolyfillSupport, d = (t, s) => t, u$1 = {
 		toAttribute(t, s) {
 			switch (s) {
 				case Boolean:
@@ -3526,7 +3538,7 @@
 			}
 			return i;
 		}
-	}, f = (t, s) => !i$2(t, s), b = {
+	}, f = (t, s) => !i$3(t, s), b = {
 		attribute: !0,
 		type: String,
 		converter: u$1,
@@ -3545,7 +3557,7 @@
 		static createProperty(t, s = b) {
 			if (s.state && (s.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(t) && ((s = Object.create(s)).wrapped = !0), this.elementProperties.set(t, s), !s.noAccessor) {
 				const i = Symbol(), h = this.getPropertyDescriptor(t, i, s);
-				void 0 !== h && e$4(this.prototype, t, h);
+				void 0 !== h && e$5(this.prototype, t, h);
 			}
 		}
 		static getPropertyDescriptor(t, s, i) {
@@ -3728,7 +3740,7 @@
 	* Copyright 2017 Google LLC
 	* SPDX-License-Identifier: BSD-3-Clause
 	*/ var s = globalThis;
-	var i$1 = class extends y {
+	var i$2 = class extends y {
 		constructor() {
 			super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
 		}
@@ -3750,9 +3762,9 @@
 			return E;
 		}
 	};
-	i$1._$litElement$ = !0, i$1["finalized"] = !0, s.litElementHydrateSupport?.({ LitElement: i$1 });
+	i$2._$litElement$ = !0, i$2["finalized"] = !0, s.litElementHydrateSupport?.({ LitElement: i$2 });
 	var o$6 = s.litElementPolyfillSupport;
-	o$6?.({ LitElement: i$1 });
+	o$6?.({ LitElement: i$2 });
 	(s.litElementVersions ??= []).push("4.2.2");
 	//#endregion
 	//#region node_modules/@lit/reactive-element/decorators/custom-element.js
@@ -3829,14 +3841,14 @@
 	* Copyright 2017 Google LLC
 	* SPDX-License-Identifier: BSD-3-Clause
 	*/
-	var e$3 = (e, t, c) => (c.configurable = !0, c.enumerable = !0, Reflect.decorate && "object" != typeof t && Object.defineProperty(e, t, c), c);
+	var e$4 = (e, t, c) => (c.configurable = !0, c.enumerable = !0, Reflect.decorate && "object" != typeof t && Object.defineProperty(e, t, c), c);
 	//#endregion
 	//#region node_modules/@lit/reactive-element/decorators/query.js
 	/**
 	* @license
 	* Copyright 2017 Google LLC
 	* SPDX-License-Identifier: BSD-3-Clause
-	*/ function e$2(e, r) {
+	*/ function e$3(e, r) {
 		return (n, s, i) => {
 			const o = (t) => t.renderRoot?.querySelector(e) ?? null;
 			if (r) {
@@ -3851,12 +3863,12 @@
 						}
 					};
 				})();
-				return e$3(n, s, { get() {
+				return e$4(n, s, { get() {
 					let t = e.call(this);
 					return void 0 === t && (t = o(this), (null !== t || this.hasUpdated) && r.call(this, t)), t;
 				} });
 			}
-			return e$3(n, s, { get() {
+			return e$4(n, s, { get() {
 				return o(this);
 			} });
 		};
@@ -3867,7 +3879,7 @@
 	* @license
 	* Copyright 2018 Google LLC
 	* SPDX-License-Identifier: BSD-3-Clause
-	*/ var e$1 = e$7(class extends i$4 {
+	*/ var e$2 = e$8(class extends i$5 {
 		constructor(t) {
 			if (super(t), t.type !== t$3.ATTRIBUTE || "class" !== t.name || t.strings?.length > 2) throw Error("`classMap()` can only be used in the `class` attribute and must be the only part in the attribute.");
 		}
@@ -3895,7 +3907,7 @@
 	* @license
 	* Copyright 2017 Google LLC
 	* SPDX-License-Identifier: BSD-3-Clause
-	*/ var e = class extends i$4 {
+	*/ var e$1 = class extends i$5 {
 		constructor(i) {
 			if (super(i), this.it = A, i.type !== t$3.CHILD) throw Error(this.constructor.directiveName + "() can only be used in child bindings");
 		}
@@ -3913,17 +3925,17 @@
 			};
 		}
 	};
-	e.directiveName = "unsafeHTML", e.resultType = 1;
-	var o$4 = e$7(e);
+	e$1.directiveName = "unsafeHTML", e$1.resultType = 1;
+	var o$4 = e$8(e$1);
 	//#endregion
 	//#region node_modules/lit-html/directives/unsafe-svg.js
 	/**
 	* @license
 	* Copyright 2017 Google LLC
 	* SPDX-License-Identifier: BSD-3-Clause
-	*/ var t = class extends e {};
+	*/ var t = class extends e$1 {};
 	t.directiveName = "unsafeSVG", t.resultType = 2;
-	var o$3 = e$7(t);
+	var o$3 = e$8(t);
 	//#endregion
 	//#region src/utils/format.ts
 	/**
@@ -4524,7 +4536,16 @@
 	}
 	//#endregion
 	//#region src/ui/components/Icon.ts
-	var Icon = class Icon extends i$1 {
+	var iconKeyCache = /* @__PURE__ */ new Map();
+	function getIconKey(name) {
+		let key = iconKeyCache.get(name);
+		if (key === void 0) {
+			key = toPascalCase(name);
+			iconKeyCache.set(name, key);
+		}
+		return key;
+	}
+	var Icon = class Icon extends i$2 {
 		constructor(..._args) {
 			super(..._args);
 			this.name = "";
@@ -4534,7 +4555,7 @@
 			this.size = "";
 		}
 		static {
-			this.styles = i$3`
+			this.styles = i$4`
     :host {
       --mov-icon-size: 1rem;
       display: inline-flex;
@@ -4542,6 +4563,7 @@
       justify-content: center;
       vertical-align: middle;
       line-height: 1;
+      contain: layout style;
     }
     :host([hidden]) {
       display: none;
@@ -4557,7 +4579,7 @@
 		updated(changedProperties) {
 			super.updated(changedProperties);
 			if (changedProperties.has("name")) {
-				if (StyledIcons_exports[toPascalCase(this.name)]) {
+				if (StyledIcons_exports[getIconKey(this.name)]) {
 					this.dispatchEvent(new CustomEvent("load", {
 						bubbles: true,
 						composed: true
@@ -4579,7 +4601,7 @@
 			}
 		}
 		render() {
-			const styledSvg = StyledIcons_exports[toPascalCase(this.name)];
+			const styledSvg = StyledIcons_exports[getIconKey(this.name)];
 			if (!styledSvg) return A;
 			const style = this.size ? `--mov-icon-size: ${this.size};` : "";
 			return b$1`<span
@@ -4603,24 +4625,6 @@
 	__decorate([n$1({ type: String })], Icon.prototype, "label", void 0);
 	__decorate([n$1({ type: String })], Icon.prototype, "size", void 0);
 	Icon = __decorate([t$1("mov-icon")], Icon);
-	//#endregion
-	//#region src/utils/code-tag.ts
-	/**
-	* A simple template literal tag that concatenates the template strings and expressions.
-	* This function is the base for the `html` and `css` tags and does not perform any special processing.
-	* @internal
-	* @param {TemplateStringsArray} raw - The static parts of the template literal.
-	* @param {...unknown} keys - The dynamic expressions embedded in the template literal.
-	* @returns {string} The concatenated string.
-	*/
-	var concatenateTemplateLiteralTag = (raw, ...keys) => keys.length === 0 ? raw[0] : String.raw({ raw }, ...keys);
-	/**
-	* A template literal tag used to identify HTML strings.
-	* This allows IDEs and tools like Prettier to apply proper syntax highlighting and formatting.
-	* @example
-	* const myHtml = html`<div>Hello, World!</div>`;
-	*/
-	var html = concatenateTemplateLiteralTag;
 	//#endregion
 	//#region src/utils/css.ts
 	/**
@@ -4661,25 +4665,12 @@
 		removeStyleSheet(id);
 		appendStyleSheet(id, content);
 	}
-	/**
-	* Wraps a string of CSS in a <style> tag for embedding directly into a Lit-HTML template.
-	* @param {string} id - The ID for the style tag.
-	* @param {string} css - The CSS text to wrap.
-	* @returns A Lit-HTML template containing the style tag.
-	*/
-	function wrapStyle(id, css) {
-		return html`
-    <style id="${id}">
-      ${css}
-    </style>
-  `;
-	}
 	//#endregion
 	//#region src/ui/styles/toast.css?inline
 	var toast_default = ".mov-toast-stack {\r\n  position: fixed;\r\n  z-index: 2000;\r\n  width: 350px;\r\n  max-width: 100vw;\r\n  max-height: 100vh;\r\n  padding: 1rem;\r\n  display: flex;\r\n  flex-direction: column;\r\n  gap: 0.5rem;\r\n  pointer-events: none;\r\n  overflow: hidden;\r\n}\r\n\r\n/* Placements */\r\n.mov-toast-stack-top-start {\r\n  top: 0;\r\n  left: 0;\r\n}\r\n.mov-toast-stack-top-center {\r\n  top: 0;\r\n  left: 50%;\r\n  transform: translateX(-50%);\r\n  align-items: center;\r\n}\r\n.mov-toast-stack-top-end {\r\n  top: 0;\r\n  right: 0;\r\n}\r\n.mov-toast-stack-bottom-start {\r\n  bottom: 0;\r\n  left: 0;\r\n  flex-direction: column-reverse;\r\n}\r\n.mov-toast-stack-bottom-center {\r\n  bottom: 0;\r\n  left: 50%;\r\n  transform: translateX(-50%);\r\n  align-items: center;\r\n  flex-direction: column-reverse;\r\n}\r\n.mov-toast-stack-bottom-end {\r\n  bottom: 0;\r\n  right: 0;\r\n  flex-direction: column-reverse;\r\n}\r\n\r\n:host {\r\n  display: block;\r\n  width: 100%;\r\n}\r\n\r\n.mov-toast {\r\n  pointer-events: auto;\r\n  display: flex;\r\n  flex-direction: column;\r\n  background-color: var(--theme-background-color);\r\n  color: var(--theme-text-color);\r\n  border: 1px solid var(--theme-border-color);\r\n  border-radius: 0.5rem;\r\n  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);\r\n  overflow: hidden;\r\n  transition:\r\n    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),\r\n    opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1),\r\n    visibility 0.3s cubic-bezier(0.4, 0, 0.2, 1);\r\n  opacity: 0;\r\n  visibility: hidden;\r\n  width: 100%;\r\n}\r\n\r\n/* Animation directions based on placement property */\r\n:host([placement$=\"-end\"]) .mov-toast {\r\n  transform: translateX(110%);\r\n}\r\n\r\n:host([placement$=\"-start\"]) .mov-toast {\r\n  transform: translateX(-110%);\r\n}\r\n\r\n:host([placement=\"top-center\"]) .mov-toast {\r\n  transform: translateY(-110%);\r\n}\r\n\r\n:host([placement=\"bottom-center\"]) .mov-toast {\r\n  transform: translateY(110%);\r\n}\r\n\r\n:host([open]) .mov-toast {\r\n  transform: translate(0, 0);\r\n  opacity: 1;\r\n  visibility: visible;\r\n}\r\n\r\n.mov-toast-body {\r\n  display: flex;\r\n  padding: 0.75rem 1rem;\r\n  gap: 0.75rem;\r\n  align-items: flex-start;\r\n}\r\n\r\n.mov-toast-icon {\r\n  flex-shrink: 0;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  font-size: 20px;\r\n  margin-top: 0.125rem;\r\n}\r\n\r\n.mov-toast-icon mov-icon {\r\n  --mov-icon-size: 1.25rem;\r\n}\r\n\r\n.mov-toast-content {\r\n  flex-grow: 1;\r\n  display: flex;\r\n  flex-direction: column;\r\n  gap: 0.125rem;\r\n}\r\n\r\n.mov-toast-title {\r\n  font-weight: 600;\r\n  font-size: 14px;\r\n  line-height: 1.25;\r\n}\r\n\r\n.mov-toast-description {\r\n  font-size: 13px;\r\n  opacity: 0.8;\r\n  line-height: 1.4;\r\n}\r\n\r\n.mov-toast-close {\r\n  flex-shrink: 0;\r\n  background: none;\r\n  border: none;\r\n  cursor: pointer;\r\n  padding: 0.25rem;\r\n  color: inherit;\r\n  opacity: 0.5;\r\n  transition: opacity 0.2s;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  margin-right: -0.25rem;\r\n}\r\n\r\n.mov-toast-close:hover {\r\n  opacity: 1;\r\n}\r\n\r\n/* Variants */\r\n.mov-toast-variant-primary .mov-toast-icon {\r\n  color: var(--mov-color-fill-loud);\r\n}\r\n.mov-toast-variant-success .mov-toast-icon {\r\n  color: #28a745;\r\n}\r\n.mov-toast-variant-warning .mov-toast-icon {\r\n  color: #ffc107;\r\n}\r\n.mov-toast-variant-danger .mov-toast-icon {\r\n  color: #dc3545;\r\n}\r\n.mov-toast-variant-neutral .mov-toast-icon {\r\n  color: var(--theme-text-color);\r\n}\r\n\r\n.mov-toast-variant-primary {\r\n  border-left: 4px solid var(--mov-color-fill-loud);\r\n}\r\n.mov-toast-variant-success {\r\n  border-left: 4px solid #28a745;\r\n}\r\n.mov-toast-variant-warning {\r\n  border-left: 4px solid #ffc107;\r\n}\r\n.mov-toast-variant-danger {\r\n  border-left: 4px solid #dc3545;\r\n}\r\n.mov-toast-variant-neutral {\r\n  border-left: 4px solid var(--theme-border-color);\r\n}\r\n";
 	//#endregion
 	//#region src/ui/components/Toast.ts
-	var Toast = class Toast extends i$1 {
+	var Toast = class Toast extends i$2 {
 		constructor(..._args) {
 			super(..._args);
 			this.open = false;
@@ -4749,7 +4740,7 @@
 			return b$1`
       <div
         part="base"
-        class=${e$1({
+        class=${e$2({
 				"mov-toast": true,
 				[`mov-toast-variant-${this.variant}`]: true
 			})}
@@ -5102,11 +5093,12 @@
 		keybinds: globalSettings.keybinds,
 		bookmarks: globalSettings.bookmarks
 	} : globalSettings);
+	var localesById = new Map(locales.map((l) => [l.ID, l]));
 	/**
 	* A computed store that provides the currently selected locale object based on the `locale` setting.
 	* @type {import('nanostores').ComputedStore<ILocale>}
 	*/
-	var locale = /* @__PURE__ */ computed(settings, (current) => locales.find((l) => l.ID === current.locale) ?? locales[1]);
+	var locale = /* @__PURE__ */ computed(settings, (current) => localesById.get(current.locale) ?? locales[1]);
 	/**
 	* Computes the effective device type based on the `deviceMode` setting.
 	* If the setting is 'auto', the device is detected automatically; otherwise, the forced value is used.
@@ -5124,13 +5116,79 @@
 	*/
 	var appState = /* @__PURE__ */ map({
 		autoScroll: false,
-		chapter: e$6(),
+		chapter: e$7(),
 		currentPage: 0,
 		device: getEffectiveDevice(),
 		manga: void 0,
 		panel: "none",
 		scrollToPage: void 0
 	});
+	/**
+	* Fine-grained reactive signals derived from `appState` so UI components only re-render
+	* when the state slices they actually read change (e.g., scrolling won't re-render `App`,
+	* `Header`, or drawers, and image loading won't re-render `Header` or closed drawers).
+	*/
+	var appRenderState = /* @__PURE__ */ atom(0);
+	var headerAppState = /* @__PURE__ */ atom(0);
+	var panelAppState = /* @__PURE__ */ atom(0);
+	var navbarAppState = /* @__PURE__ */ atom(0);
+	var imagesState = /* @__PURE__ */ atom(void 0);
+	appState.listen((value, _oldValue, changedKey) => {
+		switch (changedKey) {
+			case "manga":
+				appRenderState.set(appRenderState.get() + 1);
+				headerAppState.set(headerAppState.get() + 1);
+				navbarAppState.set(navbarAppState.get() + 1);
+				break;
+			case "images":
+				imagesState.set(value.images);
+				appRenderState.set(appRenderState.get() + 1);
+				break;
+			case "device":
+				appRenderState.set(appRenderState.get() + 1);
+				headerAppState.set(headerAppState.get() + 1);
+				panelAppState.set(panelAppState.get() + 1);
+				break;
+			case "dialog":
+				appRenderState.set(appRenderState.get() + 1);
+				break;
+			case "autoScroll":
+			case "download":
+				headerAppState.set(headerAppState.get() + 1);
+				break;
+			case "panel":
+				panelAppState.set(panelAppState.get() + 1);
+				break;
+			case "currentPage": navbarAppState.set(navbarAppState.get() + 1);
+		}
+	});
+	/**
+	* Resolves immediately when `appState.manga` is defined, avoiding interval polling overhead.
+	*/
+	function waitForManga() {
+		const existing = appState.get().manga;
+		if (existing !== void 0) return Promise.resolve(existing);
+		return new Promise((resolve) => {
+			const unbind = appState.listen((value, _oldValue, changedKey) => {
+				if (changedKey === "manga" && value.manga !== void 0) {
+					unbind();
+					resolve(value.manga);
+				}
+			});
+		});
+	}
+	var pageRefs = /* @__PURE__ */ new Map();
+	/**
+	* Returns a stable Lit `Ref` for a given page index without mutating reactive state during render.
+	*/
+	function getPageRef(index) {
+		let pageRef = pageRefs.get(index);
+		if (!pageRef) {
+			pageRef = e$7();
+			pageRefs.set(index, pageRef);
+		}
+		return pageRef;
+	}
 	/**
 	* Refreshes the reactive `settings` store with the latest values from the raw settings objects.
 	* Call this after a change is made to `globalSettings` or `localSettings` to propagate the change.
@@ -5237,6 +5295,58 @@
 	function getAppStateValue(key) {
 		return appState.get()[key];
 	}
+	var REFERENCE_EQUALITY_APP_KEYS = /* @__PURE__ */ new Set([
+		"images",
+		"manga",
+		"dialog",
+		"chapter"
+	]);
+	var pendingImagePatches = null;
+	var imageFlushScheduled = false;
+	function applyPagePatch(current, patch, index) {
+		const baseRef = current?.ref ?? getPageRef(index);
+		let changed = current === void 0 || current.ref !== baseRef;
+		if (!changed && current) for (const k in patch) {
+			const key = k;
+			if (!Object.is(current[key], patch[key])) {
+				changed = true;
+				break;
+			}
+		}
+		if (!changed) return null;
+		return {
+			ref: baseRef,
+			...current,
+			...patch
+		};
+	}
+	/**
+	* Flushes any microtask-queued image updates into `appState.images` in a single atomic write.
+	*/
+	function flushPendingImageChanges() {
+		imageFlushScheduled = false;
+		if (!pendingImagePatches || pendingImagePatches.size === 0) return;
+		const patches = pendingImagePatches;
+		pendingImagePatches = null;
+		const currentImages = appState.get().images;
+		let nextImages = null;
+		for (const [index, fns] of patches) {
+			let page = (nextImages ?? currentImages)?.[index];
+			let pageChanged = false;
+			for (const fn of fns) {
+				const updated = applyPagePatch(page, fn(page ?? {}), index);
+				if (updated) {
+					page = updated;
+					pageChanged = true;
+				}
+			}
+			if (pageChanged && page) {
+				if (!nextImages) nextImages = { ...currentImages };
+				nextImages[index] = page;
+			}
+		}
+		if (nextImages) appState.setKey("images", nextImages);
+	}
 	/**
 	* Sets a value in the reactive `appState` store.
 	* @template K
@@ -5244,8 +5354,13 @@
 	* @param {IApp[K]} value - The new value.
 	*/
 	function setAppStateValue(key, value) {
+		if (key === "images") {
+			pendingImagePatches = null;
+			imageFlushScheduled = false;
+		}
 		const current = appState.get()[key];
-		if (_.isEqual(current, value)) return;
+		if (Object.is(current, value)) return;
+		if (!REFERENCE_EQUALITY_APP_KEYS.has(key) && _.isEqual(current, value)) return;
 		appState.setKey(key, value);
 	}
 	/**
@@ -5255,26 +5370,47 @@
 	* @param {(value: IApp[K]) => IApp[K]} fn - The function to change the value.
 	*/
 	function changeAppStateValue(key, fn) {
+		if (key === "images") flushPendingImageChanges();
 		const oldVal = appState.get()[key];
 		const newVal = fn(oldVal);
-		if (_.isEqual(oldVal, newVal)) return;
+		if (Object.is(oldVal, newVal)) return;
+		if (!REFERENCE_EQUALITY_APP_KEYS.has(key) && _.isEqual(oldVal, newVal)) return;
 		appState.setKey(key, newVal);
 	}
 	/**
 	* Updates a specific image's data within the `appState.images` object.
-	* This is useful for updating properties of a single image (e.g., its loaded status, dimensions).
+	* Uses shallow field comparison instead of recursive deep equality to avoid O(N^2) overhead.
 	*
 	* @param {number} index - The index of the image to update.
 	* @param {(value: Page) => Page} fn - A function that receives the current image data and returns the updated image data.
 	*/
 	function changeImage(index, fn) {
-		changeAppStateValue("images", (images) => ({
-			...images,
-			[index]: {
-				...images?.[index],
-				...fn(images?.[index] ?? {})
-			}
-		}));
+		flushPendingImageChanges();
+		const currentImages = appState.get().images;
+		const current = currentImages?.[index];
+		const updated = applyPagePatch(current, fn(current ?? {}), index);
+		if (!updated) return;
+		appState.setKey("images", {
+			...currentImages,
+			[index]: updated
+		});
+	}
+	/**
+	* Coalesces rapid image state updates (e.g., concurrent fetches or batch image loads)
+	* into a single store update per microtask, avoiding redundant full-list renders.
+	*/
+	function queueImageChange(index, fn) {
+		if (!pendingImagePatches) pendingImagePatches = /* @__PURE__ */ new Map();
+		let list = pendingImagePatches.get(index);
+		if (!list) {
+			list = [];
+			pendingImagePatches.set(index, list);
+		}
+		list.push(fn);
+		if (!imageFlushScheduled) {
+			imageFlushScheduled = true;
+			queueMicrotask(flushPendingImageChanges);
+		}
 	}
 	/**
 	* Gets a translated string from the current locale.
@@ -5282,7 +5418,7 @@
 	* @returns {string} The translated string, or a placeholder if not found.
 	*/
 	function getLocaleString(name) {
-		const currentLocale = locales.find((l) => l.ID === getSettingsValue("locale")) ?? locales[1];
+		const currentLocale = locale.get();
 		if (isKey(currentLocale, name)) return currentLocale?.[name] ?? locales[1]?.[name];
 		return `##MISSING_STRING_${name}##`;
 	}
@@ -5317,13 +5453,20 @@
 		}
 		logScript("Settings Reset");
 	}
+	var cachedBookmarksRef;
+	var cachedBookmarksMap = /* @__PURE__ */ new Map();
 	/**
 	* Checks if a URL is bookmarked.
 	* @param {string} [url=window.location.href] - The URL to check.
 	* @returns {number | undefined} The bookmarked page number, or undefined if not bookmarked.
 	*/
 	function isBookmarked(url = location.href) {
-		return getSettingsValue("bookmarks").find((el) => el.url === url)?.page;
+		const bookmarks = getSettingsValue("bookmarks");
+		if (bookmarks !== cachedBookmarksRef) {
+			cachedBookmarksRef = bookmarks;
+			cachedBookmarksMap = new Map(bookmarks.map((el) => [el.url, el.page]));
+		}
+		return cachedBookmarksMap.get(url);
 	}
 	/**
 	* A debug utility to log the current state of settings to the console.
@@ -5367,7 +5510,7 @@
 	var button_default = ":host {\r\n  display: inline-block;\r\n  --mov-font-size-scale: 1;\r\n  --mov-font-size-m: calc(16px * var(--mov-font-size-scale));\r\n  --mov-font-size-s: round(calc(var(--mov-font-size-m) / 1.125), 1px);\r\n  --mov-font-size-l: round(calc(var(--mov-font-size-m) * 1.125 * 1.125), 1px);\r\n  --mov-border-width-s: 0.0625rem;\r\n  --mov-border-radius-pill: 9999px;\r\n  --mov-transition-fast: 75ms;\r\n  --mov-font-weight-action: 500;\r\n  --mov-focus-ring: solid 0.1875rem var(--mov-color-fill-loud);\r\n  --mov-focus-ring-offset: 0.0625rem;\r\n  --mov-line-height-condensed: 1.2;\r\n  --mov-form-control-padding-block: 0.75em;\r\n  --mov-form-control-padding-inline: 1em;\r\n  --mov-form-control-height: round(\r\n    calc(2 * var(--mov-form-control-padding-block) + 1em * var(--mov-line-height-condensed)),\r\n    1px\r\n  );\r\n}\r\n\r\n:host([size=\"small\"]) {\r\n  font-size: var(--mov-font-size-s);\r\n}\r\n:host([size=\"medium\"]) {\r\n  font-size: var(--mov-font-size-m);\r\n}\r\n:host([size=\"large\"]) {\r\n  font-size: var(--mov-font-size-l);\r\n}\r\n\r\n.button {\r\n  box-sizing: border-box;\r\n  display: inline-flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  text-decoration: none;\r\n  user-select: none;\r\n  white-space: nowrap;\r\n  vertical-align: middle;\r\n  transition-property: background, border, box-shadow, color;\r\n  transition-duration: var(--mov-transition-fast);\r\n  cursor: pointer;\r\n  padding: 0 var(--mov-form-control-padding-inline);\r\n  font-family: inherit;\r\n  font-size: inherit;\r\n  font-weight: var(--mov-font-weight-action);\r\n  line-height: calc(var(--mov-form-control-height) - var(--mov-border-width-s) * 2);\r\n  height: var(--mov-form-control-height);\r\n  border-radius: var(--mov-border-radius-m, 0.375rem);\r\n  border-style: solid;\r\n  border-width: var(--mov-border-width-s);\r\n  background-color: var(--mov-color-fill-loud);\r\n  color: var(--mov-color-on-loud);\r\n  border-color: transparent;\r\n}\r\n\r\n/* Appearance modifiers */\r\n:host([appearance~=\"plain\"]) {\r\n  .button {\r\n    color: var(--mov-color-on-quiet);\r\n    background-color: transparent;\r\n    border-color: transparent;\r\n  }\r\n  @media (hover: hover) {\r\n    .button:not(.disabled):not(.loading):hover {\r\n      color: var(--mov-color-on-quiet);\r\n      background-color: var(--mov-color-fill-quiet);\r\n    }\r\n  }\r\n  .button:not(.disabled):not(.loading):active {\r\n    color: var(--mov-color-on-quiet);\r\n    background-color: color-mix(in oklab, var(--mov-color-fill-quiet), var(--mov-color-mix-active));\r\n  }\r\n}\r\n\r\n:host([appearance~=\"outlined\"]) {\r\n  .button {\r\n    color: var(--mov-color-on-quiet);\r\n    background-color: transparent;\r\n    border-color: var(--mov-color-border-loud);\r\n  }\r\n  @media (hover: hover) {\r\n    .button:not(.disabled):not(.loading):hover {\r\n      color: var(--mov-color-on-quiet);\r\n      background-color: var(--mov-color-fill-quiet);\r\n    }\r\n  }\r\n  .button:not(.disabled):not(.loading):active {\r\n    color: var(--mov-color-on-quiet);\r\n    background-color: color-mix(in oklab, var(--mov-color-fill-quiet), var(--mov-color-mix-active));\r\n  }\r\n}\r\n\r\n:host([appearance~=\"filled\"]) {\r\n  .button {\r\n    color: var(--mov-color-on-normal);\r\n    background-color: var(--mov-color-fill-normal);\r\n    border-color: transparent;\r\n  }\r\n  @media (hover: hover) {\r\n    .button:not(.disabled):not(.loading):hover {\r\n      color: var(--mov-color-on-normal);\r\n      background-color: color-mix(\r\n        in oklab,\r\n        var(--mov-color-fill-normal),\r\n        var(--mov-color-mix-hover)\r\n      );\r\n    }\r\n  }\r\n  .button:not(.disabled):not(.loading):active {\r\n    color: var(--mov-color-on-normal);\r\n    background-color: color-mix(\r\n      in oklab,\r\n      var(--mov-color-fill-normal),\r\n      var(--mov-color-mix-active)\r\n    );\r\n  }\r\n}\r\n\r\n:host([appearance~=\"filled\"][appearance~=\"outlined\"]) .button {\r\n  border-color: var(--mov-color-border-normal);\r\n}\r\n\r\n:host([appearance~=\"accent\"]) {\r\n  .button {\r\n    color: var(--mov-color-on-loud);\r\n    background-color: var(--mov-color-fill-loud);\r\n    border-color: transparent;\r\n  }\r\n  @media (hover: hover) {\r\n    .button:not(.disabled):not(.loading):hover {\r\n      background-color: color-mix(in oklab, var(--mov-color-fill-loud), var(--mov-color-mix-hover));\r\n    }\r\n  }\r\n  .button:not(.disabled):not(.loading):active {\r\n    background-color: color-mix(in oklab, var(--mov-color-fill-loud), var(--mov-color-mix-active));\r\n  }\r\n}\r\n/* Focus states */\r\n.button:focus {\r\n  outline: none;\r\n}\r\n.button:focus-visible {\r\n  outline: var(--mov-focus-ring);\r\n  outline-offset: var(--mov-focus-ring-offset);\r\n}\r\n\r\n/* Disabled state */\r\n.button.disabled {\r\n  opacity: 0.5;\r\n  cursor: not-allowed;\r\n}\r\n.button.disabled * {\r\n  pointer-events: none;\r\n}\r\n\r\n/* Icon buttons */\r\n.button.is-icon-button {\r\n  outline-offset: 2px;\r\n  width: var(--mov-form-control-height);\r\n  aspect-ratio: 1;\r\n}\r\n\r\n/* Pill modifier */\r\n:host([pill]) .button {\r\n  border-radius: var(--mov-border-radius-pill);\r\n}\r\n\r\n.start,\r\n.end {\r\n  flex: 0 0 auto;\r\n  display: flex;\r\n  align-items: center;\r\n  pointer-events: none;\r\n}\r\n\r\n.label {\r\n  display: inline-block;\r\n}\r\n.is-icon-button .label {\r\n  display: flex;\r\n}\r\n\r\nmov-icon[part~=\"caret\"] {\r\n  display: flex;\r\n  align-self: center;\r\n  align-items: center;\r\n}\r\nmov-icon[part~=\"caret\"]::part(svg) {\r\n  width: 0.875em;\r\n  height: 0.875em;\r\n}\r\n\r\n.loading {\r\n  position: relative;\r\n  cursor: wait;\r\n}\r\n.loading .start,\r\n.loading .label,\r\n.loading .end,\r\n.loading .caret {\r\n  visibility: hidden;\r\n}\r\n\r\n.spinner {\r\n  --indicator-color: currentColor;\r\n  --track-color: color-mix(in oklab, currentColor, transparent 90%);\r\n  position: absolute;\r\n  font-size: 1em;\r\n  height: 1em;\r\n  width: 1em;\r\n  top: calc(50% - 0.5em);\r\n  left: calc(50% - 0.5em);\r\n  border-radius: 50%;\r\n  border: 2px solid var(--track-color);\r\n  border-top-color: var(--indicator-color);\r\n  animation: spin 1s linear infinite;\r\n}\r\n\r\n@keyframes spin {\r\n  to {\r\n    transform: rotate(360deg);\r\n  }\r\n}\r\n\r\nslot[name=\"start\"]::slotted(*) {\r\n  margin-inline-end: 0.75em;\r\n}\r\nslot[name=\"end\"]::slotted(*),\r\n.button:not(.visually-hidden-label) [part~=\"caret\"] {\r\n  margin-inline-start: 0.75em;\r\n}\r\n";
 	//#endregion
 	//#region src/ui/components/Button.ts
-	var Button = class Button extends i$1 {
+	var Button = class Button extends i$2 {
 		constructor(..._args) {
 			super(..._args);
 			this.isIconButton = false;
@@ -5447,7 +5590,7 @@
 			if (isLink) return b$1`
         <a
           part="base"
-          class=${e$1(classes)}
+          class=${e$2(classes)}
           href=${o$2(this.href)}
           target=${o$2(this.target)}
           title=${o$2(this.title)}
@@ -5463,7 +5606,7 @@
 			else return b$1`
         <button
           part="base"
-          class=${e$1(classes)}
+          class=${e$2(classes)}
           ?disabled=${this.disabled || this.loading}
           type=${o$2(this.type)}
           title=${o$2(this.title)}
@@ -5489,8 +5632,8 @@
 			this.isIconButton = textNodes.length === 0 && hasIcon;
 		}
 	};
-	__decorate([e$2(".button")], Button.prototype, "button", void 0);
-	__decorate([e$2("slot:not([name])")], Button.prototype, "labelSlot", void 0);
+	__decorate([e$3(".button")], Button.prototype, "button", void 0);
+	__decorate([e$3("slot:not([name])")], Button.prototype, "labelSlot", void 0);
 	__decorate([r$1()], Button.prototype, "isIconButton", void 0);
 	__decorate([r$1()], Button.prototype, "hasLabel", void 0);
 	__decorate([r$1()], Button.prototype, "hasStart", void 0);
@@ -5527,7 +5670,7 @@
 	Button = __decorate([t$1("mov-button")], Button);
 	//#endregion
 	//#region src/ui/components/ToggleButton.ts
-	var ToggleButton = class ToggleButton extends i$1 {
+	var ToggleButton = class ToggleButton extends i$2 {
 		constructor(..._args) {
 			super(..._args);
 			this.mode = "burger";
@@ -5541,7 +5684,7 @@
 			this.loading = false;
 		}
 		static {
-			this.styles = i$3`
+			this.styles = i$4`
     :host {
       display: inline-flex;
       vertical-align: middle;
@@ -5726,7 +5869,7 @@
         ?disabled=${o$2(this.disabled)}
         ?loading=${o$2(this.loading)}
         .title=${o$2(this.title)}
-        class=${e$1(classes)}
+        class=${e$2(classes)}
         title=${currentLabel}
         aria-label=${currentLabel}
         aria-pressed=${this.active ? "true" : "false"}
@@ -5864,8 +6007,8 @@
 	* Copyright 2018 Google LLC
 	* SPDX-License-Identifier: BSD-3-Clause
 	*/ var n = "important";
-	var i = " !" + n;
-	var o$1 = e$7(class extends i$4 {
+	var i$1 = " !" + n;
+	var o$1 = e$8(class extends i$5 {
 		constructor(t) {
 			if (super(t), t.type !== t$3.ATTRIBUTE || "style" !== t.name || t.strings?.length > 2) throw Error("The `styleMap` directive must be used in the `style` attribute and must be the only part in the attribute.");
 		}
@@ -5883,7 +6026,7 @@
 				const e = r[t];
 				if (null != e) {
 					this.ft.add(t);
-					const r = "string" == typeof e && e.endsWith(i);
+					const r = "string" == typeof e && e.endsWith(i$1);
 					t.includes("-") || r ? s.setProperty(t, r ? e.slice(0, -11) : e, r ? n : "") : s[t] = e;
 				}
 			}
@@ -6213,6 +6356,7 @@
 			"950": "oklch(27.1% 0.105 12.094)"
 		}
 	};
+	var isDarkCache = /* @__PURE__ */ new Map();
 	/**
 	* Determines if a given color is considered "dark" based on its contrast with white and black.
 	* Uses the APCA (Accessible Perceptual Contrast Algorithm) for contrast calculation.
@@ -6220,12 +6364,18 @@
 	* @returns {boolean} True if the color is dark (i.e., white text provides better contrast), false otherwise.
 	*/
 	function isDark(color) {
+		const cached = isDarkCache.get(color);
+		if (cached !== void 0) return cached;
+		let result;
 		try {
 			Color.get(color);
+			result = Color.contrast(color, "white", "Lstar") > Color.contrast(color, "black", "Lstar");
 		} catch (_e) {
-			return true;
+			result = true;
 		}
-		return Color.contrast(color, "white", "Lstar") > Color.contrast(color, "black", "Lstar");
+		if (isDarkCache.size >= 128) isDarkCache.clear();
+		isDarkCache.set(color, result);
+		return result;
 	}
 	/**
 	* Determines the optimal text color (black or white) for a given background color
@@ -6244,7 +6394,7 @@
 	var { IconAdjustmentsHorizontal, IconApiBook, IconArrowsHorizontal, IconArrowsLeftRight, IconArrowAutofitDown, IconArrowAutofitHeight, IconArrowAutofitLeft, IconArrowAutofitRight, IconArrowAutofitWidth, IconArrowBigLeft, IconArrowBigRight, IconArrowsMove, IconArrowsMoveVertical, IconArrowsVertical, IconBook, IconBookOff, IconBookArrowLeft, IconBookArrowRight, IconBooksReturn, IconBookUpload, IconBookmark, IconBookmarkOff, IconBookmarks, IconBoxAlignTop, IconCategory, IconCheck, IconChevronLeft, IconChevronRight, IconAlertCircle, IconCircleCheck, IconCircleX, IconHelp, IconInfoCircle, IconComic1, IconComic1Flat, IconComic2, IconComic2Flat, IconComic3, IconComic3Flat, IconDeviceDesktop, IconDeviceFloppy, IconDeviceMobile, IconDeviceTablet, IconDotsVertical, IconEReader1, IconEReader1Flat, IconEReader2, IconEReader2Flat, IconExternalLink, IconEye, IconEyeOff, IconFileDownload, IconFilePercent, IconFolderOpen, IconHandClick, IconKeyboard, IconLayoutDashboard, IconLayoutBottombar, IconLayoutBottombarInactive, IconLayoutSidebar, IconLayoutSidebarInactive, IconLayoutSidebarRight, IconLayoutSidebarRightInactive, IconListNumbers, IconLoader2, IconLocationCog, IconMenu2, IconMenuDeep, IconMessage, IconMoon, IconPage, IconPageFlat, IconPalette, IconPencil, IconPencilCog, IconPhoto, IconPhotoOff, IconPin, IconPlayerPause, IconPlayerPlay, IconRefresh, IconSettings, IconSettingsOff, IconSpacingHorizontal, IconSpacingVertical, IconSun, IconTrash, IconWorldCog, IconX, IconZoom, IconZoomCancel, IconZoomIn, IconZoomInArea, IconZoomOut, IconZoomOutArea, IconZoomPan } = _.fromPairs(_.entries(StyledIcons_exports).map(([iconKey, icon]) => [iconKey, o$3(icon)]));
 	//#endregion
 	//#region src/ui/components/ColorSwatch.ts
-	var ColorSwatch = class ColorSwatch extends i$1 {
+	var ColorSwatch = class ColorSwatch extends i$2 {
 		constructor(..._args) {
 			super(..._args);
 			this.color = "#000000";
@@ -6254,7 +6404,7 @@
 			this.checked = false;
 		}
 		static {
-			this.styles = i$3`
+			this.styles = i$4`
     :host {
       display: inline-flex;
       align-items: center;
@@ -6560,30 +6710,47 @@
 		}
 		return palette;
 	}
+	var gradientCache = /* @__PURE__ */ new Map();
 	/**
 	* Generates an 11-shade color gradient from a single base color using different algorithms.
+	* Results are memoized to avoid redundant OKLCH/HSL color-space math on repeated renders.
 	* @param {string} baseHexColor - The base color in hexadecimal format (e.g., "#123456").
 	* @param {string} [mode='base'] - The gradient generation algorithm: 'base', 'saturation', or 'lightness'.
 	* @returns {string[] | null} An array of 11 hex color strings, or `null` if the base color is invalid.
 	*/
 	function generateColorGradient(baseHexColor, mode = "steps") {
+		const cacheKey = `${mode}:${baseHexColor}`;
+		const cached = gradientCache.get(cacheKey);
+		if (cached) return cached;
 		let baseColor;
 		try {
 			baseColor = Color.get(baseHexColor);
 		} catch (_e) {
 			baseColor = Color.get(sample.navy);
 		}
+		let result;
 		switch (mode) {
-			case "saturation": return gradientBySaturation(baseColor);
-			case "lightness": return gradientByLightness(baseColor);
-			case "mantine": return gradientByMantine(baseColor);
-			case "chakra": return gradientByChakra(baseColor);
-			default: return gradientBySteps(baseColor);
+			case "saturation":
+				result = gradientBySaturation(baseColor);
+				break;
+			case "lightness":
+				result = gradientByLightness(baseColor);
+				break;
+			case "mantine":
+				result = gradientByMantine(baseColor);
+				break;
+			case "chakra":
+				result = gradientByChakra(baseColor);
+				break;
+			default: result = gradientBySteps(baseColor);
 		}
+		if (gradientCache.size >= 64) gradientCache.clear();
+		gradientCache.set(cacheKey, result);
+		return result;
 	}
 	//#endregion
 	//#region src/ui/components/ColorPalette.ts
-	var ColorPalette = class ColorPalette extends i$1 {
+	var ColorPalette = class ColorPalette extends i$2 {
 		constructor(..._args) {
 			super(..._args);
 			this.baseColor = "#228be6";
@@ -6593,7 +6760,7 @@
 			this.gradient = [];
 		}
 		static {
-			this.styles = i$3`
+			this.styles = i$4`
     :host {
       display: flex;
       gap: var(--palette-gap, 4px);
@@ -6712,13 +6879,13 @@
 	ColorPalette = __decorate([t$1("color-palette")], ColorPalette);
 	//#endregion
 	//#region src/ui/components/ColorPanel.ts
-	var ColorPanel = class ColorPanel extends i$1 {
+	var ColorPanel = class ColorPanel extends i$2 {
 		constructor(..._args) {
 			super(..._args);
 			this.value = "";
 		}
 		static {
-			this.styles = i$3`
+			this.styles = i$4`
     :host {
       display: flex;
       flex-direction: column;
@@ -6831,7 +6998,7 @@
 					return b$1`
           <span
             title="${hex}"
-            class="${e$1({
+            class="${e$2({
 						ThemeRadio: true,
 						selected: this.selected?.toLowerCase() === hex.toLowerCase()
 					})}"
@@ -6863,7 +7030,7 @@
 	* @fires input - Dispatched continuously while the color is changing.
 	* @fires change - Dispatched when the color selection is finalized.
 	*/
-	var ColorPicker = class ColorPicker extends i$1 {
+	var ColorPicker = class ColorPicker extends i$2 {
 		constructor(..._args) {
 			super(..._args);
 			this.value = "#228be6";
@@ -6892,7 +7059,7 @@
 			this.isDraggingHue = false;
 		}
 		static {
-			this.styles = i$3`
+			this.styles = i$4`
     :host {
       display: inline-block;
       position: relative;
@@ -7216,9 +7383,9 @@
             style=${o$1({ backgroundColor: this.value })}
           ></div>
         </div>
-        ${this.opened ? b$1`<div class=${e$1(pickerClasses)}>${pickerBody}</div>` : ""}
+        ${this.opened ? b$1`<div class=${e$2(pickerClasses)}>${pickerBody}</div>` : ""}
       `;
-			return b$1`<div class=${e$1(pickerClasses)}>${pickerBody}</div>`;
+			return b$1`<div class=${e$2(pickerClasses)}>${pickerBody}</div>`;
 		}
 		parseColor(color) {
 			try {
@@ -7411,7 +7578,7 @@
 	};
 	//#endregion
 	//#region src/ui/components/SegmentedControl.ts
-	var SegmentedControl = class SegmentedControl extends i$1 {
+	var SegmentedControl = class SegmentedControl extends i$2 {
 		constructor(..._args) {
 			super(..._args);
 			this.value = "";
@@ -7422,7 +7589,7 @@
 			this.resizeObserver = new ResizeObserver(() => this.updateThumbPosition());
 		}
 		static {
-			this.styles = i$3`
+			this.styles = i$4`
     :host {
       width: 100%;
       display: block;
@@ -7575,7 +7742,7 @@
 		render() {
 			return b$1`
       <div
-        class="${e$1({
+        class="${e$2({
 				"segmented-control": true,
 				grid: this.columns > 0
 			})}"
@@ -7588,7 +7755,7 @@
               title="${this.labelPosition === "tooltip" ? option.label : A}"
             >
               <button
-                class="${e$1({
+                class="${e$2({
 				button: true,
 				selected: this.value === option.value,
 				bottom: this.labelPosition === "bottom",
@@ -7627,10 +7794,10 @@
 	__decorate([n$1({ type: String })], SegmentedControl.prototype, "size", void 0);
 	__decorate([n$1({ type: Number })], SegmentedControl.prototype, "columns", void 0);
 	__decorate([r$1()], SegmentedControl.prototype, "_options", void 0);
-	__decorate([e$2(".thumb")], SegmentedControl.prototype, "thumb", void 0);
-	__decorate([e$2("slot")], SegmentedControl.prototype, "_slotEl", void 0);
+	__decorate([e$3(".thumb")], SegmentedControl.prototype, "thumb", void 0);
+	__decorate([e$3("slot")], SegmentedControl.prototype, "_slotEl", void 0);
 	SegmentedControl = __decorate([t$1("segmented-control")], SegmentedControl);
-	var SegmentedControlOption = class SegmentedControlOption extends i$1 {
+	var SegmentedControlOption = class SegmentedControlOption extends i$2 {
 		constructor(..._args2) {
 			super(..._args2);
 			this.value = "";
@@ -7659,7 +7826,7 @@
 	SegmentedControlOption = __decorate([t$1("segmented-control-option")], SegmentedControlOption);
 	//#endregion
 	//#region src/ui/components/Switch.ts
-	var Switch = class Switch extends i$1 {
+	var Switch = class Switch extends i$2 {
 		constructor(..._args) {
 			super(..._args);
 			this.name = "";
@@ -7675,7 +7842,7 @@
 			this.textOff = "OFF";
 		}
 		static {
-			this.styles = i$3`
+			this.styles = i$4`
     :host {
       --switch-width: 2.75rem;
       --switch-height: 1.5rem;
@@ -7833,7 +8000,7 @@
             @change=${this.handleChange}
           />
           <div
-            class="${e$1({
+            class="${e$2({
 				switch: true,
 				[design]: true
 			})}"
@@ -7884,7 +8051,7 @@
 	var slider_default = ":host {\r\n  display: block;\r\n  --mov-slider-track-height: 6px;\r\n  --mov-slider-thumb-size: 18px;\r\n  --mov-slider-tooltip-offset: 24px;\r\n  -webkit-user-select: none;\r\n  user-select: none;\r\n  touch-action: none;\r\n  width: 100%;\r\n}\r\n\r\n:host([vertical]) {\r\n  display: inline-block;\r\n}\r\n\r\n/* Container */\r\n.mov-slider__container {\r\n  position: relative;\r\n  display: flex;\r\n  align-items: center;\r\n  min-height: 24px;\r\n}\r\n\r\n:host([vertical]) .mov-slider__container {\r\n  flex-direction: column;\r\n  min-height: auto;\r\n  min-width: 24px;\r\n}\r\n\r\n/* Track */\r\n.mov-slider__track {\r\n  position: relative;\r\n  flex: 1;\r\n  height: var(--mov-slider-track-height);\r\n  background: var(--theme-border-color, #ccc);\r\n  border-radius: 9999px;\r\n  cursor: pointer;\r\n}\r\n\r\n:host([vertical]) .mov-slider__track {\r\n  width: var(--mov-slider-track-height);\r\n  height: 100%;\r\n  min-height: 8rem;\r\n}\r\n\r\n/* Progress */\r\n.mov-slider__progress {\r\n  position: absolute;\r\n  height: 100%;\r\n  background: var(--mov-color-fill-loud);\r\n  border-radius: 9999px;\r\n  pointer-events: none;\r\n  transition: background-color 150ms;\r\n}\r\n\r\n.mov-slider__progress--min-gap {\r\n  background: #f59e0b; /* warning color */\r\n  animation: pulse-gap 2s ease-in-out infinite;\r\n}\r\n\r\n@keyframes pulse-gap {\r\n  0%,\r\n  100% {\r\n    opacity: 1;\r\n  }\r\n  50% {\r\n    opacity: 0.7;\r\n  }\r\n}\r\n\r\n:host([vertical]) .mov-slider__progress {\r\n  width: 100%;\r\n  height: auto;\r\n}\r\n\r\n/* Thumb */\r\n.mov-slider__thumb {\r\n  position: absolute;\r\n  width: var(--mov-slider-thumb-size);\r\n  height: var(--mov-slider-thumb-size);\r\n  background: white;\r\n  border: 3px solid var(--mov-color-fill-loud);\r\n  border-radius: 9999px;\r\n  cursor: grab;\r\n  transform: translate(-50%, -50%);\r\n  top: 50%;\r\n  transition:\r\n    transform 150ms,\r\n    border-color 150ms,\r\n    box-shadow 150ms;\r\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);\r\n  touch-action: none;\r\n  box-sizing: border-box;\r\n}\r\n\r\n.mov-slider__thumb:active {\r\n  cursor: grabbing;\r\n  transform: translate(-50%, -50%) scale(1.1);\r\n}\r\n\r\n:host([vertical]) .mov-slider__thumb {\r\n  transform: translate(-50%, 50%);\r\n  inset-inline-start: 50%;\r\n  top: auto;\r\n}\r\n\r\n:host([vertical]) .mov-slider__thumb:active {\r\n  transform: translate(-50%, 50%) scale(1.1);\r\n}\r\n\r\n.mov-slider__thumb:hover {\r\n  border-color: var(--mov-color-fill-loud);\r\n  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);\r\n}\r\n\r\n/* Visual focus state */\r\n.mov-slider__thumb--focused {\r\n  outline: 3px solid var(--mov-color-fill-loud);\r\n  outline-offset: 2px;\r\n}\r\n\r\n/* Active drag state */\r\n.mov-slider__thumb--active {\r\n  transform: translate(-50%, -50%) scale(1.1);\r\n  z-index: 1;\r\n}\r\n\r\n:host([vertical]) .mov-slider__thumb--active {\r\n  transform: translate(-50%, 50%) scale(1.1);\r\n}\r\n\r\n/* Readonly state */\r\n:host([readonly]) .mov-slider__thumb {\r\n  cursor: default;\r\n  border-color: var(--theme-border-color);\r\n}\r\n\r\n:host([readonly]) .mov-slider__thumb:active {\r\n  transform: translate(-50%, -50%);\r\n}\r\n\r\n/* Input (hidden but accessible) */\r\n.mov-slider__input {\r\n  position: absolute;\r\n  opacity: 0;\r\n  pointer-events: none;\r\n}\r\n\r\n/* Tooltip */\r\n.mov-slider__tooltip {\r\n  position: absolute;\r\n  bottom: var(--mov-slider-tooltip-offset);\r\n  inset-inline-start: 50%;\r\n  transform: translateX(-50%);\r\n  background: var(--theme-hightlight-color, #333);\r\n  color: white;\r\n  padding: 2px 8px;\r\n  border-radius: 4px;\r\n  font-size: 14px;\r\n  white-space: nowrap;\r\n  pointer-events: none;\r\n  opacity: 0;\r\n  transition: opacity 150ms;\r\n  z-index: 2;\r\n}\r\n\r\n.mov-slider__thumb:hover .mov-slider__tooltip,\r\n.mov-slider__thumb--focused .mov-slider__tooltip,\r\n.mov-slider__thumb--active .mov-slider__tooltip {\r\n  opacity: 1;\r\n}\r\n\r\n:host([vertical]) .mov-slider__tooltip {\r\n  bottom: auto;\r\n  inset-inline-start: var(--mov-slider-tooltip-offset);\r\n  top: 50%;\r\n  transform: translateY(-50%);\r\n}\r\n\r\n/* Ticks */\r\n.mov-slider__ticks {\r\n  position: absolute;\r\n  top: 50%;\r\n  inset-inline: 0;\r\n  height: 8px;\r\n  pointer-events: none;\r\n}\r\n\r\n:host([vertical]) .mov-slider__ticks {\r\n  top: 0;\r\n  bottom: 0;\r\n  inset-inline-start: 50%;\r\n  width: 8px;\r\n  height: auto;\r\n}\r\n\r\n.mov-slider__tick {\r\n  position: absolute;\r\n  width: 1px;\r\n  height: 8px;\r\n  background: var(--theme-border-color);\r\n  transform: translateX(-50%);\r\n}\r\n\r\n:host([vertical]) .mov-slider__tick {\r\n  width: 8px;\r\n  height: 1px;\r\n  transform: translateY(-50%);\r\n}\r\n\r\n.mov-slider__tick-label {\r\n  position: absolute;\r\n  top: 12px;\r\n  font-size: 12px;\r\n  color: var(--theme-text-color);\r\n  opacity: 0.7;\r\n  transform: translateX(-50%);\r\n  white-space: nowrap;\r\n}\r\n\r\n:host([vertical]) .mov-slider__tick-label {\r\n  top: auto;\r\n  inset-inline-start: 12px;\r\n  transform: translateY(-50%);\r\n}\r\n\r\n/* Sizes */\r\n:host([size=\"small\"]) {\r\n  --mov-slider-track-height: 4px;\r\n  --mov-slider-thumb-size: 14px;\r\n}\r\n\r\n:host([size=\"large\"]) {\r\n  --mov-slider-track-height: 10px;\r\n  --mov-slider-thumb-size: 22px;\r\n}\r\n\r\n/* States */\r\n:host([disabled]) {\r\n  opacity: 0.6;\r\n  pointer-events: none;\r\n}\r\n\r\n:host([disabled]) .mov-slider__thumb {\r\n  cursor: not-allowed;\r\n  border-color: var(--theme-border-color);\r\n  background: #f3f4f6;\r\n}\r\n\r\n:host([invalid]) .mov-slider__progress {\r\n  background: #ef4444; /* danger color */\r\n}\r\n\r\n/* Help & Error Text */\r\n.mov-form-control__label {\r\n  display: block;\r\n  margin-bottom: 0.5rem;\r\n  color: var(--theme-text-color);\r\n}\r\n\r\n.mov-form-control__helper,\r\n.mov-form-control__error {\r\n  margin-top: 0.5rem;\r\n  font-size: 14px;\r\n}\r\n\r\n.mov-form-control__helper {\r\n  color: var(--theme-text-color);\r\n  opacity: 0.8;\r\n}\r\n\r\n.mov-form-control__error {\r\n  color: #ef4444;\r\n}\r\n\r\n.mov-slider__live-region {\r\n  position: absolute;\r\n  overflow: hidden;\r\n  clip: rect(0 0 0 0);\r\n  height: 1px;\r\n  width: 1px;\r\n  margin: -1px;\r\n  padding: 0;\r\n  border: 0;\r\n}\r\n:host([show-ticks]) {\r\n  padding-bottom: 15px;\r\n  margin-left: 5px;\r\n  margin-right: 5px;\r\n}\r\n\r\n/* Filled variant */\r\n:host([filled]) .mov-slider__thumb {\r\n  background: var(--mov-color-fill-loud);\r\n  border-color: var(--mov-color-fill-loud);\r\n}\r\n";
 	//#endregion
 	//#region src/ui/components/Slider.ts
-	var Slider = class Slider extends i$1 {
+	var Slider = class Slider extends i$2 {
 		static {
 			this.styles = [r$4(slider_default)];
 		}
@@ -8126,11 +8293,11 @@
 	})], Slider.prototype, "tickCount", void 0);
 	__decorate([r$1()], Slider.prototype, "focusedThumb", void 0);
 	__decorate([r$1()], Slider.prototype, "draggingThumb", void 0);
-	__decorate([e$2(".mov-slider__track")], Slider.prototype, "track", void 0);
+	__decorate([e$3(".mov-slider__track")], Slider.prototype, "track", void 0);
 	Slider = __decorate([t$1("mov-slider")], Slider);
 	//#endregion
 	//#region src/ui/components/Drawer.ts
-	var Drawer = class Drawer extends i$1 {
+	var Drawer = class Drawer extends i$2 {
 		constructor(..._args) {
 			super(..._args);
 			this.open = false;
@@ -8146,7 +8313,7 @@
 			};
 		}
 		static {
-			this.styles = i$3`
+			this.styles = i$4`
     :host {
       --panel-overlay-transition: opacity linear 0.25s;
       --panel-overlay-opacity: 0.5;
@@ -8422,11 +8589,11 @@
 		reflect: true,
 		attribute: "light-dismiss"
 	})], Drawer.prototype, "lightDismiss", void 0);
-	__decorate([e$2("dialog")], Drawer.prototype, "dialog", void 0);
+	__decorate([e$3("dialog")], Drawer.prototype, "dialog", void 0);
 	Drawer = __decorate([t$1("mov-drawer")], Drawer);
 	//#endregion
 	//#region src/ui/components/Dialog.ts
-	var Dialog = class Dialog extends i$1 {
+	var Dialog = class Dialog extends i$2 {
 		constructor(..._args) {
 			super(..._args);
 			this.open = false;
@@ -8437,7 +8604,7 @@
 			this.lightDismiss = true;
 		}
 		static {
-			this.styles = i$3`
+			this.styles = i$4`
     :host {
       --panel-overlay-transition: opacity linear 0.25s;
       --panel-overlay-opacity: 0.5;
@@ -8745,7 +8912,7 @@
 		type: String,
 		reflect: true
 	})], Dialog.prototype, "icon", void 0);
-	__decorate([e$2("dialog")], Dialog.prototype, "dialog", void 0);
+	__decorate([e$3("dialog")], Dialog.prototype, "dialog", void 0);
 	Dialog = __decorate([t$1("mov-dialog")], Dialog);
 	/**
 	* Displays a non-interactive informational dialog by setting the global dialog state.
@@ -8786,9 +8953,9 @@
 	}
 	//#endregion
 	//#region src/ui/components/Dropdown.ts
-	var MovDropdown = class MovDropdown extends i$1 {
+	var MovDropdown = class MovDropdown extends i$2 {
 		static {
-			this.styles = i$3`
+			this.styles = i$4`
     :host {
       position: relative;
       display: inline-block;
@@ -8907,7 +9074,7 @@
 	__decorate([n$1({ type: Number })], MovDropdown.prototype, "skidding", void 0);
 	__decorate([n$1({ type: String })], MovDropdown.prototype, "placement", void 0);
 	MovDropdown = __decorate([t$1("mov-dropdown")], MovDropdown);
-	var MovDropdownItem = class MovDropdownItem extends i$1 {
+	var MovDropdownItem = class MovDropdownItem extends i$2 {
 		constructor(..._args) {
 			super(..._args);
 			this.selected = false;
@@ -8918,7 +9085,7 @@
 			this.type = "normal";
 		}
 		static {
-			this.styles = i$3`
+			this.styles = i$4`
     :host {
       display: block;
       min-width: max-content;
@@ -9031,13 +9198,13 @@
 		reflect: true
 	})], MovDropdownItem.prototype, "type", void 0);
 	MovDropdownItem = __decorate([t$1("mov-dropdown-item")], MovDropdownItem);
-	var MovDivider = class MovDivider extends i$1 {
+	var MovDivider = class MovDivider extends i$2 {
 		constructor(..._args2) {
 			super(..._args2);
 			this.orientation = "horizontal";
 		}
 		static {
-			this.styles = i$3`
+			this.styles = i$4`
     :host {
       display: block;
     }
@@ -9285,9 +9452,9 @@
 			}
 		});
 	})))();
-	var MovButtonGroup = class MovButtonGroup extends i$1 {
+	var MovButtonGroup = class MovButtonGroup extends i$2 {
 		static {
-			this.styles = i$3`
+			this.styles = i$4`
     :host {
       display: inline-flex;
       vertical-align: middle;
@@ -9420,8 +9587,8 @@
 			if (getSettingsValue("zoomMode") === "height" && ["click", "hover"].includes(header)) this.headerVisible = false;
 		}
 		hostConnected() {
-			window.addEventListener("scroll", this.handleScroll);
-			window.addEventListener("mousemove", this.handleMouseMove);
+			window.addEventListener("scroll", this.handleScroll, { passive: true });
+			window.addEventListener("mousemove", this.handleMouseMove, { passive: true });
 		}
 		hostDisconnected() {
 			window.removeEventListener("scroll", this.handleScroll);
@@ -9462,8 +9629,10 @@
 		}
 		update() {
 			if (!this.element || !this.text || !this.canvasContext) {
-				this.value = this.text;
-				this.host.requestUpdate();
+				if (this.value !== this.text) {
+					this.value = this.text;
+					this.host.requestUpdate();
+				}
 				return;
 			}
 			const style = window.getComputedStyle(this.element);
@@ -9471,23 +9640,30 @@
 			const fullText = this.text;
 			const containerWidth = this.element.clientWidth;
 			if (this.canvasContext.measureText(fullText).width <= containerWidth) {
-				this.value = fullText;
-				this.host.requestUpdate();
+				if (this.value !== fullText) {
+					this.value = fullText;
+					this.host.requestUpdate();
+				}
 				return;
 			}
 			const ellipsis = "...";
-			const targetWidth = containerWidth - this.canvasContext.measureText(ellipsis).width;
-			let start = "";
-			let end = "";
-			for (let i = 1; i < fullText.length; i++) {
-				const startCandidate = fullText.substring(0, i);
-				const endCandidate = fullText.substring(fullText.length - i);
-				if (this.canvasContext.measureText(startCandidate).width + this.canvasContext.measureText(endCandidate).width > targetWidth) break;
-				start = startCandidate;
-				end = endCandidate;
+			const ellipsisWidth = this.canvasContext.measureText(ellipsis).width;
+			const targetWidth = Math.max(0, containerWidth - ellipsisWidth);
+			let lo = 0;
+			let hi = Math.floor(fullText.length / 2);
+			let best = 0;
+			while (lo <= hi) {
+				const mid = lo + hi >> 1;
+				if (this.canvasContext.measureText(fullText.substring(0, mid)).width + this.canvasContext.measureText(fullText.substring(fullText.length - mid)).width <= targetWidth) {
+					best = mid;
+					lo = mid + 1;
+				} else hi = mid - 1;
 			}
-			this.value = `${start}${ellipsis}${end}`;
-			this.host.requestUpdate();
+			const nextValue = best > 0 ? `${fullText.substring(0, best)}${ellipsis}${fullText.substring(fullText.length - best)}` : ellipsis;
+			if (this.value !== nextValue) {
+				this.value = nextValue;
+				this.host.requestUpdate();
+			}
 		}
 	};
 	//#endregion
@@ -9505,28 +9681,35 @@
 	* @internal
 	*/
 	function scroll() {
+		if (!getAppStateValue("autoScroll")) return;
+		const viewMode = getSettingsValue("viewMode");
+		const scrollStep = getSettingsValue("scrollHeight");
 		const chapterElement = getAppStateValue("chapter").value;
-		if (getSettingsValue("viewMode").startsWith("Fluid")) {
-			const scrollDirection = getSettingsValue("viewMode") === "FluidRTL" ? -1 : 1;
-			chapterElement?.scrollBy({
-				top: 0,
-				left: getSettingsValue("scrollHeight") * scrollDirection,
-				behavior: "smooth"
-			});
-			if (chapterElement && chapterElement.scrollLeft + chapterElement.clientWidth >= chapterElement.scrollWidth - 2) {
+		if (viewMode.startsWith("Fluid")) {
+			if (!chapterElement) return;
+			const isRTL = viewMode === "FluidRTL";
+			const scrollDirection = isRTL ? -1 : 1;
+			if (isRTL ? Math.abs(chapterElement.scrollLeft) + chapterElement.clientWidth >= chapterElement.scrollWidth - 2 : chapterElement.scrollLeft + chapterElement.clientWidth >= chapterElement.scrollWidth - 2) {
 				setAppStateValue("autoScroll", false);
 				logScript("Finished auto scroll");
+				return;
 			}
-		} else {
-			window.scrollBy({
-				top: getSettingsValue("scrollHeight"),
-				left: 0,
-				behavior: "smooth"
+			chapterElement.scrollBy({
+				top: 0,
+				left: scrollStep * scrollDirection,
+				behavior: "instant"
 			});
+		} else {
 			if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight) {
 				setAppStateValue("autoScroll", false);
 				logScript("Finished auto scroll");
+				return;
 			}
+			window.scrollBy({
+				top: scrollStep,
+				left: 0,
+				behavior: "instant"
+			});
 		}
 		if (getAppStateValue("autoScroll")) requestAnimationFrame(scroll);
 	}
@@ -9561,10 +9744,10 @@
 		if (resume && !getAppStateValue("autoScroll")) debounceAutoScroll();
 	}
 	/**
-	* Initializes the auto-scroll feature by attaching a throttled event listener for the `wheel` event.
+	* Initializes the auto-scroll feature by attaching a passive throttled event listener for the `wheel` event.
 	*/
 	function autoscroll() {
-		window.addEventListener("wheel", _.throttle(manualScroll, 500));
+		window.addEventListener("wheel", _.throttle(manualScroll, 500), { passive: true });
 	}
 	//#endregion
 	//#region src/ui/events/bookmarks.ts
@@ -9640,7 +9823,7 @@
 		exports.BLANK_URL = "about:blank";
 	}));
 	//#endregion
-	//#region src/core/download.ts
+	//#region src/utils/yield.ts
 	var import_dist = (/* @__PURE__ */ __commonJSMin(((exports) => {
 		Object.defineProperty(exports, "__esModule", { value: true });
 		exports.sanitizeUrl = sanitizeUrl;
@@ -9693,6 +9876,29 @@
 		}
 	})))();
 	/**
+	* Yields control back to the browser main thread so pending user inputs and repaints
+	* can run without being blocked by long synchronous loops.
+	* Uses `scheduler.yield()` when supported, falling back to `setTimeout(..., 0)`.
+	*/
+	async function yieldToMain() {
+		const win = typeof window !== "undefined" ? window : void 0;
+		if (win && "scheduler" in win && win.scheduler && typeof win.scheduler.yield === "function") return win.scheduler.yield();
+		return new Promise((resolve) => setTimeout(resolve, 0));
+	}
+	//#endregion
+	//#region src/core/download.ts
+	var ALREADY_COMPRESSED_EXTS = /* @__PURE__ */ new Set([
+		"jpg",
+		"jpeg",
+		"png",
+		"webp",
+		"gif",
+		"avif"
+	]);
+	var DOWNLOAD_CONCURRENCY = 6;
+	var PROGRESS_UPDATE_INTERVAL_MS = 60;
+	var LONG_TASK_BUDGET_MS = 50;
+	/**
 	* Gets the file extension from a MIME type.
 	* @param {string} [mime] - The MIME type of the file.
 	* @returns {string} The corresponding file extension (e.g., 'jpg', 'png'). Defaults to 'png'.
@@ -9702,6 +9908,7 @@
 			case "image/jpeg": return "jpg";
 			case "image/png": return "png";
 			case "image/webp": return "webp";
+			case "image/avif": return "avif";
 			case "image/gif": return "gif";
 			case "image/bmp": return "bmp";
 			default: return "png";
@@ -9785,66 +9992,90 @@
 	}
 	/**
 	* Generates a zip file from the images stored in the application state and initiates a download.
-	* The zip file is named after the manga title.
+	* Uses bounded concurrent fetching, zero-recompression `STORE` mode for already-compressed image formats,
+	* throttled progress dialog updates, and periodic main-thread yielding for responsive cancellation.
 	* @returns {Promise<void>} A promise that resolves when the zip generation and download process is initiated.
 	*/
 	async function generateZip() {
+		flushPendingImageChanges();
 		setAppStateValue("download", "working");
 		const zip = new JSZip();
 		const images = getAppStateValue("images") ?? {};
 		const manga = getAppStateValue("manga");
 		const total = manga?.pages ?? 0;
 		const digits = Math.floor(Math.log10(total || 1)) + 1;
-		const imageEntries = _.sortBy(_.entries(images), ([key]) => Number(key));
+		const imageEntries = Object.entries(images).sort(([a], [b]) => Number(a) - Number(b));
 		const failedDownloads = [];
-		const updateProgress = (current) => {
+		const titleLabel = getLocaleString("BUTTON_DOWNLOAD");
+		const progressTemplate = getLocaleString("DOWNLOAD_PROGRESS");
+		const cancelLabel = getLocaleString("CANCEL");
+		let lastProgressUpdate = 0;
+		const updateProgress = (current, force = false) => {
+			const now = performance.now();
+			if (!force && now - lastProgressUpdate < PROGRESS_UPDATE_INTERVAL_MS) return;
+			lastProgressUpdate = now;
 			setAppStateValue("dialog", {
 				open: true,
-				title: getLocaleString("BUTTON_DOWNLOAD"),
+				title: titleLabel,
 				content: b$1`
         <div style='display: flex; flex-direction: column; gap: 10px;'>
-          <p>${getLocaleString("DOWNLOAD_PROGRESS").replace("##num##", current.toString()).replace("##total##", total.toString())}</p>
+          <p>${progressTemplate.replace("##num##", current.toString()).replace("##total##", total.toString())}</p>
           <progress value='${current}' max='${total}' style='width: 100%; height: 20px;'></progress>
         </div>
       `,
 				footer: b$1`
         <mov-button @click=${() => setAppStateValue("download", "cancelled")}>
-          ${getLocaleString("CANCEL")}
+          ${cancelLabel}
         </mov-button>
       `
 			});
 		};
-		updateProgress(0);
+		updateProgress(0, true);
 		let count = 0;
-		for (const [key, page] of imageEntries) {
-			if (getAppStateValue("download") === "cancelled") {
-				logScript("Download cancelled");
-				setAppStateValue("dialog", null);
-				setAppStateValue("download", void 0);
-				return;
+		let nextIndex = 0;
+		let deadline = performance.now() + LONG_TASK_BUDGET_MS;
+		const worker = async () => {
+			while (nextIndex < imageEntries.length) {
+				if (getAppStateValue("download") === "cancelled") return;
+				const currentIdx = nextIndex;
+				nextIndex += 1;
+				const [key, page] = imageEntries[currentIdx];
+				try {
+					const blob = await getImageBlob(page);
+					if (getAppStateValue("download") === "cancelled") return;
+					if (blob) {
+						const ext = extFromMime(blob.type);
+						const name = `Page-${Number(key).toString().padStart(digits, "0")}.${ext}`;
+						logScript(`${name} Added to Zip from Blob`);
+						zip.file(name, blob, {
+							createFolders: false,
+							compression: ALREADY_COMPRESSED_EXTS.has(ext) ? "STORE" : "DEFLATE"
+						});
+					} else failedDownloads.push(page.src ?? key);
+				} catch (error) {
+					logScript(`Error processing page ${key}`, error);
+					failedDownloads.push(page.src ?? key);
+				} finally {
+					count += 1;
+					updateProgress(count, count === imageEntries.length);
+				}
+				if (performance.now() >= deadline) {
+					await yieldToMain();
+					deadline = performance.now() + LONG_TASK_BUDGET_MS;
+				}
 			}
-			try {
-				const blob = await getImageBlob(page);
-				if (blob) {
-					const ext = extFromMime(blob.type);
-					const name = `Page-${Number(key).toString().padStart(digits, "0")}.${ext}`;
-					logScript(`${name} Added to Zip from Blob`);
-					zip.file(name, blob, {
-						createFolders: true,
-						compression: "DEFLATE"
-					});
-				} else failedDownloads.push(page.src ?? key);
-			} catch (error) {
-				logScript(`Error processing page ${key}`, error);
-				failedDownloads.push(page.src ?? key);
-			} finally {
-				count += 1;
-				updateProgress(count);
-			}
+		};
+		const workerCount = Math.min(DOWNLOAD_CONCURRENCY, Math.max(1, imageEntries.length));
+		await Promise.all(Array.from({ length: workerCount }, () => worker()));
+		if (getAppStateValue("download") === "cancelled") {
+			logScript("Download cancelled");
+			setAppStateValue("dialog", null);
+			setAppStateValue("download", void 0);
+			return;
 		}
 		setAppStateValue("dialog", {
 			open: true,
-			title: getLocaleString("BUTTON_DOWNLOAD"),
+			title: titleLabel,
 			content: b$1`
       <div style='display: flex; flex-direction: column; gap: 10px;'>
         <p>${getLocaleString("GENERATING_ZIP")}</p>
@@ -9855,10 +10086,13 @@
 		});
 		if (failedDownloads.length > 0) {
 			logScript("Some images failed to download:", failedDownloads);
-			zip.file("failed_pages.txt", failedDownloads.join("\n"));
+			zip.file("failed_pages.txt", failedDownloads.join("\n"), { compression: "DEFLATE" });
 		}
 		logScript("Generating Zip");
-		zip.generateAsync({ type: "blob" }).then((content) => {
+		zip.generateAsync({
+			type: "blob",
+			compression: "STORE"
+		}).then((content) => {
 			logScript("Download Ready");
 			const zipName = `${manga?.title ?? document.title}.zip`;
 			window.saveAs(content, zipName, { autoBom: false });
@@ -10104,7 +10338,7 @@
 	}
 	var clearScrollTimer;
 	function getLivePageElement(page) {
-		const refEle = getAppStateValue("images")?.[page]?.ref?.value;
+		const refEle = getAppStateValue("images")?.[page]?.ref?.value ?? getPageRef(page).value;
 		if (refEle?.isConnected) return refEle;
 		return document.querySelector("manga-online-viewer")?.shadowRoot?.querySelector(`#PageImg${page}`) ?? null;
 	}
@@ -10143,13 +10377,13 @@
 	}
 	//#endregion
 	//#region src/ui/events/zoom.ts
-	function calculatePageZoom(page, mode = getSettingsValue("zoomMode"), value = getSettingsValue("zoomValue")) {
+	function calculatePageZoom(page, mode = getSettingsValue("zoomMode"), value = getSettingsValue("zoomValue"), viewportWidth = window.innerWidth, viewportHeight = window.innerHeight) {
 		if (mode === "width") {
-			page.width = window.innerWidth;
+			page.width = viewportWidth;
 			page.height = void 0;
 		} else if (mode === "height") {
 			page.width = void 0;
-			page.height = window.innerHeight;
+			page.height = viewportHeight;
 		} else if (mode === "percent") {
 			const width = page.naturalWidth ?? page.ref?.value?.naturalWidth;
 			page.width = width ? width * (value / 100) : void 0;
@@ -10165,15 +10399,32 @@
 	*/
 	function applyZoom(mode = getSettingsValue("zoomMode"), value = getSettingsValue("zoomValue")) {
 		logScript("Zoom", mode, value);
+		flushPendingImageChanges();
 		setSettingsValue("zoomMode", mode);
 		setSettingsValue("zoomValue", value);
 		if (mode === "height") setAppStateValue("scrollToPage", getAppStateValue("currentPage"));
 		else refreshSettings("header");
 		const images = getAppStateValue("images");
 		const manga = getAppStateValue("manga");
+		const begin = manga?.begin ?? 1;
+		const pages = manga?.pages ?? 1;
+		const viewportWidth = window.innerWidth;
+		const viewportHeight = window.innerHeight;
 		const newImages = {};
-		for (let i = manga?.begin ?? 1; i <= (manga?.pages ?? 1); i++) newImages[i] = calculatePageZoom({ ...images?.[i] }, mode, value);
-		setAppStateValue("images", newImages);
+		let anyChanged = !images;
+		for (let i = begin; i <= pages; i++) {
+			const existing = images?.[i];
+			const next = calculatePageZoom({
+				ref: existing?.ref ?? getPageRef(i),
+				...existing
+			}, mode, value, viewportWidth, viewportHeight);
+			if (existing && existing.width === next.width && existing.height === next.height && existing.ref === next.ref) newImages[i] = existing;
+			else {
+				newImages[i] = next;
+				anyChanged = true;
+			}
+		}
+		if (anyChanged) setAppStateValue("images", newImages);
 		if (mode === "height") {
 			const targetPage = getAppStateValue("currentPage");
 			if (targetPage > 0) requestAnimationFrame(() => scrollToPageElement(targetPage));
@@ -10219,13 +10470,24 @@
 		saveSettingsValue("zoomValue", value);
 		applyZoom("percent", value);
 	}
+	var pendingZoomValue = null;
+	var zoomRafId = 0;
 	/**
 	* Event handler for the main zoom slider in the header to change the current zoom percentage.
+	* Coalesces rapid slider drag events to one update per animation frame.
 	* @param {Event} event - The input event from the range slider.
 	*/
 	function changeZoom(event) {
 		const target = event.detail.value;
-		applyZoom("percent", typeof target === "string" ? parseInt(target, 10) : target);
+		pendingZoomValue = typeof target === "string" ? parseInt(target, 10) : target;
+		if (!zoomRafId) zoomRafId = requestAnimationFrame(() => {
+			zoomRafId = 0;
+			if (pendingZoomValue !== null) {
+				const value = pendingZoomValue;
+				pendingZoomValue = null;
+				applyZoom("percent", value);
+			}
+		});
 	}
 	//#endregion
 	//#region src/ui/events/viewmode.ts
@@ -10252,8 +10514,8 @@
 				refreshSettings("zoomMode");
 				refreshSettings("zoomValue");
 				refreshSettings("header");
+				applyZoom();
 			}
-			applyZoom();
 		};
 	}
 	/**
@@ -10494,13 +10756,13 @@
 	var media_default = "#Header.tablet {\r\n  display: flex;\r\n  flex-direction: row;\r\n  flex-wrap: wrap;\r\n  gap: 6px;\r\n  justify-content: center;\r\n}\r\n\r\n.tablet #ViewerTitle {\r\n  order: 4;\r\n  min-height: auto;\r\n}\r\n\r\n.tablet #GlobalFunctions {\r\n  order: 2;\r\n}\r\n\r\n.tablet #Toolbar {\r\n  order: 1;\r\n}\r\n\r\n#Header.mobile {\r\n  display: flex;\r\n  flex-direction: row;\r\n  flex-wrap: nowrap;\r\n  justify-content: space-between;\r\n  align-items: center;\r\n  gap: 8px;\r\n  padding: 6px 10px;\r\n  min-height: 50px;\r\n}\r\n\r\n.mobile #Toolbar {\r\n  order: 1;\r\n  flex-shrink: 0;\r\n}\r\n\r\n.mobile #ViewerTitle {\r\n  order: 2;\r\n  flex: 1 1 auto;\r\n  min-width: 0;\r\n  justify-content: flex-start;\r\n  margin-top: 0;\r\n  height: auto;\r\n  padding: 0;\r\n}\r\n\r\n.mobile #GlobalFunctions {\r\n  order: 3;\r\n  flex-shrink: 0;\r\n}\r\n\r\n#Header.mobile.click + #Chapter:not(.webcomic, .vertical) {\r\n  position: sticky;\r\n}\r\n\r\n.tablet #MangaTitle {\r\n  max-width: 90vw;\r\n}\r\n\r\n.mobile #MangaTitle {\r\n  min-width: 0;\r\n  max-width: 100%;\r\n  font-size: 14px;\r\n}\r\n\r\n.mobile .PageFunctions {\r\n  padding: 0;\r\n}\r\n\r\n.mobile .PageFunctions .PageButton.Bookmark {\r\n  opacity: 1;\r\n}\r\n\r\n.mobile #GlobalFunctions #ZoomSlider,\r\n.tablet #GlobalFunctions #ZoomSlider,\r\n.mobile .PageFunctions .PageButton:not(.Bookmark),\r\n.tablet #Counters,\r\n.mobile #ZoomControl,\r\n.mobile #ZoomDropdown,\r\n.mobile #ViewDropdown,\r\n.mobile #FileDropdown :where(:nth-child(3), :nth-child(4)),\r\n.mobile #BookMode,\r\n.mobile #MangaMode,\r\n.tablet #BookMode,\r\n.tablet #MangaMode {\r\n  display: none;\r\n}\r\n";
 	//#endregion
 	//#region src/ui/Header.ts
-	var Header = class Header extends i$1 {
+	var Header = class Header extends i$2 {
 		static {
 			this.styles = [
 				r$4(header_default),
 				r$4(media_default),
 				r$4(keys_default),
-				i$3``
+				i$4``
 			];
 		}
 		constructor() {
@@ -10529,7 +10791,7 @@
       <toggle-button
         id="menu"
         mode="burger"
-        class="${e$1({
+        class="${e$2({
 				[getSettingsValue("header")]: true,
 				hide: ["top", "end"].includes(headroom)
 			})}"
@@ -10539,7 +10801,7 @@
       </toggle-button>
       <header
         id="Header"
-        class="${e$1({
+        class="${e$2({
 				[getSettingsValue("header")]: true,
 				[`headroom-${headroom}`]: true,
 				visible: !this.zenMode && headerVisible && ["hide", "none"].includes(headroom),
@@ -10549,7 +10811,7 @@
       >
         <mov-button-group
           id="Toolbar"
-          class="${e$1({ "button-group-merged-end": ["mobile", "tablet"].includes(getAppStateValue("device")) })}"
+          class="${e$2({ "button-group-merged-end": ["mobile", "tablet"].includes(getAppStateValue("device")) })}"
         >
           <mov-dropdown id="FileDropdown">
             <mov-button
@@ -10596,7 +10858,7 @@
             <mov-divider></mov-divider>
             <mov-dropdown-item
               id="AutoScroll"
-              class="${e$1({ running: getAppStateValue("autoScroll") })}"
+              class="${e$2({ running: getAppStateValue("autoScroll") })}"
               @click=${toggleAutoScroll}
             >
               <mov-icon
@@ -10787,7 +11049,7 @@
         </mov-button-group>
         <mov-button-group
           id="GlobalFunctions"
-          class="${e$1({ "button-group-merged-start": ["mobile", "tablet"].includes(getAppStateValue("device")) })}"
+          class="${e$2({ "button-group-merged-start": ["mobile", "tablet"].includes(getAppStateValue("device")) })}"
         >
           <mov-button
             id="series"
@@ -10859,19 +11121,19 @@
     `;
 		}
 	};
-	__decorate([e$2("#MangaTitle")], Header.prototype, "mangaTitleElement", void 0);
+	__decorate([e$3("#MangaTitle")], Header.prototype, "mangaTitleElement", void 0);
 	__decorate([n$1({ type: Object })], Header.prototype, "manga", void 0);
 	__decorate([n$1({
 		type: Boolean,
 		reflect: true
 	})], Header.prototype, "zenMode", void 0);
-	Header = __decorate([t$1("reader-header"), (0, import_lib.useStores)(settings, locale, appState)], Header);
+	Header = __decorate([t$1("reader-header"), (0, import_lib.useStores)(settings, locale, headerAppState)], Header);
 	//#endregion
 	//#region src/ui/styles/bookmarks.css?inline
 	var bookmarks_default = "#BookmarksPanel {\r\n  text-align: center;\r\n  --width: 100vw;\r\n}\r\n\r\n#BookmarksList {\r\n  padding: 4px;\r\n  overflow: auto;\r\n  max-height: 60vh;\r\n  display: flex;\r\n  flex-direction: column;\r\n  gap: 8px;\r\n}\r\n\r\n.bookmark-item {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 1rem;\r\n  padding: 0.75rem 1rem;\r\n  border-radius: 10px;\r\n  border: 1px solid var(--theme-border-color);\r\n  background-color: var(--theme-hightlight-color);\r\n  transition:\r\n    background-color 150ms ease,\r\n    border-color 150ms ease;\r\n  text-align: left;\r\n}\r\n\r\n.bookmark-item:hover {\r\n  border-color: color-mix(in srgb, var(--mov-color-fill-loud) 55%, var(--theme-border-color));\r\n}\r\n\r\n.bookmark-info {\r\n  flex-grow: 1;\r\n  min-width: 0;\r\n}\r\n\r\n.bookmark-name {\r\n  font-weight: 600;\r\n  font-size: 14px;\r\n  margin-bottom: 2px;\r\n}\r\n\r\n.bookmark-url {\r\n  font-size: 12px;\r\n  text-decoration: none;\r\n  display: block;\r\n  white-space: nowrap;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n  color: var(\r\n    --theme-muted-text-color,\r\n    color-mix(in oklab, var(--theme-body-text-color), transparent 35%)\r\n  );\r\n}\r\n\r\n.bookmark-url:hover {\r\n  text-decoration: underline;\r\n}\r\n\r\n.bookmark-details {\r\n  flex-shrink: 0;\r\n  width: 96px;\r\n  font-size: 12px;\r\n  text-align: right;\r\n  font-variant-numeric: tabular-nums;\r\n  color: var(\r\n    --theme-muted-text-color,\r\n    color-mix(in oklab, var(--theme-body-text-color), transparent 35%)\r\n  );\r\n}\r\n\r\n.bookmark-details > div {\r\n  padding: 2px 0;\r\n}\r\n\r\n.bookmark-page {\r\n  font-weight: 600;\r\n  color: var(--theme-text-color);\r\n}\r\n\r\n.bookmark-actions {\r\n  flex-shrink: 0;\r\n  display: flex;\r\n  gap: 0.4rem;\r\n}\r\n";
 	//#endregion
 	//#region src/ui/BookmarkPanel.ts
-	var BookmarkPanel = class BookmarkPanel extends i$1 {
+	var BookmarkPanel = class BookmarkPanel extends i$2 {
 		static {
 			this.styles = [r$4(bookmarks_default)];
 		}
@@ -10933,10 +11195,11 @@
       `);
 		}
 		render() {
+			const isOpen = getAppStateValue("panel") === "bookmarks";
 			return b$1`
       <mov-dialog
         id="BookmarksPanel"
-        ?open=${getAppStateValue("panel") === "bookmarks"}
+        ?open=${isOpen}
         light-dismiss
         @close=${buttonPanelsClose}
       >
@@ -10953,12 +11216,12 @@
         </mov-button>
         <h2 slot="header">${getLocaleString("BOOKMARKS")}</h2>
         <h2 slot="label">${getLocaleString("BOOKMARKS")}</h2>
-        <div id="BookmarksList">${this.listBookmarks()}</div>
+        <div id="BookmarksList">${isOpen ? this.listBookmarks() : A}</div>
       </mov-dialog>
     `;
 		}
 	};
-	BookmarkPanel = __decorate([t$1("bookmark-panel"), (0, import_lib.useStores)(settings, locale, appState)], BookmarkPanel);
+	BookmarkPanel = __decorate([t$1("bookmark-panel"), (0, import_lib.useStores)(settings, locale, panelAppState)], BookmarkPanel);
 	//#endregion
 	//#region node_modules/lit-html/directives/join.js
 	/**
@@ -10978,11 +11241,11 @@
 	var keybindings_default = "#KeybindingsPanel div {\r\n  line-height: 1.5;\r\n}\r\n\r\n#KeybindingsPanel #KeybindingsList {\r\n  display: grid;\r\n  grid-template-columns: 1fr 1.4fr;\r\n  align-items: center;\r\n  gap: 8px 12px;\r\n  font-size: 13px;\r\n}\r\n\r\n#KeybindingsPanel .ControlButton {\r\n  margin-left: 4px;\r\n  justify-content: center;\r\n  align-items: center;\r\n  padding: 6px 12px;\r\n  gap: 0.5em;\r\n}\r\n\r\n#KeybindingsPanel label {\r\n  display: block;\r\n  font-weight: 500;\r\n}\r\n\r\n#KeybindingsPanel input {\r\n  display: inline-block;\r\n  width: 100%;\r\n  box-sizing: border-box;\r\n  padding: 6px 10px;\r\n  border-radius: 8px;\r\n  border: 1px solid var(--theme-border-color);\r\n  background: var(--theme-hightlight-color);\r\n  color: var(--theme-text-color);\r\n  font-size: 13px;\r\n}\r\n\r\n#KeybindingsPanel input:focus {\r\n  outline: 2px solid var(--mov-color-fill-loud);\r\n  outline-offset: 1px;\r\n}\r\n\r\n#KeybindingsPanel #HotKeysRules {\r\n  grid-column: span 2;\r\n  margin-top: 16px;\r\n  padding: 12px;\r\n  border-radius: 10px;\r\n  border: 1px solid var(--theme-border-color);\r\n  background: var(--theme-hightlight-color);\r\n  font-size: 12px;\r\n  color: var(--theme-muted-text-color, var(--theme-text-color));\r\n}\r\n";
 	//#endregion
 	//#region src/ui/KeybindingsPanel.ts
-	var KeybindingsPanel = class KeybindingsPanel extends i$1 {
+	var KeybindingsPanel = class KeybindingsPanel extends i$2 {
 		constructor(..._args) {
 			super(..._args);
 			this.keybindsRefs = _.keys(getSettingsValue("keybinds")).reduce((acc, key) => {
-				acc[key] = e$6();
+				acc[key] = e$7();
 				return acc;
 			}, {});
 		}
@@ -11022,60 +11285,87 @@
           />`);
 		}
 		render() {
+			const panel = getAppStateValue("panel");
+			const isOpen = panel.startsWith("keybindings");
+			const isEditor = panel === "keybindingsEditor";
 			return b$1`
       <mov-drawer
         id="KeybindingsPanel"
-        ?open=${getAppStateValue("panel").startsWith("keybindings")}
+        ?open=${isOpen}
         placement="end"
         @close=${buttonPanelsClose}
       >
         <h2 slot="label">${getLocaleString("KEYBINDINGS")}</h2>
-        <div
-          class="controls"
-          slot="header-actions"
-        >
-          ${getAppStateValue("panel") === "keybindingsEditor" ? b$1` <mov-button
-                id="SaveKeybindings"
-                type="button"
-                title="${getLocaleString("SAVE_KEYBINDS")}"
-                @click=${() => saveKeybindings(this.keybindsRefs)}
+        ${isOpen ? b$1`
+              <div
+                class="controls"
+                slot="header-actions"
               >
-                <mov-icon
-                  name="IconDeviceFloppy"
-                  size="16px"
-                  slot="start"
-                ></mov-icon>
-                ${getLocaleString("BUTTON_SAVE")}
-              </mov-button>` : b$1` <mov-button
-                id="EditKeybindings"
-                type="button"
-                title="${getLocaleString("EDIT_KEYBINDS")}"
-                @click=${editKeybindings}
-              >
-                <mov-icon
-                  name="IconPencil"
-                  size="16px"
-                  slot="start"
-                ></mov-icon>
-                ${getLocaleString("BUTTON_EDIT")}
-              </mov-button>`}
-        </div>
-        <div id="KeybindingsList">
-          ${getAppStateValue("panel") === "keybindingsEditor" ? this.keybindEditor() : this.keybindList()}
-        </div>
-        <div id="HotKeysRules">${o$4(getLocaleString("KEYBIND_RULES"))}</div>
+                ${isEditor ? b$1` <mov-button
+                      id="SaveKeybindings"
+                      type="button"
+                      title="${getLocaleString("SAVE_KEYBINDS")}"
+                      @click=${() => saveKeybindings(this.keybindsRefs)}
+                    >
+                      <mov-icon
+                        name="IconDeviceFloppy"
+                        size="16px"
+                        slot="start"
+                      ></mov-icon>
+                      ${getLocaleString("BUTTON_SAVE")}
+                    </mov-button>` : b$1` <mov-button
+                      id="EditKeybindings"
+                      type="button"
+                      title="${getLocaleString("EDIT_KEYBINDS")}"
+                      @click=${editKeybindings}
+                    >
+                      <mov-icon
+                        name="IconPencil"
+                        size="16px"
+                        slot="start"
+                      ></mov-icon>
+                      ${getLocaleString("BUTTON_EDIT")}
+                    </mov-button>`}
+              </div>
+              <div id="KeybindingsList">
+                ${isEditor ? this.keybindEditor() : this.keybindList()}
+              </div>
+              <div id="HotKeysRules">${o$4(getLocaleString("KEYBIND_RULES"))}</div>
+            ` : A}
       </mov-drawer>
     `;
 		}
 	};
-	KeybindingsPanel = __decorate([t$1("keybindings-panel"), (0, import_lib.useStores)(settings, locale, appState)], KeybindingsPanel);
+	KeybindingsPanel = __decorate([t$1("keybindings-panel"), (0, import_lib.useStores)(settings, locale, panelAppState)], KeybindingsPanel);
+	//#endregion
+	//#region node_modules/lit-html/directives/guard.js
+	/**
+	* @license
+	* Copyright 2018 Google LLC
+	* SPDX-License-Identifier: BSD-3-Clause
+	*/
+	var e = {};
+	var i = e$8(class extends i$5 {
+		constructor() {
+			super(...arguments), this.ot = e;
+		}
+		render(r, t) {
+			return t();
+		}
+		update(t, [s, e]) {
+			if (Array.isArray(s)) {
+				if (Array.isArray(this.ot) && this.ot.length === s.length && s.every((r, t) => r === this.ot[t])) return E;
+			} else if (this.ot === s) return E;
+			return this.ot = Array.isArray(s) ? Array.from(s) : s, this.render(s, e);
+		}
+	});
 	//#endregion
 	//#region node_modules/lit-html/directives/live.js
 	/**
 	* @license
 	* Copyright 2020 Google LLC
 	* SPDX-License-Identifier: BSD-3-Clause
-	*/ var l = e$7(class extends i$4 {
+	*/ var l = e$8(class extends i$5 {
 		constructor(r) {
 			if (super(r), r.type !== t$3.PROPERTY && r.type !== t$3.ATTRIBUTE && r.type !== t$3.BOOLEAN_ATTRIBUTE) throw Error("The `live` directive is not allowed on child or event bindings");
 			if (!r$6(r)) throw Error("`live` bindings can only contain a single expression");
@@ -11106,7 +11396,7 @@
 		for (let l = s; l <= t; l++) r.set(e[l], l);
 		return r;
 	};
-	var c = e$7(class extends i$4 {
+	var c = e$8(class extends i$5 {
 		constructor(e) {
 			if (super(e), e.type !== t$3.CHILD) throw Error("repeat() can only be used in text expressions");
 		}
@@ -11168,7 +11458,12 @@
 	* sequence(3)    // returns [1, 2, 3]
 	*/
 	function sequence(repeat, begin = 1) {
-		return Array(repeat).fill(0).map((_, i) => i + 1).filter((i) => i >= begin);
+		const start = Math.max(1, begin);
+		const length = repeat - start + 1;
+		if (length <= 0) return [];
+		const result = new Array(length);
+		for (let i = 0; i < length; i++) result[i] = start + i;
+		return result;
 	}
 	//#endregion
 	//#region src/ui/events/common.ts
@@ -11194,10 +11489,10 @@
 	}
 	//#endregion
 	//#region src/ui/styles/navbar.css?inline
-	var navbar_default = ":host {\r\n  --side-rail-width: clamp(84px, calc(23vw + 14px), 102px);\r\n  display: block;\r\n  --toolbar-height: var(--reader-toolbar-height, 54px);\r\n  font:\r\n    14px Inter,\r\n    system-ui,\r\n    -apple-system,\r\n    sans-serif;\r\n  color: var(--theme-text-color);\r\n}\r\n\r\n.dock {\r\n  position: fixed;\r\n  bottom: 14px;\r\n  left: 50%;\r\n  transform: translateX(-50%);\r\n  width: max-content;\r\n  max-width: calc(100vw - 24px);\r\n  z-index: 940;\r\n  border-radius: 16px;\r\n  background: var(--theme-surface-glass, var(--theme-hightlight-color));\r\n  backdrop-filter: blur(16px) saturate(140%);\r\n  -webkit-backdrop-filter: blur(16px) saturate(140%);\r\n  border: 1px solid var(--theme-border-color);\r\n  box-shadow: var(--theme-shadow-lg, 0 12px 32px rgba(0, 0, 0, 0.35));\r\n  overflow: hidden;\r\n  transition:\r\n    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),\r\n    opacity 0.2s ease;\r\n}\r\n\r\n:host([zenmode]) .dock,\r\n:host([zenMode]) .dock {\r\n  transform: translate(-50%, calc(100% + 28px));\r\n  opacity: 0;\r\n  pointer-events: none;\r\n}\r\n\r\n:host([zenmode]) #Thumbnails,\r\n:host([zenMode]) #Thumbnails {\r\n  opacity: 0;\r\n  pointer-events: none;\r\n}\r\n\r\n.reading-progress {\r\n  position: fixed;\r\n  inset: auto 0 0;\r\n  height: 3px;\r\n  background: color-mix(in srgb, var(--theme-text-color) 10%, transparent);\r\n  z-index: 945;\r\n  pointer-events: none;\r\n}\r\n\r\n.reading-progress-fill {\r\n  height: 100%;\r\n  background: var(--mov-color-fill-loud);\r\n  transition: width 200ms ease;\r\n}\r\n\r\nform {\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  gap: 6px;\r\n  box-sizing: border-box;\r\n  height: calc(var(--toolbar-height) - 2px);\r\n  max-width: 880px;\r\n  margin: 0 auto;\r\n  padding: 0 10px;\r\n}\r\n\r\nform:has(.page-slider) {\r\n  min-width: min(520px, calc(100vw - 32px));\r\n}\r\n\r\nbutton {\r\n  display: inline-grid;\r\n  place-items: center;\r\n  box-sizing: border-box;\r\n  min-width: 44px;\r\n  min-height: 44px;\r\n  padding: 4px;\r\n  border: 1px solid transparent;\r\n  border-radius: 8px;\r\n  background: transparent;\r\n  color: inherit;\r\n  font: inherit;\r\n  cursor: pointer;\r\n  transition:\r\n    background-color 140ms ease,\r\n    border-color 140ms ease,\r\n    transform 120ms ease;\r\n}\r\n\r\nbutton:disabled {\r\n  opacity: 0.35;\r\n  cursor: default;\r\n}\r\n\r\nbutton:enabled:hover,\r\n.thumbnails-toggle[aria-expanded=\"true\"] {\r\n  background: color-mix(in srgb, var(--mov-color-fill-loud) 18%, transparent);\r\n  border-color: color-mix(in srgb, var(--mov-color-fill-loud) 40%, var(--theme-border-color));\r\n}\r\n\r\nbutton:enabled:active {\r\n  transform: scale(0.95);\r\n}\r\n\r\nbutton:focus-visible,\r\ninput:focus-visible {\r\n  outline: 2px solid var(--mov-color-fill-loud);\r\n  outline-offset: -2px;\r\n}\r\n\r\nbutton svg {\r\n  width: 19px;\r\n  height: 19px;\r\n}\r\n\r\n.counter {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 5px;\r\n  white-space: nowrap;\r\n  font-size: 13px;\r\n  font-weight: 500;\r\n  font-variant-numeric: tabular-nums;\r\n}\r\n\r\n#PageNumber {\r\n  box-sizing: border-box;\r\n  width: 54px;\r\n  min-height: 38px;\r\n  padding: 0 4px;\r\n  border: 1px solid var(--theme-border-color);\r\n  border-radius: 8px;\r\n  background: var(--theme-body-background);\r\n  color: inherit;\r\n  text-align: center;\r\n  font: inherit;\r\n  font-size: 15px;\r\n  font-weight: 600;\r\n  transition:\r\n    border-color 140ms ease,\r\n    box-shadow 140ms ease;\r\n}\r\n\r\n#PageNumber:focus {\r\n  border-color: var(--mov-color-fill-loud);\r\n  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mov-color-fill-loud) 28%, transparent);\r\n  outline: none;\r\n}\r\n\r\n.page-slider {\r\n  flex: 1;\r\n  width: 0;\r\n  min-width: 32px;\r\n  min-height: 44px;\r\n  margin: 0 4px;\r\n  accent-color: var(--mov-color-fill-loud);\r\n  cursor: pointer;\r\n}\r\n\r\n#Thumbnails {\r\n  position: fixed;\r\n  display: flex;\r\n  gap: 8px;\r\n  padding: 8px;\r\n  bottom: var(--toolbar-height);\r\n  box-sizing: border-box;\r\n  overscroll-behavior: contain;\r\n  background: var(--theme-surface-glass, var(--theme-hightlight-color));\r\n  backdrop-filter: blur(16px) saturate(140%);\r\n  -webkit-backdrop-filter: blur(16px) saturate(140%);\r\n  border: 1px solid var(--theme-border-color);\r\n  scrollbar-width: thin;\r\n}\r\n\r\n#Thumbnails.bottom {\r\n  position: static;\r\n  justify-content: safe center;\r\n  overflow-x: auto;\r\n  border-width: 1px 0 0;\r\n  background: transparent;\r\n  backdrop-filter: none;\r\n  -webkit-backdrop-filter: none;\r\n}\r\n\r\n#Thumbnails.left,\r\n#Thumbnails.right {\r\n  flex-direction: column;\r\n  width: var(--side-rail-width);\r\n  max-height: calc(100dvh - var(--toolbar-height) - 80px);\r\n  overflow-y: auto;\r\n  box-shadow: var(--theme-shadow-lg, 0 12px 32px rgba(0, 0, 0, 0.4));\r\n}\r\n\r\n#Thumbnails.left {\r\n  left: 0;\r\n  border-radius: 0 12px 0 0;\r\n}\r\n\r\n#Thumbnails.right {\r\n  right: 0;\r\n  border-radius: 12px 0 0 0;\r\n}\r\n\r\n.thumbnail {\r\n  flex: 0 0 auto;\r\n  width: 72px;\r\n  height: 96px;\r\n  padding: 4px;\r\n  border-radius: 8px;\r\n  border: 1px solid var(--theme-border-color);\r\n  background: var(--theme-body-background);\r\n  grid-template-rows: minmax(0, 1fr) auto;\r\n  gap: 4px;\r\n  font-size: 12px;\r\n  font-variant-numeric: tabular-nums;\r\n}\r\n\r\n.thumbnail:hover {\r\n  transform: translateY(-2px);\r\n}\r\n\r\n#Thumbnails:not(.bottom) .thumbnail {\r\n  width: 100%;\r\n  height: clamp(92px, 30vw, 114px);\r\n}\r\n\r\n.thumbnails-toggle {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  padding-inline: 10px;\r\n}\r\n\r\n.thumbnails-toggle[aria-expanded=\"true\"] {\r\n  color: var(--mov-color-on-loud);\r\n  background: var(--mov-color-fill-loud);\r\n  border-color: var(--mov-color-fill-loud);\r\n}\r\n\r\n@media (max-width: 560px) {\r\n  nav:has(.page-slider) {\r\n    --toolbar-height: 96px;\r\n  }\r\n\r\n  form:has(.page-slider) {\r\n    display: grid;\r\n    grid-template-columns: auto auto auto minmax(0, 1fr);\r\n    grid-template-rows: 1fr 1fr;\r\n    gap: 0 4px;\r\n  }\r\n\r\n  .page-slider {\r\n    grid-column: 1 / -1;\r\n    grid-row: 2;\r\n    width: 100%;\r\n    margin: 0;\r\n  }\r\n\r\n  .thumbnails-toggle {\r\n    justify-self: end;\r\n    min-width: 0;\r\n    max-width: 100%;\r\n  }\r\n\r\n  .thumbnails-toggle span {\r\n    overflow: hidden;\r\n    text-overflow: ellipsis;\r\n    white-space: nowrap;\r\n  }\r\n}\r\n\r\n.thumbnail img {\r\n  width: 100%;\r\n  height: 100%;\r\n  border-radius: 4px;\r\n  object-fit: contain;\r\n}\r\n\r\n.thumbnail[aria-current=\"page\"] {\r\n  border-color: var(--mov-color-fill-loud);\r\n  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mov-color-fill-loud) 45%, transparent);\r\n  font-weight: 700;\r\n}\r\n\r\n.edge {\r\n  position: fixed;\r\n  z-index: 99;\r\n  top: var(--header-height, 54px);\r\n  bottom: var(--toolbar-height);\r\n  width: max(44px, 10vw);\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 0;\r\n  opacity: 0;\r\n  transition:\r\n    opacity 0.2s ease-in-out,\r\n    background 0.2s ease;\r\n  -webkit-tap-highlight-color: transparent;\r\n}\r\n\r\n.edge svg {\r\n  width: 44px;\r\n  max-width: 100%;\r\n  height: 44px;\r\n  padding: 8px;\r\n  border-radius: 999px;\r\n  background: var(--theme-surface-glass, rgba(23, 26, 33, 0.72));\r\n  border: 1px solid var(--theme-border-color);\r\n  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);\r\n}\r\n\r\n.edge.left {\r\n  left: 0;\r\n}\r\n\r\n.edge.right {\r\n  right: 0;\r\n}\r\n\r\nnav:has(#Thumbnails.left) .edge.left {\r\n  left: var(--side-rail-width);\r\n}\r\n\r\nnav:has(#Thumbnails.right) .edge.right {\r\n  right: var(--side-rail-width);\r\n}\r\n\r\n.edge:disabled {\r\n  display: none;\r\n}\r\n\r\n.edge:enabled:hover,\r\n.edge:focus-visible {\r\n  opacity: 1;\r\n  background: color-mix(in srgb, var(--mov-color-fill-loud) 8%, transparent);\r\n}\r\n\r\n.edge:enabled:active {\r\n  background: color-mix(in srgb, var(--mov-color-fill-loud) 16%, transparent);\r\n}\r\n";
+	var navbar_default = ":host {\r\n  --side-rail-width: clamp(84px, calc(23vw + 14px), 102px);\r\n  display: block;\r\n  --toolbar-height: var(--reader-toolbar-height, 54px);\r\n  font:\r\n    14px Inter,\r\n    system-ui,\r\n    -apple-system,\r\n    sans-serif;\r\n  color: var(--theme-text-color);\r\n}\r\n\r\n.dock {\r\n  position: fixed;\r\n  bottom: 14px;\r\n  left: 50%;\r\n  transform: translateX(-50%);\r\n  width: max-content;\r\n  max-width: calc(100vw - 24px);\r\n  z-index: 940;\r\n  border-radius: 16px;\r\n  background: var(--theme-surface-glass, var(--theme-hightlight-color));\r\n  backdrop-filter: blur(16px) saturate(140%);\r\n  -webkit-backdrop-filter: blur(16px) saturate(140%);\r\n  border: 1px solid var(--theme-border-color);\r\n  box-shadow: var(--theme-shadow-lg, 0 12px 32px rgba(0, 0, 0, 0.35));\r\n  overflow: hidden;\r\n  transition:\r\n    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),\r\n    opacity 0.2s ease;\r\n}\r\n\r\n:host([zenmode]) .dock,\r\n:host([zenMode]) .dock {\r\n  transform: translate(-50%, calc(100% + 28px));\r\n  opacity: 0;\r\n  pointer-events: none;\r\n}\r\n\r\n:host([zenmode]) #Thumbnails,\r\n:host([zenMode]) #Thumbnails {\r\n  opacity: 0;\r\n  pointer-events: none;\r\n}\r\n\r\n.reading-progress {\r\n  position: fixed;\r\n  inset: auto 0 0;\r\n  height: 3px;\r\n  background: color-mix(in srgb, var(--theme-text-color) 10%, transparent);\r\n  z-index: 945;\r\n  pointer-events: none;\r\n}\r\n\r\n.reading-progress-fill {\r\n  height: 100%;\r\n  width: 100%;\r\n  background: var(--mov-color-fill-loud);\r\n  transform-origin: left center;\r\n  transition: transform 200ms ease;\r\n}\r\n\r\nform {\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  gap: 6px;\r\n  box-sizing: border-box;\r\n  height: calc(var(--toolbar-height) - 2px);\r\n  max-width: 880px;\r\n  margin: 0 auto;\r\n  padding: 0 10px;\r\n}\r\n\r\nform:has(.page-slider) {\r\n  min-width: min(520px, calc(100vw - 32px));\r\n}\r\n\r\nbutton {\r\n  display: inline-grid;\r\n  place-items: center;\r\n  box-sizing: border-box;\r\n  min-width: 44px;\r\n  min-height: 44px;\r\n  padding: 4px;\r\n  border: 1px solid transparent;\r\n  border-radius: 8px;\r\n  background: transparent;\r\n  color: inherit;\r\n  font: inherit;\r\n  cursor: pointer;\r\n  transition:\r\n    background-color 140ms ease,\r\n    border-color 140ms ease,\r\n    transform 120ms ease;\r\n}\r\n\r\nbutton:disabled {\r\n  opacity: 0.35;\r\n  cursor: default;\r\n}\r\n\r\nbutton:enabled:hover,\r\n.thumbnails-toggle[aria-expanded=\"true\"] {\r\n  background: color-mix(in srgb, var(--mov-color-fill-loud) 18%, transparent);\r\n  border-color: color-mix(in srgb, var(--mov-color-fill-loud) 40%, var(--theme-border-color));\r\n}\r\n\r\nbutton:enabled:active {\r\n  transform: scale(0.95);\r\n}\r\n\r\nbutton:focus-visible,\r\ninput:focus-visible {\r\n  outline: 2px solid var(--mov-color-fill-loud);\r\n  outline-offset: -2px;\r\n}\r\n\r\nbutton svg {\r\n  width: 19px;\r\n  height: 19px;\r\n}\r\n\r\n.counter {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 5px;\r\n  white-space: nowrap;\r\n  font-size: 13px;\r\n  font-weight: 500;\r\n  font-variant-numeric: tabular-nums;\r\n}\r\n\r\n#PageNumber {\r\n  box-sizing: border-box;\r\n  width: 54px;\r\n  min-height: 38px;\r\n  padding: 0 4px;\r\n  border: 1px solid var(--theme-border-color);\r\n  border-radius: 8px;\r\n  background: var(--theme-body-background);\r\n  color: inherit;\r\n  text-align: center;\r\n  font: inherit;\r\n  font-size: 15px;\r\n  font-weight: 600;\r\n  transition:\r\n    border-color 140ms ease,\r\n    box-shadow 140ms ease;\r\n}\r\n\r\n#PageNumber:focus {\r\n  border-color: var(--mov-color-fill-loud);\r\n  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mov-color-fill-loud) 28%, transparent);\r\n  outline: none;\r\n}\r\n\r\n.page-slider {\r\n  flex: 1;\r\n  width: 0;\r\n  min-width: 32px;\r\n  min-height: 44px;\r\n  margin: 0 4px;\r\n  accent-color: var(--mov-color-fill-loud);\r\n  cursor: pointer;\r\n}\r\n\r\n#Thumbnails {\r\n  position: fixed;\r\n  display: flex;\r\n  gap: 8px;\r\n  padding: 8px;\r\n  bottom: var(--toolbar-height);\r\n  box-sizing: border-box;\r\n  overscroll-behavior: contain;\r\n  background: var(--theme-surface-glass, var(--theme-hightlight-color));\r\n  backdrop-filter: blur(16px) saturate(140%);\r\n  -webkit-backdrop-filter: blur(16px) saturate(140%);\r\n  border: 1px solid var(--theme-border-color);\r\n  scrollbar-width: thin;\r\n}\r\n\r\n#Thumbnails.bottom {\r\n  position: static;\r\n  justify-content: safe center;\r\n  overflow-x: auto;\r\n  border-width: 1px 0 0;\r\n  background: transparent;\r\n  backdrop-filter: none;\r\n  -webkit-backdrop-filter: none;\r\n}\r\n\r\n#Thumbnails.left,\r\n#Thumbnails.right {\r\n  flex-direction: column;\r\n  width: var(--side-rail-width);\r\n  max-height: calc(100dvh - var(--toolbar-height) - 80px);\r\n  overflow-y: auto;\r\n  box-shadow: var(--theme-shadow-lg, 0 12px 32px rgba(0, 0, 0, 0.4));\r\n}\r\n\r\n#Thumbnails.left {\r\n  left: 0;\r\n  border-radius: 0 12px 0 0;\r\n}\r\n\r\n#Thumbnails.right {\r\n  right: 0;\r\n  border-radius: 12px 0 0 0;\r\n}\r\n\r\n.thumbnail {\r\n  flex: 0 0 auto;\r\n  width: 72px;\r\n  height: 96px;\r\n  padding: 4px;\r\n  border-radius: 8px;\r\n  border: 1px solid var(--theme-border-color);\r\n  background: var(--theme-body-background);\r\n  grid-template-rows: minmax(0, 1fr) auto;\r\n  gap: 4px;\r\n  font-size: 12px;\r\n  font-variant-numeric: tabular-nums;\r\n}\r\n\r\n.thumbnail:hover {\r\n  transform: translateY(-2px);\r\n}\r\n\r\n#Thumbnails:not(.bottom) .thumbnail {\r\n  width: 100%;\r\n  height: clamp(92px, 30vw, 114px);\r\n}\r\n\r\n.thumbnails-toggle {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  padding-inline: 10px;\r\n}\r\n\r\n.thumbnails-toggle[aria-expanded=\"true\"] {\r\n  color: var(--mov-color-on-loud);\r\n  background: var(--mov-color-fill-loud);\r\n  border-color: var(--mov-color-fill-loud);\r\n}\r\n\r\n@media (max-width: 560px) {\r\n  nav:has(.page-slider) {\r\n    --toolbar-height: 96px;\r\n  }\r\n\r\n  form:has(.page-slider) {\r\n    display: grid;\r\n    grid-template-columns: auto auto auto minmax(0, 1fr);\r\n    grid-template-rows: 1fr 1fr;\r\n    gap: 0 4px;\r\n  }\r\n\r\n  .page-slider {\r\n    grid-column: 1 / -1;\r\n    grid-row: 2;\r\n    width: 100%;\r\n    margin: 0;\r\n  }\r\n\r\n  .thumbnails-toggle {\r\n    justify-self: end;\r\n    min-width: 0;\r\n    max-width: 100%;\r\n  }\r\n\r\n  .thumbnails-toggle span {\r\n    overflow: hidden;\r\n    text-overflow: ellipsis;\r\n    white-space: nowrap;\r\n  }\r\n}\r\n\r\n.thumbnail img {\r\n  width: 100%;\r\n  height: 100%;\r\n  border-radius: 4px;\r\n  object-fit: contain;\r\n}\r\n\r\n.thumbnail[aria-current=\"page\"] {\r\n  border-color: var(--mov-color-fill-loud);\r\n  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mov-color-fill-loud) 45%, transparent);\r\n  font-weight: 700;\r\n}\r\n\r\n.edge {\r\n  position: fixed;\r\n  z-index: 99;\r\n  top: var(--header-height, 54px);\r\n  bottom: var(--toolbar-height);\r\n  width: max(44px, 10vw);\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 0;\r\n  opacity: 0;\r\n  transition:\r\n    opacity 0.2s ease-in-out,\r\n    background 0.2s ease;\r\n  -webkit-tap-highlight-color: transparent;\r\n}\r\n\r\n.edge svg {\r\n  width: 44px;\r\n  max-width: 100%;\r\n  height: 44px;\r\n  padding: 8px;\r\n  border-radius: 999px;\r\n  background: var(--theme-surface-glass, rgba(23, 26, 33, 0.72));\r\n  border: 1px solid var(--theme-border-color);\r\n  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);\r\n}\r\n\r\n.edge.left {\r\n  left: 0;\r\n}\r\n\r\n.edge.right {\r\n  right: 0;\r\n}\r\n\r\nnav:has(#Thumbnails.left) .edge.left {\r\n  left: var(--side-rail-width);\r\n}\r\n\r\nnav:has(#Thumbnails.right) .edge.right {\r\n  right: var(--side-rail-width);\r\n}\r\n\r\n.edge:disabled {\r\n  display: none;\r\n}\r\n\r\n.edge:enabled:hover,\r\n.edge:focus-visible {\r\n  opacity: 1;\r\n  background: color-mix(in srgb, var(--mov-color-fill-loud) 8%, transparent);\r\n}\r\n\r\n.edge:enabled:active {\r\n  background: color-mix(in srgb, var(--mov-color-fill-loud) 16%, transparent);\r\n}\r\n";
 	//#endregion
 	//#region src/ui/Navbar.ts
-	var Navbar = class Navbar extends i$1 {
+	var Navbar = class Navbar extends i$2 {
 		constructor(..._args) {
 			super(..._args);
 			this.mode = "bottom";
@@ -11220,15 +11515,25 @@
 		connectedCallback() {
 			super.connectedCallback();
 			window.addEventListener("mov-focus-goto-page", this.focusPageInput);
+			this.unsubscribeImages = imagesState.listen(() => {
+				if (this.thumbnailsOpen && this.mode !== "disabled") this.requestUpdate();
+			});
 		}
 		disconnectedCallback() {
 			super.disconnectedCallback();
 			this.dockObserver.disconnect();
+			this.observedDock = void 0;
+			this.unsubscribeImages?.();
+			this.unsubscribeImages = void 0;
 			window.removeEventListener("mov-focus-goto-page", this.focusPageInput);
 		}
 		updated(changed) {
 			const dock = this.renderRoot.querySelector(".dock");
-			if (dock) this.dockObserver.observe(dock);
+			if (dock && dock !== this.observedDock) {
+				if (this.observedDock) this.dockObserver.unobserve(this.observedDock);
+				this.dockObserver.observe(dock);
+				this.observedDock = dock;
+			}
 			const strip = this.thumbnailStrip;
 			const active = strip?.querySelector("[aria-current=\"page\"]") ?? void 0;
 			const positionChanged = changed.has("mode");
@@ -11262,6 +11567,7 @@
 		}
 		renderThumbnails(first, last, current) {
 			const images = getAppStateValue("images");
+			const goToPageLabel = getLocaleString("GO_TO_PAGE");
 			return b$1`
       <div
         id="Thumbnails"
@@ -11272,20 +11578,36 @@
       >
         ${c(sequence(last, first), (page) => page, (page) => {
 				const image = images?.[page];
-				const label = `${getLocaleString("GO_TO_PAGE")} ${page}`;
-				return b$1`
-            <button
-              class="thumbnail"
-              type="button"
-              aria-label=${label}
-              title=${label}
-              aria-current=${page === current ? "page" : A}
-              @click=${() => goToPage(page)}
-            >
-              ${image?.src && image.status !== "error" ? b$1`<img src=${image.src} alt="" loading="lazy" />` : image?.status === "error" ? IconPhotoOff : IconPhoto}
-              <span>${page}</span>
-            </button>
-          `;
+				const isCurrent = page === current;
+				const src = image?.src;
+				const status = image?.status;
+				return i([
+					src,
+					status,
+					isCurrent,
+					goToPageLabel
+				], () => {
+					const label = `${goToPageLabel} ${page}`;
+					return b$1`
+                <button
+                  class="thumbnail"
+                  type="button"
+                  aria-label=${label}
+                  title=${label}
+                  aria-current=${isCurrent ? "page" : A}
+                  @click=${() => goToPage(page)}
+                >
+                  ${src && status !== "error" ? b$1`<img
+                          src=${src}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          fetchpriority="low"
+                        />` : status === "error" ? IconPhotoOff : IconPhoto}
+                  <span>${page}</span>
+                </button>
+              `;
+				});
 			})}
       </div>
     `;
@@ -11380,7 +11702,7 @@
         >
           <div
             class="reading-progress-fill"
-            style="width: ${progress}%"
+            style="transform: scaleX(${progress / 100})"
           ></div>
         </div>
       </nav>
@@ -11396,9 +11718,9 @@
 		reflect: true
 	})], Navbar.prototype, "zenMode", void 0);
 	__decorate([r$1()], Navbar.prototype, "pageInputValue", void 0);
-	__decorate([e$2("#PageNumber")], Navbar.prototype, "pageInput", void 0);
-	__decorate([e$2("#Thumbnails")], Navbar.prototype, "thumbnailStrip", void 0);
-	Navbar = __decorate([t$1("navbar-thumbnails"), (0, import_lib.useStores)(settings, locale, appState)], Navbar);
+	__decorate([e$3("#PageNumber")], Navbar.prototype, "pageInput", void 0);
+	__decorate([e$3("#Thumbnails")], Navbar.prototype, "thumbnailStrip", void 0);
+	Navbar = __decorate([t$1("navbar-thumbnails"), (0, import_lib.useStores)(settings, locale, navbarAppState)], Navbar);
 	//#endregion
 	//#region src/ui/SettingsPanelGeneral.ts
 	function settingsScope() {
@@ -11646,7 +11968,7 @@
 	function lazyLoad() {
 		return b$1`
     <div
-      class="${e$1({
+      class="${e$2({
 			ControlLabel: true,
 			lazyStart: true,
 			ControlLabelItem: true,
@@ -11851,7 +12173,7 @@
 	function zoomValue() {
 		return b$1`
     <div
-      class="${e$1({
+      class="${e$2({
 			ControlLabel: true,
 			zoomValue: true,
 			ControlLabelItem: true,
@@ -12011,13 +12333,13 @@
 	var settings_default = "#SettingsPanel {\r\n  color: var(--theme-text-color);\r\n}\r\n\r\n#SettingsPanel .settings-tabs {\r\n  position: sticky;\r\n  top: -1rem;\r\n  z-index: 5;\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 4px;\r\n  padding: 5px;\r\n  margin: -4px 0 8px;\r\n  border-radius: 10px;\r\n  border: 1px solid var(--theme-border-color);\r\n  background: var(--theme-background-color);\r\n}\r\n\r\n#SettingsPanel .settings-tab {\r\n  appearance: none;\r\n  flex: 1 1 auto;\r\n  border: none;\r\n  border-radius: 7px;\r\n  background: transparent;\r\n  color: var(--theme-muted-text-color, var(--theme-text-color));\r\n  font: inherit;\r\n  font-size: 12px;\r\n  font-weight: 600;\r\n  padding: 7px 6px;\r\n  cursor: pointer;\r\n  white-space: nowrap;\r\n  transition:\r\n    background-color 140ms ease,\r\n    color 140ms ease;\r\n}\r\n\r\n#SettingsPanel .settings-tab:hover {\r\n  color: var(--theme-text-color);\r\n  background: var(--theme-hightlight-color);\r\n}\r\n\r\n#SettingsPanel .settings-tab.active {\r\n  background: var(--mov-color-fill-loud);\r\n  color: var(--mov-color-on-loud);\r\n}\r\n\r\n#SettingsPanel .settings-tab:focus-visible {\r\n  outline: 2px solid var(--mov-color-fill-loud);\r\n  outline-offset: 1px;\r\n}\r\n\r\n#SettingsPanel .content {\r\n  display: flex;\r\n  flex-direction: column;\r\n  gap: 12px;\r\n  margin-top: 8px;\r\n}\r\n\r\n#SettingsPanel fieldset {\r\n  border: 1px solid var(--theme-border-color);\r\n  background: var(--theme-hightlight-color);\r\n  padding: 12px 14px;\r\n  margin: 0;\r\n  border-radius: 12px;\r\n  display: flex;\r\n  flex-direction: column;\r\n  gap: 10px;\r\n}\r\n\r\n#SettingsPanel legend {\r\n  font-size: 11px;\r\n  font-weight: 700;\r\n  letter-spacing: 0.08em;\r\n  text-transform: uppercase;\r\n  color: var(--theme-muted-text-color, var(--theme-text-color));\r\n  padding: 0 6px;\r\n}\r\n\r\n#SettingsPanel .ControlLabel {\r\n  display: flex;\r\n  flex-flow: row wrap;\r\n  justify-content: space-between;\r\n  align-items: center;\r\n  gap: 8px;\r\n  padding: 4px 0;\r\n  font-size: 14px;\r\n}\r\n\r\n#SettingsPanel .ControlLabelItem {\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: space-between;\r\n}\r\n\r\n#SettingsPanel .ControlLabelItem:not(.show) {\r\n  display: none;\r\n}\r\n\r\n#SettingsPanel input[type=\"range\"] {\r\n  width: 100%;\r\n}\r\n\r\n#SettingsPanel .RangeValue {\r\n  display: inline-block;\r\n  color: var(--mov-color-on-loud);\r\n  line-height: 18px;\r\n  font-size: 12px;\r\n  font-weight: 600;\r\n  font-variant-numeric: tabular-nums;\r\n  text-align: center;\r\n  border-radius: 999px;\r\n  background: var(--mov-color-fill-loud);\r\n  padding: 2px 8px;\r\n  margin-left: 8px;\r\n}\r\n\r\n#SettingsPanel select {\r\n  height: 34px;\r\n  padding: 4px 10px;\r\n  border-radius: 8px;\r\n  border: 1px solid var(--theme-border-color);\r\n  background: var(--theme-body-background);\r\n  color: var(--theme-text-color);\r\n  font-size: 13px;\r\n}\r\n\r\n#SettingsPanel datalist {\r\n  display: flex;\r\n  flex-direction: row;\r\n  justify-content: space-between;\r\n  width: 100%;\r\n}\r\n\r\n#SettingsPanel datalist option {\r\n  padding: 0;\r\n  writing-mode: vertical-lr;\r\n}\r\n\r\n#ThemeSelector {\r\n  width: 110px;\r\n}\r\n\r\n#ColorRecommendations {\r\n  display: flex;\r\n  flex-direction: row;\r\n  flex-wrap: wrap;\r\n  gap: 6px;\r\n}\r\n\r\n#Chapter:not(.Vertical) ~ #SettingsPanel .verticalSeparator {\r\n  display: none;\r\n}\r\n\r\n#ColorScheme {\r\n  padding: 4px;\r\n  min-height: 28px;\r\n  min-width: 28px;\r\n}\r\n\r\n#ResetSettings,\r\n#ResetSettings::part(base) {\r\n  width: 100%;\r\n}\r\n";
 	//#endregion
 	//#region src/ui/SettingsPanel.ts
-	var SettingsPanel = class SettingsPanel extends i$1 {
+	var SettingsPanel = class SettingsPanel extends i$2 {
 		constructor(..._args) {
 			super(..._args);
 			this.activeTab = "general";
 		}
 		static {
-			this.styles = [i$3`
+			this.styles = [i$4`
       #SettingsPanel.mobile #SettingsPanelZoom,
       #SettingsPanel.mobile .fitIfOversize,
       #SettingsPanel.mobile .showThumbnails,
@@ -12032,6 +12354,7 @@
     `, r$4(settings_default)];
 		}
 		render() {
+			const isOpen = getAppStateValue("panel") === "settings";
 			const show = (tab) => this.activeTab === "all" || this.activeTab === tab;
 			const tabs = [
 				{
@@ -12054,82 +12377,84 @@
 			return b$1`
       <mov-drawer
         id="SettingsPanel"
-        ?open=${getAppStateValue("panel") === "settings"}
+        ?open=${isOpen}
         @close=${buttonPanelsClose}
         placement="start"
         class="${getAppStateValue("device")}"
       >
         <h2 slot="label">${getLocaleString("SETTINGS")}</h2>
-        <div
-          class="settings-tabs"
-          role="tablist"
-          aria-label="${getLocaleString("SETTINGS")}"
-        >
-          ${tabs.map((tab) => b$1`
-              <button
-                type="button"
-                role="tab"
-                class="settings-tab ${this.activeTab === tab.id ? "active" : ""}"
-                aria-selected="${this.activeTab === tab.id}"
-                @click=${() => {
+        ${isOpen ? b$1`
+              <div
+                class="settings-tabs"
+                role="tablist"
+                aria-label="${getLocaleString("SETTINGS")}"
+              >
+                ${tabs.map((tab) => b$1`
+                    <button
+                      type="button"
+                      role="tab"
+                      class="settings-tab ${this.activeTab === tab.id ? "active" : ""}"
+                      aria-selected="${this.activeTab === tab.id}"
+                      @click=${() => {
 				this.activeTab = tab.id;
 			}}
-              >
-                ${tab.label}
-              </button>
-            `)}
-        </div>
-        <div class="content">
-          ${show("general") ? b$1`
-                <fieldset id="SettingsPanelGeneral">
-                  <legend>${getLocaleString("GENERAL")}</legend>
-                  ${SettingsPanelGeneral_default()}
-                </fieldset>
-                <fieldset id="SettingsPanelTheme">
-                  <legend>${getLocaleString("THEME")}</legend>
-                  ${theme()}
-                </fieldset>
-              ` : A}
-          ${show("reader") ? b$1`
-                <fieldset id="SettingsPanelLoading">
-                  <legend>${getLocaleString("LOADING")}</legend>
-                  ${SettingsPanelLoading_default()}
-                </fieldset>
-                <fieldset id="SettingsPanelZoom">
-                  <legend>${getLocaleString("ZOOM")}</legend>
-                  ${SettingsPanelZoom_default()}
-                </fieldset>
-              ` : A}
-          ${show("navigation") ? b$1`
-                <fieldset id="SettingsPanelNavigation">
-                  <legend>${getLocaleString("READER_NAVIGATION")}</legend>
-                  ${SettingsPanelNavigation()}
-                </fieldset>
-                <fieldset id="SettingsPanelOthers">
-                  <legend>${getLocaleString("OTHERS")}</legend>
-                  ${SettingsPanelOthers_default()}
-                </fieldset>
-              ` : A}
-          <mov-button
-            id="ResetSettings"
-            appearance="outlined"
-            @click="${resetSettings}"
-            title="${getLocaleString("BUTTON_RESET_SETTINGS")}"
-          >
-            <mov-icon
-              name="IconSettingsOff"
-              size="18px"
-              slot="start"
-            ></mov-icon>
-            ${getLocaleString("BUTTON_RESET_SETTINGS")}
-          </mov-button>
-        </div>
+                    >
+                      ${tab.label}
+                    </button>
+                  `)}
+              </div>
+              <div class="content">
+                ${show("general") ? b$1`
+                      <fieldset id="SettingsPanelGeneral">
+                        <legend>${getLocaleString("GENERAL")}</legend>
+                        ${SettingsPanelGeneral_default()}
+                      </fieldset>
+                      <fieldset id="SettingsPanelTheme">
+                        <legend>${getLocaleString("THEME")}</legend>
+                        ${theme()}
+                      </fieldset>
+                    ` : A}
+                ${show("reader") ? b$1`
+                      <fieldset id="SettingsPanelLoading">
+                        <legend>${getLocaleString("LOADING")}</legend>
+                        ${SettingsPanelLoading_default()}
+                      </fieldset>
+                      <fieldset id="SettingsPanelZoom">
+                        <legend>${getLocaleString("ZOOM")}</legend>
+                        ${SettingsPanelZoom_default()}
+                      </fieldset>
+                    ` : A}
+                ${show("navigation") ? b$1`
+                      <fieldset id="SettingsPanelNavigation">
+                        <legend>${getLocaleString("READER_NAVIGATION")}</legend>
+                        ${SettingsPanelNavigation()}
+                      </fieldset>
+                      <fieldset id="SettingsPanelOthers">
+                        <legend>${getLocaleString("OTHERS")}</legend>
+                        ${SettingsPanelOthers_default()}
+                      </fieldset>
+                    ` : A}
+                <mov-button
+                  id="ResetSettings"
+                  appearance="outlined"
+                  @click="${resetSettings}"
+                  title="${getLocaleString("BUTTON_RESET_SETTINGS")}"
+                >
+                  <mov-icon
+                    name="IconSettingsOff"
+                    size="18px"
+                    slot="start"
+                  ></mov-icon>
+                  ${getLocaleString("BUTTON_RESET_SETTINGS")}
+                </mov-button>
+              </div>
+            ` : A}
       </mov-drawer>
     `;
 		}
 	};
 	__decorate([r$1()], SettingsPanel.prototype, "activeTab", void 0);
-	SettingsPanel = __decorate([t$1("settings-panel"), (0, import_lib.useStores)(settings, locale, appState)], SettingsPanel);
+	SettingsPanel = __decorate([t$1("settings-panel"), (0, import_lib.useStores)(settings, locale, panelAppState)], SettingsPanel);
 	//#endregion
 	//#region src/utils/request.ts
 	/**
@@ -12176,6 +12501,7 @@
 	var WorkerPool = class {
 		constructor(speed, customDelay) {
 			this.queue = [];
+			this.head = 0;
 			this.activeCount = 0;
 			this.lastRunTime = 0;
 			const config = {
@@ -12205,31 +12531,54 @@
 		}
 		add(task) {
 			this.queue.push(task);
-			this.runNext();
+			this.pump();
 		}
-		async runNext() {
-			if (this.activeCount >= this.maxConcurrency || this.queue.length === 0) return;
-			const timeSinceLastRun = Date.now() - this.lastRunTime;
-			if (timeSinceLastRun < this.minDelay) {
-				setTimeout(() => this.runNext(), this.minDelay - timeSinceLastRun);
-				return;
+		dequeue() {
+			if (this.head >= this.queue.length) return void 0;
+			const task = this.queue[this.head];
+			this.head += 1;
+			if (this.head > 64 && this.head * 2 >= this.queue.length) {
+				this.queue = this.queue.slice(this.head);
+				this.head = 0;
 			}
-			const task = this.queue.shift();
-			if (task) {
-				this.activeCount += 1;
-				this.lastRunTime = Date.now();
-				try {
-					await task();
-				} finally {
-					this.activeCount -= 1;
-					this.runNext();
+			return task;
+		}
+		pump() {
+			while (this.activeCount < this.maxConcurrency && this.head < this.queue.length) {
+				const now = Date.now();
+				const timeSinceLastRun = now - this.lastRunTime;
+				if (this.minDelay > 0 && timeSinceLastRun < this.minDelay) {
+					if (this.timer === void 0) this.timer = setTimeout(() => {
+						this.timer = void 0;
+						this.pump();
+					}, this.minDelay - timeSinceLastRun);
+					return;
 				}
+				const task = this.dequeue();
+				if (!task) return;
+				this.activeCount += 1;
+				this.lastRunTime = now;
+				this.runTask(task);
+			}
+		}
+		async runTask(task) {
+			try {
+				await task();
+			} finally {
+				this.activeCount -= 1;
+				this.pump();
 			}
 		}
 	};
 	//#endregion
 	//#region src/core/Image.ts
 	var pool;
+	var queuedPages = /* @__PURE__ */ new Set();
+	var createdObjectUrls = /* @__PURE__ */ new Set();
+	if (typeof window !== "undefined") window.addEventListener("pagehide", () => {
+		for (const url of createdObjectUrls) URL.revokeObjectURL(url);
+		createdObjectUrls.clear();
+	}, { once: true });
 	/**
 	* Normalizes a URL by trimming whitespace and ensuring it starts with a protocol.
 	* @param {string} url - The URL to normalize.
@@ -12244,7 +12593,8 @@
 		return "";
 	}
 	/**
-	* Fetches an image, converts it to a data URL, and adds it to the application state.
+	* Fetches an image, creates a zero-copy Object URL (avoiding slow Base64 encoding), and adds it to the application state.
+	* Local `blob:` and `data:` URLs are attached immediately without redundant re-fetching.
 	* @param {IMangaImages | IMangaPages} manga - The manga object with image loading configurations.
 	* @param {number} index - The page number of the image.
 	* @param {string} imageSrc - The source URL of the image.
@@ -12252,9 +12602,20 @@
 	async function addImg(manga, index, imageSrc) {
 		const image = getAppStateValue("images")?.[index];
 		if (image?.status && image.status !== "pending") return;
-		changeImage(index, () => ({ status: "loading" }));
+		if (queuedPages.has(index)) return;
+		queuedPages.add(index);
+		const normalizedSrc = normalizeUrl(imageSrc);
+		if (isObjectURL(normalizedSrc) || isBase64ImageUrl(normalizedSrc)) {
+			queueImageChange(index, () => ({
+				src: normalizedSrc,
+				status: "loaded"
+			}));
+			if (manga.pages === index) removeURLBookmark();
+			return;
+		}
+		queueImageChange(index, () => ({ status: "loading" }));
 		pool.add(async () => {
-			let src = normalizeUrl(imageSrc);
+			let src = normalizedSrc;
 			let blob;
 			try {
 				const response = await fetch(src, manga.fetchOptions);
@@ -12262,13 +12623,14 @@
 					const contentType = response.headers.get("content-type");
 					if (contentType?.startsWith("image/")) {
 						blob = await response.blob();
-						src = await blobUtil.blobToDataURL(blob);
+						src = URL.createObjectURL(blob);
+						createdObjectUrls.add(src);
 					} else logScript("Fetched content is not an image", contentType);
 				} else logScript("Fetch failed with status", response.status);
 			} catch (e) {
 				logScript("Failed to fetch image", e);
 			}
-			changeImage(index, () => ({
+			queueImageChange(index, () => ({
 				src,
 				blob,
 				status: "loaded"
@@ -12286,17 +12648,24 @@
 	async function addPage(manga, index, pageUrl) {
 		const image = getAppStateValue("images")?.[index];
 		if (image?.status && image.status !== "pending") return;
-		changeImage(index, () => ({ status: "loading" }));
+		if (queuedPages.has(index)) return;
+		queuedPages.add(index);
+		queueImageChange(index, () => ({ status: "loading" }));
 		pool.add(async () => {
 			try {
 				const imageSrc = await getElementAttribute(pageUrl, manga.img, manga.lazyAttr ?? "src");
 				if (imageSrc) {
-					changeImage(index, () => ({ status: "pending" }));
+					queuedPages.delete(index);
+					queueImageChange(index, () => ({ status: "pending" }));
 					await addImg(manga, index, imageSrc);
-				} else changeImage(index, () => ({ status: "error" }));
+				} else {
+					queuedPages.delete(index);
+					queueImageChange(index, () => ({ status: "error" }));
+				}
 			} catch (e) {
 				logScript("Failed to get page attribute", e);
-				changeImage(index, () => ({ status: "error" }));
+				queuedPages.delete(index);
+				queueImageChange(index, () => ({ status: "error" }));
 			}
 		});
 	}
@@ -12306,9 +12675,14 @@
 	* @param {IMangaPages} manga - The manga object with a list of page URLs.
 	*/
 	function loadMangaPages(begin, manga) {
-		sequence(manga.pages, begin).filter((_index, position) => !(manga.lazy ?? getSettingsValue("lazyLoadImages")) || position <= getSettingsValue("lazyStart")).forEach((index) => {
+		const isLazy = manga.lazy ?? getSettingsValue("lazyLoadImages");
+		const lazyStart = getSettingsValue("lazyStart");
+		const pages = sequence(manga.pages, begin);
+		const limit = isLazy ? Math.min(pages.length, lazyStart + 1) : pages.length;
+		for (let i = 0; i < limit; i++) {
+			const index = pages[i];
 			addPage(manga, index, manga.listPages[index - 1]);
-		});
+		}
 	}
 	/**
 	* Loads a manga from a direct list of image URLs.
@@ -12316,9 +12690,14 @@
 	* @param {IMangaImages} manga - The manga object with a list of image URLs.
 	*/
 	function loadMangaImages(begin, manga) {
-		sequence(manga.pages, begin).filter((_index, position) => !(manga.lazy ?? getSettingsValue("lazyLoadImages")) || position <= getSettingsValue("lazyStart")).forEach((index) => {
+		const isLazy = manga.lazy ?? getSettingsValue("lazyLoadImages");
+		const lazyStart = getSettingsValue("lazyStart");
+		const pages = sequence(manga.pages, begin);
+		const limit = isLazy ? Math.min(pages.length, lazyStart + 1) : pages.length;
+		for (let i = 0; i < limit; i++) {
+			const index = pages[i];
 			addImg(manga, index, manga.listImages[index - 1]);
-		});
+		}
 	}
 	/**
 	* The main entry point for loading manga images based on the detected loading strategy.
@@ -12327,8 +12706,8 @@
 	* @returns {Promise<void>}
 	*/
 	async function loadImages() {
-		await waitForFunc(() => getAppStateValue("manga") !== void 0);
-		const manga = getAppStateValue("manga");
+		const manga = await waitForManga();
+		queuedPages.clear();
 		const begin = manga.begin ?? 1;
 		const startPage = Math.max(begin, Math.min(manga.pages, manga.startPage ?? begin));
 		pool = new WorkerPool(getSettingsValue("loadSpeed"), manga.timer);
@@ -12366,10 +12745,10 @@
 		} else logScript("No Loading Method Found");
 		appState.listen((value, oldValue, changedKey) => {
 			if (changedKey === "currentPage" && value.currentPage >= begin) {
-				const from = value.currentPage < oldValue.currentPage ? Math.max(begin, value.currentPage - 2) : value.currentPage;
+				const from = value.currentPage < (oldValue?.currentPage ?? 0) ? Math.max(begin, value.currentPage - 2) : value.currentPage;
 				const to = Math.min(value.currentPage + 5, manga.pages + 1);
 				for (let i = from; i < to; i++) {
-					if (value.images?.[i]?.src !== void 0 || value.images?.[i]?.status === "loading") continue;
+					if (queuedPages.has(i) || value.images?.[i]?.src !== void 0 || value.images?.[i]?.status === "loading") continue;
 					if (isImagesManga(manga)) addImg(manga, i, manga.listImages[i - 1]);
 					else if (isPagesManga(manga)) addPage(manga, i, manga.listPages[i - 1]);
 				}
@@ -12378,42 +12757,100 @@
 	}
 	//#endregion
 	//#region src/ui/events/currentpage.ts
+	var cachedShadowRoot = null;
+	function getViewerShadowRoot() {
+		if (cachedShadowRoot?.host.isConnected) return cachedShadowRoot;
+		cachedShadowRoot = document.querySelector("manga-online-viewer")?.shadowRoot ?? null;
+		return cachedShadowRoot;
+	}
+	function getPageElement(index, pages) {
+		const refImage = pages?.[index]?.ref?.value ?? getPageRef(index).value;
+		if (refImage?.isConnected) return refImage;
+		const fallback = getViewerShadowRoot()?.querySelector(`#PageImg${index}`) ?? null;
+		return fallback?.isConnected ? fallback : null;
+	}
+	function getLeadingEdge(el, isHorizontal, isRTL) {
+		const rect = el.getBoundingClientRect();
+		if (isHorizontal) return isRTL ? rect.right : rect.left;
+		return rect.top;
+	}
 	/**
 	* Computes which page is currently considered "active" in the viewport.
-	* The logic identifies which page's leading edge (top for vertical, left/right for horizontal)
-	* has most recently passed the center of the viewport.
+	* Uses O(log N) binary search for monotonic layouts (WebComic, Vertical, Book, Manga, FluidLTR, FluidRTL)
+	* instead of reading getBoundingClientRect() on every page, falling back to linear scan only for Gallery.
 	* @internal
 	* @returns {number | null} The current page number, or `null` if it cannot be determined.
 	*/
 	function computeCurrentPage() {
+		const manga = getAppStateValue("manga");
 		const pages = getAppStateValue("images");
-		if (!pages) return null;
+		if (!manga && !pages) return null;
+		const begin = manga?.begin ?? 1;
+		const total = manga?.pages ?? 0;
+		if (total < begin) return null;
 		const viewMode = getSettingsValue("viewMode");
 		const isHorizontal = viewMode === "FluidLTR" || viewMode === "FluidRTL";
 		const isRTL = viewMode === "FluidRTL";
-		const viewportCenterY = window.innerHeight / 2;
-		const viewportCenterX = window.innerWidth / 2;
+		const viewportCenter = isHorizontal ? window.innerWidth / 2 : window.innerHeight / 2;
+		if (viewMode !== "Gallery") {
+			if (isRTL) {
+				let lo = begin;
+				let hi = total;
+				let found = -1;
+				while (lo <= hi) {
+					const mid = lo + hi >> 1;
+					const el = getPageElement(mid, pages);
+					if (!el) {
+						lo = mid + 1;
+						continue;
+					}
+					if (getLeadingEdge(el, true, true) <= viewportCenter) {
+						found = mid;
+						hi = mid - 1;
+					} else lo = mid + 1;
+				}
+				return found === -1 ? begin : found;
+			}
+			let lo = begin;
+			let hi = total;
+			let found = -1;
+			let foundEdge = -Infinity;
+			while (lo <= hi) {
+				const mid = lo + hi >> 1;
+				const el = getPageElement(mid, pages);
+				if (!el) {
+					hi = mid - 1;
+					continue;
+				}
+				const edge = getLeadingEdge(el, isHorizontal, false);
+				if (edge <= viewportCenter) {
+					found = mid;
+					foundEdge = edge;
+					lo = mid + 1;
+				} else hi = mid - 1;
+			}
+			if (found === -1) return begin;
+			if (viewMode === "Book" || viewMode === "Manga") while (found > begin) {
+				const prevEl = getPageElement(found - 1, pages);
+				if (!prevEl) break;
+				if (Math.abs(getLeadingEdge(prevEl, false, false) - foundEdge) <= .5) found -= 1;
+				else break;
+			}
+			return found;
+		}
 		let best = null;
-		const liveShadow = document.querySelector("manga-online-viewer")?.shadowRoot;
-		for (const index in pages) {
-			const refImage = pages[index].ref?.value;
-			const image = refImage?.isConnected ? refImage : liveShadow?.querySelector(`#PageImg${index}`);
-			if (!image?.isConnected) continue;
-			const rect = image?.getBoundingClientRect();
-			let edge;
-			if (isHorizontal) {
-				if (isRTL) edge = rect.right;
-				else edge = rect.left;
-			} else edge = rect.top;
-			if (isHorizontal ? edge <= viewportCenterX : edge <= viewportCenterY) {
+		for (let index = begin; index <= total; index++) {
+			const image = getPageElement(index, pages);
+			if (!image) continue;
+			const edge = getLeadingEdge(image, false, false);
+			if (edge <= viewportCenter) {
 				if (!best || edge > best.edge) best = {
-					index: parseInt(index, 10),
+					index,
 					edge
 				};
 			}
 		}
-		if (!best) return getAppStateValue("manga")?.begin ?? 1;
-		return best.index;
+		return best ? best.index : begin;
 	}
 	/**
 	* Calculates the current page and updates the global application state if it has changed.
@@ -12436,7 +12873,9 @@
 	appState.listen((value, _oldValue, changedKey) => {
 		if (changedKey === "currentPage" && value.currentPage > 0) debouncedSyncBrowserUrl(value.currentPage);
 	});
+	var rafScheduled = false;
 	function updateCurrentPage() {
+		rafScheduled = false;
 		if (getAppStateValue("scrollToPage") !== void 0) return;
 		const page = computeCurrentPage();
 		if (page == null) return;
@@ -12448,10 +12887,13 @@
 	*/
 	function attachListeners() {
 		const handler = _.throttle(() => {
-			requestAnimationFrame(updateCurrentPage);
+			if (!rafScheduled) {
+				rafScheduled = true;
+				requestAnimationFrame(updateCurrentPage);
+			}
 		}, 100);
 		window.addEventListener("scroll", handler, { passive: true });
-		window.addEventListener("resize", handler);
+		window.addEventListener("resize", handler, { passive: true });
 		getAppStateValue("chapter").value?.addEventListener("scroll", handler, { passive: true });
 		requestAnimationFrame(updateCurrentPage);
 	}
@@ -12461,7 +12903,7 @@
 	*/
 	function trackCurrentPage() {
 		if (!getAppStateValue("chapter").value) {
-			setTimeout(trackCurrentPage, 50);
+			requestAnimationFrame(trackCurrentPage);
 			return;
 		}
 		attachListeners();
@@ -12482,15 +12924,25 @@
 	* auto-scrolling, current page tracking, and responsive device detection on resize.
 	*/
 	async function events() {
-		await waitForFunc(() => getAppStateValue("manga") !== void 0);
+		await waitForManga();
 		keybindings();
-		window.addEventListener("resize", updateOnResize);
-		window.addEventListener("orientationchange", updateOnResize);
+		window.addEventListener("resize", updateOnResize, { passive: true });
+		window.addEventListener("orientationchange", updateOnResize, { passive: true });
 		autoscroll();
 		trackCurrentPage();
 	}
 	//#endregion
 	//#region src/ui/events/individual.ts
+	NProgress.configure({ showSpinner: false });
+	var loadedPagesByManga = /* @__PURE__ */ new WeakMap();
+	function getLoadedPagesSet(manga) {
+		let set = loadedPagesByManga.get(manga);
+		if (!set) {
+			set = /* @__PURE__ */ new Set();
+			loadedPagesByManga.set(manga, set);
+		}
+		return set;
+	}
 	/**
 	* Appends a cache-busting query parameter to a URL.
 	* @internal
@@ -12538,7 +12990,7 @@
 	function buttonReloadPage(event) {
 		const button = event.currentTarget;
 		const index = parseInt(button.value, 10);
-		const img = getAppStateValue("images")?.[index]?.ref?.value;
+		const img = getAppStateValue("images")?.[index]?.ref?.value ?? getPageRef(index).value;
 		if (img) reloadImage(index, img);
 	}
 	/**
@@ -12551,33 +13003,37 @@
 	}
 	/**
 	* Event handler for when an image successfully loads.
-	* It updates the application state with the image's dimensions, attempts to create a blob for downloading,
-	* and updates the overall loading progress bar.
+	* Coalesces state updates via `queueImageChange` and tracks loaded progress in O(1)
+	* instead of scanning every page entry on each image load.
 	* @param {Event} event - The load event from an `<img>` element.
 	*/
 	function imageLoaded(event) {
 		const img = event.currentTarget;
-		changeImage(parseInt(img.id.replace("PageImg", ""), 10), (_image) => ({
-			...calculatePageZoom({
-				naturalWidth: img.naturalWidth,
-				naturalHeight: img.naturalHeight
-			}),
+		const index = parseInt(img.id.replace("PageImg", ""), 10);
+		const naturalWidth = img.naturalWidth;
+		const naturalHeight = img.naturalHeight;
+		const zoomPatch = calculatePageZoom({
+			naturalWidth,
+			naturalHeight
+		});
+		queueImageChange(index, () => ({
+			...zoomPatch,
 			status: "loaded",
-			doublePage: img.naturalWidth > img.naturalHeight
+			doublePage: naturalWidth > naturalHeight
 		}));
 		const manga = getAppStateValue("manga");
-		const images = getAppStateValue("images") || {};
-		const progressStart = manga?.startPage ?? manga?.begin ?? 1;
-		const loaded = _.keys(images).filter((key) => {
-			const idx = parseInt(key, 10);
-			return idx >= progressStart && idx <= (manga?.pages ?? 1) && images[idx]?.status === "loaded";
-		}).length;
-		const total = (manga?.pages ?? 1) - (progressStart - 1);
+		if (!manga) return;
+		const progressStart = manga.startPage ?? manga.begin ?? 1;
+		const totalPages = manga.pages ?? 1;
+		const loadedSet = getLoadedPagesSet(manga);
+		if (index >= progressStart && index <= totalPages) loadedSet.add(index);
+		const loaded = loadedSet.size;
+		const total = Math.max(1, totalPages - (progressStart - 1));
 		const percentage = Math.floor(loaded / total * 100);
-		document.title = `(${percentage}%) ${getAppStateValue("manga")?.title}`;
-		NProgress.configure({ showSpinner: false }).set(loaded / total);
+		document.title = `(${percentage}%) ${manga.title}`;
+		NProgress.set(loaded / total);
 		logScript(`Progress: ${percentage}%`);
-		if (loaded === total) {
+		if (loaded >= total) {
 			logScript("Images Loading Complete");
 			setAppStateValue("download", "available");
 			if (getSettingsValue("downloadZip")) buttonStartDownload();
@@ -12604,16 +13060,11 @@
 	function buttonZoomIn(event) {
 		const button = event.currentTarget;
 		const index = parseInt(button.value, 10);
-		const images = getAppStateValue("images");
-		const img = getAppStateValue("images")?.[index];
-		if (img?.naturalWidth) setAppStateValue("images", {
-			...images,
-			[index]: {
-				...img,
-				width: (img?.width || img?.naturalWidth) * (1 + getSettingsValue("zoomStep") / 100),
-				height: void 0
-			}
-		});
+		const factor = 1 + getSettingsValue("zoomStep") / 100;
+		changeImage(index, (img) => img.naturalWidth ? {
+			width: (img.width || img.naturalWidth) * factor,
+			height: void 0
+		} : {});
 	}
 	/**
 	* Event handler to zoom out on an individual page by a percentage step.
@@ -12622,16 +13073,11 @@
 	function buttonZoomOut(event) {
 		const button = event.currentTarget;
 		const index = parseInt(button.value, 10);
-		const images = getAppStateValue("images");
-		const img = getAppStateValue("images")?.[index];
-		if (img?.naturalWidth) setAppStateValue("images", {
-			...images,
-			[index]: {
-				...img,
-				width: (img?.width || img?.naturalWidth) * (1 - getSettingsValue("zoomStep") / 100),
-				height: void 0
-			}
-		});
+		const factor = 1 - getSettingsValue("zoomStep") / 100;
+		changeImage(index, (img) => img.naturalWidth ? {
+			width: (img.width || img.naturalWidth) * factor,
+			height: void 0
+		} : {});
 	}
 	/**
 	* Event handler to restore the zoom of an individual page to 100%.
@@ -12639,17 +13085,10 @@
 	*/
 	function buttonRestoreZoom(event) {
 		const button = event.currentTarget;
-		const index = parseInt(button.value, 10);
-		const images = getAppStateValue("images");
-		const img = getAppStateValue("images")?.[index];
-		if (img) setAppStateValue("images", {
-			...images,
-			[index]: {
-				...img,
-				width: void 0,
-				height: void 0
-			}
-		});
+		changeImage(parseInt(button.value, 10), () => ({
+			width: void 0,
+			height: void 0
+		}));
 	}
 	/**
 	* Event handler to fit an individual page to the screen width.
@@ -12657,17 +13096,10 @@
 	*/
 	function buttonZoomWidth(event) {
 		const button = event.currentTarget;
-		const index = parseInt(button.value, 10);
-		const images = getAppStateValue("images");
-		const img = getAppStateValue("images")?.[index];
-		if (img) setAppStateValue("images", {
-			...images,
-			[index]: {
-				...img,
-				width: window.innerWidth,
-				height: void 0
-			}
-		});
+		changeImage(parseInt(button.value, 10), () => ({
+			width: window.innerWidth,
+			height: void 0
+		}));
 	}
 	/**
 	* Event handler to fit an individual page to the screen height.
@@ -12675,171 +13107,209 @@
 	*/
 	function buttonZoomHeight(event) {
 		const button = event.currentTarget;
-		const index = parseInt(button.value, 10);
-		const images = getAppStateValue("images");
-		const img = getAppStateValue("images")?.[index];
-		if (img) setAppStateValue("images", {
-			...images,
-			[index]: {
-				...img,
-				width: void 0,
-				height: window.innerHeight - 52
-			}
-		});
+		changeImage(parseInt(button.value, 10), () => ({
+			width: void 0,
+			height: window.innerHeight - 52
+		}));
 	}
 	//#endregion
 	//#region src/ui/MangaPage.ts
+	function toggleDoublePage(event) {
+		changeImage(parseInt(event.currentTarget.value, 10), (image) => ({ doublePage: !image.doublePage }));
+	}
 	/**
-	* Calculates the inline styles for a manga page's image based on the current zoom settings.
-	* This function determines the width and height of the image according to the global
-	* zoom mode ('width', 'height', 'percent') and zoom value.
-	*
-	* @param {number} index - The page number for which to calculate the style.
-	* @returns {StyleInfo} A Lit `StyleInfo` object to be used with the `styleMap` directive.
+	* Calculates the inline styles for a manga page's image based on pre-read view settings.
 	*/
-	function getImageStyle(index) {
-		const image = getAppStateValue("images")?.[index];
-		const isBook = getSettingsValue("viewMode").match(/^(Book|Manga)$/);
-		const isGallery = getSettingsValue("viewMode") === "Gallery";
-		const isFluid = getSettingsValue("viewMode").startsWith("Fluid");
+	function getImageStyle(image, isBookOrManga, isGallery, isFluid, minZoom, viewportHeight) {
 		return {
 			width: image?.width ? `${image.width}px` : "auto",
 			height: image?.height ? `${image.height}px` : "auto",
-			"max-height": isFluid ? `${window.innerHeight}px` : void 0,
-			"min-width": !isBook && !isGallery ? `${getSettingsValue("minZoom")}vw` : void 0
+			"max-height": isFluid ? `${viewportHeight}px` : void 0,
+			"min-width": !isBookOrManga && !isGallery ? `${minZoom}vw` : void 0
 		};
 	}
 	/**
 	* Generates the complete list of manga pages as a Lit `TemplateResult`.
-	* Each page includes a set of controls (bookmark, zoom, hide, reload) and the page image itself.
-	* A separator is also rendered between pages.
+	* Uses `repeat()` + per-page `guard()` so updating a single page (e.g., when an image finishes loading)
+	* skips re-evaluating templates, directives, and DOM patches for all unchanged pages in O(1),
+	* and eliminates the previous O(N^2) double-page scan and render-time state mutations.
 	*
 	* @param {number} times - The total number of pages in the manga.
 	* @param {number} begin - The starting page number.
-	* @returns An array of Lit `TemplateResult` objects, one for each page.
+	* @returns A keyed Lit directive rendering each page incrementally.
 	*/
 	var listPages = (times, begin) => {
-		return sequence(times, begin).map((index) => {
-			if (!getAppStateValue("images")?.[index]?.ref) changeImage(index, (_image) => ({ ref: e$6() }));
-			let singlePageCount = 0;
-			for (let i = index - 1; i >= begin; i--) {
-				if (getAppStateValue("images")?.[i].doublePage) break;
-				if (!getAppStateValue("images")?.[i].doublePage) singlePageCount++;
+		const images = getAppStateValue("images");
+		const manga = getAppStateValue("manga");
+		const viewMode = getSettingsValue("viewMode");
+		const minZoom = getSettingsValue("minZoom");
+		const localeId = getSettingsValue("locale");
+		const bookmarked = !!isBookmarked();
+		const isBookMode = viewMode === "Book";
+		const isBookOrManga = isBookMode || viewMode === "Manga";
+		const isGallery = viewMode === "Gallery";
+		const isFluid = viewMode.startsWith("Fluid");
+		const viewportHeight = isFluid ? window.innerHeight : 0;
+		const effectiveBegin = Math.max(1, begin);
+		const startPage = Math.max(effectiveBegin, Math.min(times, manga?.startPage ?? effectiveBegin));
+		const labels = {
+			bookmark: getLocaleString("BOOKMARK"),
+			zoomIn: getLocaleString("ZOOM_IN"),
+			zoomReset: getLocaleString("ZOOM_RESET"),
+			zoomOut: getLocaleString("ZOOM_OUT"),
+			zoomHeight: getLocaleString("ZOOM_HEIGHT"),
+			zoomWidth: getLocaleString("ZOOM_WIDTH"),
+			doublePage: getLocaleString("DOUBLE_PAGE"),
+			hide: getLocaleString("HIDE"),
+			reload: getLocaleString("RELOAD"),
+			end: getLocaleString("END")
+		};
+		const pageIndices = sequence(times, begin);
+		let singlePageCount = 0;
+		return c(pageIndices.map((index) => {
+			const page = images?.[index];
+			const isDblPage = page?.doublePage ?? false;
+			let isLeftPage = false;
+			let isRightPage = false;
+			if (isDblPage) singlePageCount = 0;
+			else {
+				isLeftPage = isBookMode ? singlePageCount % 2 === 0 : singlePageCount % 2 === 1;
+				isRightPage = isBookMode ? singlePageCount % 2 === 1 : singlePageCount % 2 === 0;
+				singlePageCount += 1;
 			}
-			const isDblPage = getAppStateValue("images")?.[index].doublePage ?? false;
-			const isBookMode = getSettingsValue("viewMode") === "Book";
-			const isLeftPage = !isDblPage && (isBookMode ? singlePageCount % 2 === 0 : singlePageCount % 2 === 1);
-			const isRightPage = !isDblPage && (isBookMode ? singlePageCount % 2 === 1 : singlePageCount % 2 === 0);
-			return b$1`
-      <div
-        id="Page${index}"
-        class="${e$1({
+			return {
+				index,
+				page,
+				isDblPage,
+				isLeftPage,
+				isRightPage
+			};
+		}), (item) => item.index, ({ index, page, isDblPage, isLeftPage, isRightPage }) => {
+			const isDeferred = index > startPage + 1;
+			const isPriorityPage = index === startPage;
+			return i([
+				page,
+				viewMode,
+				minZoom,
+				bookmarked,
+				isDblPage,
+				isLeftPage,
+				isRightPage,
+				isDeferred,
+				isPriorityPage,
+				viewportHeight,
+				localeId,
+				times
+			], () => b$1`
+          <div
+            id="Page${index}"
+            class="${e$2({
 				MangaPage: true,
-				hide: !!getAppStateValue("images")?.[index].hide,
+				deferred: isDeferred,
+				hide: !!page?.hide,
 				DoublePage: isDblPage,
 				LeftPage: isLeftPage && !isDblPage,
 				RightPage: isRightPage && !isDblPage
 			})}"
-      >
-        <div class="PageFunctions">
-          <button
-            class="Bookmark PageButton"
-            title="${getLocaleString("BOOKMARK")}"
-            @click=${buttonBookmark}
-            value="${index}"
           >
-            ${isBookmarked() ? IconBookmarkOff : IconBookmark}
-          </button>
-          <button
-            class="ZoomIn PageButton"
-            title="${getLocaleString("ZOOM_IN")}"
-            @click=${buttonZoomIn}
-            value="${index}"
-          >
-            ${IconZoomIn}
-          </button>
-          <button
-            class="ZoomRestore PageButton"
-            title="${getLocaleString("ZOOM_RESET")}"
-            @click=${buttonRestoreZoom}
-            value="${index}"
-          >
-            ${IconZoomCancel}
-          </button>
-          <button
-            class="ZoomOut PageButton"
-            title="${getLocaleString("ZOOM_OUT")}"
-            @click=${buttonZoomOut}
-            value="${index}"
-          >
-            ${IconZoomOut}
-          </button>
-          <button
-            class="ZoomHeight PageButton"
-            title="${getLocaleString("ZOOM_HEIGHT")}"
-            @click=${buttonZoomHeight}
-            value="${index}"
-          >
-            ${IconArrowAutofitHeight}
-          </button>
-          ${!getSettingsValue("viewMode").match(/^(Book|Manga)$/) ? b$1`
+            <div class="PageFunctions">
               <button
-                class="ZoomWidth PageButton"
-                title="${getLocaleString("ZOOM_WIDTH")}"
-                @click=${buttonZoomWidth}
+                class="Bookmark PageButton"
+                title="${labels.bookmark}"
+                @click=${buttonBookmark}
                 value="${index}"
               >
-                ${IconArrowAutofitWidth}
-              </button>` : b$1`
-            <button
-              class="DoublePage PageButton"
-              title="${getLocaleString("DOUBLE_PAGE")}"
-              @click=${() => {
-				changeImage(index, (image) => ({ doublePage: !image.doublePage }));
-			}}
-              value="${index}"
-            >
-              ${IconSpacingHorizontal}
-            </button>`}
-          <button
-            class="Hide PageButton"
-            title="${getLocaleString("HIDE")}"
-            @click=${buttonHidePage}
-            value="${index}"
-          >
-            ${getAppStateValue("images")?.[index].hide ? IconEye : IconEyeOff}
-          </button>
-          <button
-            class="Reload PageButton"
-            title="${getLocaleString("RELOAD")}"
-            @click=${buttonReloadPage}
-            value="${index}"
-          >
-            ${IconRefresh}
-          </button>
-          <span class="PageIndex">${index}</span>
-        </div>
-        <div class="PageContent">
-          <img
-            id="PageImg${index}"
-            alt="Page ${index}"
-            decoding="async"
-            class="${e$1({
+                ${bookmarked ? IconBookmarkOff : IconBookmark}
+              </button>
+              <button
+                class="ZoomIn PageButton"
+                title="${labels.zoomIn}"
+                @click=${buttonZoomIn}
+                value="${index}"
+              >
+                ${IconZoomIn}
+              </button>
+              <button
+                class="ZoomRestore PageButton"
+                title="${labels.zoomReset}"
+                @click=${buttonRestoreZoom}
+                value="${index}"
+              >
+                ${IconZoomCancel}
+              </button>
+              <button
+                class="ZoomOut PageButton"
+                title="${labels.zoomOut}"
+                @click=${buttonZoomOut}
+                value="${index}"
+              >
+                ${IconZoomOut}
+              </button>
+              <button
+                class="ZoomHeight PageButton"
+                title="${labels.zoomHeight}"
+                @click=${buttonZoomHeight}
+                value="${index}"
+              >
+                ${IconArrowAutofitHeight}
+              </button>
+              ${!isBookOrManga ? b$1`
+                  <button
+                    class="ZoomWidth PageButton"
+                    title="${labels.zoomWidth}"
+                    @click=${buttonZoomWidth}
+                    value="${index}"
+                  >
+                    ${IconArrowAutofitWidth}
+                  </button>` : b$1`
+                <button
+                  class="DoublePage PageButton"
+                  title="${labels.doublePage}"
+                  @click=${toggleDoublePage}
+                  value="${index}"
+                >
+                  ${IconSpacingHorizontal}
+                </button>`}
+              <button
+                class="Hide PageButton"
+                title="${labels.hide}"
+                @click=${buttonHidePage}
+                value="${index}"
+              >
+                ${page?.hide ? IconEye : IconEyeOff}
+              </button>
+              <button
+                class="Reload PageButton"
+                title="${labels.reload}"
+                @click=${buttonReloadPage}
+                value="${index}"
+              >
+                ${IconRefresh}
+              </button>
+              <span class="PageIndex">${index}</span>
+            </div>
+            <div class="PageContent">
+              <img
+                id="PageImg${index}"
+                alt="Page ${index}"
+                decoding="async"
+                fetchpriority=${isPriorityPage ? "high" : A}
+                class="${e$2({
 				PageImg: true,
-				imgBroken: getAppStateValue("images")?.[index]?.status === "error"
+				imgBroken: page?.status === "error"
 			})}"
-            src=${getAppStateValue("images")?.[index]?.src ?? A}
-            style="${o$1(getImageStyle(index))}"
-            @load=${imageLoaded}
-            @error=${imageLoadError}
-            ${n$4(getAppStateValue("images")?.[index].ref)}
-          />
-        </div>
-      </div>
-      <div class="separator">
-        [ ${index === times ? getLocaleString("END") : `${index} / ${times}`} ]
-      </div>
-    `;
+                src=${page?.src ?? A}
+                style="${o$1(getImageStyle(page, isBookOrManga, isGallery, isFluid, minZoom, viewportHeight))}"
+                @load=${imageLoaded}
+                @error=${imageLoadError}
+                ${n$4(page?.ref ?? getPageRef(index))}
+              />
+            </div>
+          </div>
+          <div class="separator">
+            [ ${index === times ? labels.end : `${index} / ${times}`} ]
+          </div>
+        `);
 		});
 	};
 	//#endregion
@@ -12856,7 +13326,7 @@
   <main
     id="Chapter"
     ${n$4(getAppStateValue("chapter"))}
-    class="${e$1({
+    class="${e$2({
 		fitWidthIfOversize: getSettingsValue("fitWidthIfOversize"),
 		[getSettingsValue("viewMode")]: true,
 		separator: getSettingsValue("viewMode") === "Vertical"
@@ -12896,7 +13366,7 @@
 	* It imports individual CSS files as inline strings, defines base theme variables for light and dark modes,
 	* and combines them into a single CSS template literal that can be injected into the application's shadow DOM.
 	*/
-	var styles_default = i$3`
+	var styles_default = i$4`
   .PageContent .PageImg[src=''],
   .PageContent .PageImg:not([src]) {
     background-image: url('${r$4(svgToUrl(IconPhoto$1))}');
@@ -12909,29 +13379,35 @@
   ${r$4(":root {\r\n  /* Theme Colors */\r\n  --theme-primary-color: #007bff; /* Example primary color */\r\n  --theme-primary-text-color: #ffffff; /* Example primary text color */\r\n  --theme-secondary-color: #6c757d; /* Example secondary color */\r\n  --theme-secondary-text-color: #ffffff; /* Example secondary text color */\r\n\r\n  /* Dark Theme */\r\n  --theme-body-background: #212529;\r\n  --theme-body-text-color: #f8f9fa;\r\n  --theme-text-color: #f8f9fa;\r\n  --theme-background-color: #212529;\r\n  --theme-hightlight-color: #343a40;\r\n  --theme-border-color: #495057;\r\n\r\n  /* Custom Color Scales (based on gradient) */\r\n  --mov-color-fill-quiet: #ced4da;\r\n  --mov-color-fill-normal: #adb5bd;\r\n  --mov-color-fill-loud: #007bff;\r\n  --mov-color-border-quiet: #adb5bd;\r\n  --mov-color-border-normal: #6c757d;\r\n  --mov-color-border-loud: #495057;\r\n  --mov-color-on-quiet: #343a40;\r\n  --mov-color-on-normal: #ffffff;\r\n  --mov-color-on-loud: #ffffff;\r\n\r\n  --mov-color-mix-hover: rgba(0, 0, 0, 0.08);\r\n  --mov-color-mix-active: rgba(0, 0, 0, 0.16);\r\n}\r\n\r\n.light {\r\n  /* Light Theme */\r\n  --theme-body-background: #f8f9fa;\r\n  --theme-body-text-color: #212529;\r\n  --theme-text-color: #212529;\r\n  --theme-background-color: #f8f9fa;\r\n  --theme-hightlight-color: #e9ecef;\r\n  --theme-border-color: #dee2e6;\r\n\r\n  /* Custom Color Scales (based on gradient) */\r\n  --mov-color-fill-quiet: #f8f9fa;\r\n  --mov-color-fill-normal: #e9ecef;\r\n  --mov-color-fill-loud: #007bff;\r\n  --mov-color-border-quiet: #e9ecef;\r\n  --mov-color-border-normal: #dee2e6;\r\n  --mov-color-border-loud: #adb5bd;\r\n  --mov-color-on-quiet: #6c757d;\r\n  --mov-color-on-normal: #ffffff;\r\n  --mov-color-on-loud: #ffffff;\r\n\r\n  --mov-color-mix-hover: rgba(0, 0, 0, 0.1);\r\n  --mov-color-mix-active: rgba(0, 0, 0, 0.2);\r\n}\r\n")}
   ${r$4("/* Modern Reader Base Normalizer */\r\n#MangaOnlineViewer {\r\n  margin: 0;\r\n  font-family:\r\n    Inter, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial,\r\n    sans-serif;\r\n  font-size: 15px;\r\n  line-height: 1.45;\r\n  -webkit-font-smoothing: antialiased;\r\n  -moz-osx-font-smoothing: grayscale;\r\n  color: var(--theme-body-text-color);\r\n  background-color: var(--theme-body-background);\r\n  padding: 0;\r\n}\r\n\r\na,\r\na:link,\r\na:visited,\r\na:active,\r\na:focus {\r\n  color: var(--theme-body-text-color);\r\n  text-decoration: none;\r\n}\r\n\r\nimg {\r\n  height: auto;\r\n  vertical-align: middle;\r\n  border: 0 none;\r\n}\r\n")}
   ${r$4(":root:not(.light, .dark) {\r\n  --theme-body-background: #0f1115;\r\n  --theme-body-text-color: #e6e8ee;\r\n  --theme-text-color: #e6e8ee;\r\n  --theme-muted-text-color: #9aa2b1;\r\n  --theme-primary-color: #29487d;\r\n  --theme-primary-text-color: #ffffff;\r\n  --theme-background-color: #171a21;\r\n  --theme-hightlight-color: #1f2430;\r\n  --theme-surface-glass: rgba(23, 26, 33, 0.84);\r\n  --theme-border-color: rgba(255, 255, 255, 0.1);\r\n  --theme-secondary-color: #1f2430;\r\n  --theme-secondary-text-color: #e6e8ee;\r\n}\r\n\r\n:host {\r\n  all: initial;\r\n  display: block;\r\n  box-sizing: border-box;\r\n}\r\n\r\n#MangaOnlineViewer {\r\n  text-decoration: none;\r\n  color: var(--theme-body-text-color);\r\n  background-color: var(--theme-body-background);\r\n  box-sizing: border-box;\r\n  min-height: 100vh;\r\n  --mov-font-size-m: 15px;\r\n  scrollbar-width: thin;\r\n  scrollbar-color: var(--theme-border-color) transparent;\r\n}\r\n\r\n#Chapter {\r\n  display: grid;\r\n  grid-template-columns: minmax(0, 1fr);\r\n  min-width: 0;\r\n  box-sizing: border-box;\r\n  overflow-anchor: auto;\r\n}\r\n\r\n#Chapter.Vertical .PageContent {\r\n  margin-bottom: 12px;\r\n  margin-top: 12px;\r\n}\r\n\r\n.closeButton {\r\n  width: fit-content;\r\n  height: fit-content;\r\n  position: absolute;\r\n  right: 12px;\r\n  top: 12px;\r\n}\r\n\r\n.overlay {\r\n  position: fixed;\r\n  display: none;\r\n  inset: 0;\r\n  background-color: rgba(0, 0, 0, 0.55);\r\n  backdrop-filter: blur(4px);\r\n  z-index: 950;\r\n  cursor: pointer;\r\n}\r\n\r\n.overlay.visible {\r\n  display: block;\r\n}\r\n\r\nselect {\r\n  height: 34px;\r\n  padding: 4px 10px;\r\n  border-radius: 8px;\r\n  border: 1px solid var(--theme-border-color);\r\n  background-color: var(--theme-hightlight-color);\r\n  color: var(--theme-text-color);\r\n  font-family: inherit;\r\n  font-size: 14px;\r\n  cursor: pointer;\r\n}\r\n\r\nselect:focus-visible {\r\n  outline: 2px solid var(--mov-color-fill-loud);\r\n  outline-offset: 1px;\r\n}\r\n\r\n:not(.FluidRTL, .FluidLTR).fitWidthIfOversize .PageContent .PageImg {\r\n  max-width: 100%;\r\n  object-fit: contain;\r\n}\r\n\r\n.hideControls .PageFunctions {\r\n  visibility: hidden;\r\n}\r\n\r\n#MangaOnlineViewer.zen-mode .PageFunctions,\r\n#MangaOnlineViewer.zen-mode .PageFunctions:hover {\r\n  opacity: 0;\r\n  pointer-events: none;\r\n}\r\n")}
-  ${r$4(".PageButton .icon-tabler {\r\n  height: 1rem;\r\n  width: 1rem;\r\n  vertical-align: sub;\r\n}\r\n\r\n.PageButton,\r\n.PageButton:visited,\r\n.PageButton:link {\r\n  cursor: pointer;\r\n  border-radius: 999px;\r\n  border: 1px solid transparent;\r\n  padding: 5px;\r\n  min-height: 28px;\r\n  min-width: 28px;\r\n  color: var(--theme-text-color);\r\n  background-color: transparent;\r\n  text-decoration: none;\r\n  transition:\r\n    background-color 140ms ease,\r\n    color 140ms ease,\r\n    transform 120ms ease;\r\n}\r\n\r\n.PageButton:hover {\r\n  background-color: var(--mov-color-fill-loud);\r\n  color: var(--mov-color-on-loud);\r\n}\r\n\r\n.PageButton:active {\r\n  transform: scale(0.92);\r\n}\r\n\r\n.PageButton[selected] {\r\n  background-color: var(--mov-color-fill-normal);\r\n  color: var(--mov-color-on-normal);\r\n  border-color: var(--theme-border-color);\r\n}\r\n\r\n.PageButton.hidden {\r\n  display: none;\r\n}\r\n\r\n.MangaPage {\r\n  position: relative;\r\n  width: 100%;\r\n  display: inline-block;\r\n  text-align: center;\r\n  line-height: 0;\r\n  min-height: 22px;\r\n  min-width: 100%;\r\n}\r\n\r\n.PageContent {\r\n  text-align: center;\r\n  display: inline-block;\r\n  overflow-x: auto;\r\n  max-width: 100%;\r\n  height: 100%;\r\n  overflow-y: hidden;\r\n}\r\n\r\n.MangaPage.hide .PageContent {\r\n  height: 0;\r\n}\r\n\r\n.PageContent .PageImg[src=\"\"],\r\n.PageContent .PageImg:not([src]),\r\n.PageContent .PageImg.imgBroken {\r\n  width: 40vw;\r\n  height: 80vh;\r\n  display: inline-block;\r\n  background-position: center;\r\n  background-repeat: no-repeat;\r\n  background-size: 72px;\r\n  background-color: var(--theme-hightlight-color);\r\n  border: 1px dashed var(--theme-border-color);\r\n  border-radius: 12px;\r\n  position: relative;\r\n  text-align: center;\r\n  line-height: 80vh;\r\n  vertical-align: top;\r\n  color: var(--theme-muted-text-color, var(--theme-text-color));\r\n  font-size: 14px;\r\n  font-weight: 500;\r\n  min-width: 40vw;\r\n  min-height: 50vh;\r\n  max-width: 100%;\r\n  max-height: 100%;\r\n  margin: 0;\r\n}\r\n\r\n.PageContent .PageImg[src=\"\"]:before,\r\n.PageContent .PageImg:not([src]):before,\r\n.PageContent .PageImg.imgBroken:before {\r\n  content: attr(alt);\r\n  position: absolute;\r\n  top: 40%;\r\n  left: 50%;\r\n  transform: translate(-50%, -50%);\r\n  white-space: pre-wrap;\r\n  text-align: center;\r\n  color: var(--theme-muted-text-color, var(--theme-text-color));\r\n  font-size: 14px;\r\n}\r\n\r\n.PageFunctions {\r\n  font-family: Inter, system-ui, sans-serif;\r\n  display: flex;\r\n  justify-content: flex-end;\r\n  align-items: center;\r\n  margin: 0;\r\n  padding: 3px 4px;\r\n  gap: 0;\r\n  position: absolute;\r\n  top: 10px;\r\n  right: 12px;\r\n  z-index: 10;\r\n  border-radius: 999px;\r\n  background: var(--theme-surface-glass, rgba(23, 26, 33, 0.8));\r\n  backdrop-filter: blur(10px);\r\n  -webkit-backdrop-filter: blur(10px);\r\n  border: 1px solid var(--theme-border-color);\r\n  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);\r\n  opacity: 0.65;\r\n  transition:\r\n    opacity 180ms ease,\r\n    gap 180ms ease,\r\n    padding 180ms ease;\r\n}\r\n\r\n.PageFunctions:hover,\r\n.PageFunctions:focus-within {\r\n  opacity: 1;\r\n  gap: 2px;\r\n  padding: 4px 6px;\r\n}\r\n\r\n.PageFunctions > .PageIndex {\r\n  background-color: var(--mov-color-fill-loud);\r\n  color: var(--mov-color-on-loud);\r\n  min-width: 24px;\r\n  text-align: center;\r\n  display: inline-block;\r\n  padding: 4px 8px;\r\n  margin-left: 0;\r\n  font-size: 12px;\r\n  font-weight: 600;\r\n  font-variant-numeric: tabular-nums;\r\n  line-height: 1.1;\r\n  border-radius: 999px;\r\n}\r\n\r\n.PageFunctions .PageButton {\r\n  padding: 0;\r\n  display: flex;\r\n  justify-content: center;\r\n  align-items: center;\r\n  margin: 0;\r\n  min-height: 26px;\r\n  min-width: 0;\r\n  max-width: 0;\r\n  overflow: hidden;\r\n  opacity: 0;\r\n  transition:\r\n    max-width 180ms ease,\r\n    padding 180ms ease,\r\n    opacity 150ms ease,\r\n    background-color 140ms ease,\r\n    color 140ms ease,\r\n    transform 120ms ease;\r\n}\r\n\r\n#MangaOnlineViewer .PageFunctions .PageButton svg,\r\n#MangaOnlineViewer .PageFunctions .PageButton svg * {\r\n  stroke: currentColor;\r\n}\r\n\r\n.bookmarked .PageFunctions .PageButton.Bookmark {\r\n  color: var(--mov-color-fill-loud);\r\n}\r\n\r\n.PageFunctions:hover .PageButton,\r\n.PageFunctions:focus-within .PageButton {\r\n  max-width: 32px;\r\n  min-width: 26px;\r\n  padding: 4px;\r\n  opacity: 0.9;\r\n}\r\n\r\n.PageFunctions .PageButton:hover {\r\n  opacity: 1;\r\n}\r\n\r\n#Chapter.Vertical .separator {\r\n  display: flex;\r\n  align-items: center;\r\n  text-align: center;\r\n  font-size: 12px;\r\n  font-weight: 500;\r\n  font-variant-numeric: tabular-nums;\r\n  color: var(--theme-muted-text-color, var(--theme-text-color));\r\n  padding: 6px 24px;\r\n  gap: 12px;\r\n}\r\n\r\n#Chapter.Vertical .separator::before,\r\n#Chapter.Vertical .separator::after {\r\n  content: \"\";\r\n  flex: 1;\r\n  border-bottom: 1px solid var(--theme-border-color);\r\n}\r\n\r\n#Chapter:not(.separator) .separator,\r\n#Chapter:not(.Vertical) .separator {\r\n  display: none;\r\n}\r\n")}
-  ${r$4("#Chapter.FluidLTR,\r\n#Chapter.FluidRTL {\r\n  display: flex;\r\n  overflow-x: auto;\r\n  min-width: auto;\r\n\r\n  .ZoomWidth {\r\n    display: none;\r\n  }\r\n\r\n  .PageImg {\r\n    min-width: unset;\r\n  }\r\n\r\n  .MangaPage {\r\n    width: initial;\r\n    min-width: fit-content;\r\n    position: relative;\r\n  }\r\n\r\n  .MangaPage.DoublePage {\r\n    grid-column: span 2;\r\n  }\r\n}\r\n\r\n#Chapter.FluidLTR {\r\n  flex-direction: row;\r\n\r\n  .MangaPage .PageFunctions {\r\n    right: auto;\r\n    left: 0;\r\n    direction: rtl;\r\n  }\r\n}\r\n\r\n#Chapter.FluidRTL {\r\n  flex-direction: row-reverse;\r\n}\r\n")}
+  ${r$4(".PageButton .icon-tabler {\r\n  height: 1rem;\r\n  width: 1rem;\r\n  vertical-align: sub;\r\n}\r\n\r\n.PageButton,\r\n.PageButton:visited,\r\n.PageButton:link {\r\n  cursor: pointer;\r\n  border-radius: 999px;\r\n  border: 1px solid transparent;\r\n  padding: 5px;\r\n  min-height: 28px;\r\n  min-width: 28px;\r\n  color: var(--theme-text-color);\r\n  background-color: transparent;\r\n  text-decoration: none;\r\n  transition:\r\n    background-color 140ms ease,\r\n    color 140ms ease,\r\n    transform 120ms ease;\r\n}\r\n\r\n.PageButton:hover {\r\n  background-color: var(--mov-color-fill-loud);\r\n  color: var(--mov-color-on-loud);\r\n}\r\n\r\n.PageButton:active {\r\n  transform: scale(0.92);\r\n}\r\n\r\n.PageButton[selected] {\r\n  background-color: var(--mov-color-fill-normal);\r\n  color: var(--mov-color-on-normal);\r\n  border-color: var(--theme-border-color);\r\n}\r\n\r\n.PageButton.hidden {\r\n  display: none;\r\n}\r\n\r\n.MangaPage {\r\n  position: relative;\r\n  width: 100%;\r\n  display: inline-block;\r\n  text-align: center;\r\n  line-height: 0;\r\n  min-height: 22px;\r\n  min-width: 100%;\r\n}\r\n\r\n.MangaPage.deferred {\r\n  content-visibility: auto;\r\n  contain-intrinsic-size: auto none auto 1000px;\r\n}\r\n\r\n@supports not (content-visibility: auto) {\r\n  .MangaPage.deferred {\r\n    contain: layout style paint;\r\n  }\r\n}\r\n\r\n.PageContent {\r\n  text-align: center;\r\n  display: inline-block;\r\n  overflow-x: auto;\r\n  max-width: 100%;\r\n  height: 100%;\r\n  overflow-y: hidden;\r\n}\r\n\r\n.MangaPage.hide .PageContent {\r\n  height: 0;\r\n}\r\n\r\n.PageContent .PageImg[src=\"\"],\r\n.PageContent .PageImg:not([src]),\r\n.PageContent .PageImg.imgBroken {\r\n  width: 40vw;\r\n  height: 80vh;\r\n  display: inline-block;\r\n  background-position: center;\r\n  background-repeat: no-repeat;\r\n  background-size: 72px;\r\n  background-color: var(--theme-hightlight-color);\r\n  border: 1px dashed var(--theme-border-color);\r\n  border-radius: 12px;\r\n  position: relative;\r\n  text-align: center;\r\n  line-height: 80vh;\r\n  vertical-align: top;\r\n  color: var(--theme-muted-text-color, var(--theme-text-color));\r\n  font-size: 14px;\r\n  font-weight: 500;\r\n  min-width: 40vw;\r\n  min-height: 50vh;\r\n  max-width: 100%;\r\n  max-height: 100%;\r\n  margin: 0;\r\n}\r\n\r\n.PageContent .PageImg[src=\"\"]:before,\r\n.PageContent .PageImg:not([src]):before,\r\n.PageContent .PageImg.imgBroken:before {\r\n  content: attr(alt);\r\n  position: absolute;\r\n  top: 40%;\r\n  left: 50%;\r\n  transform: translate(-50%, -50%);\r\n  white-space: pre-wrap;\r\n  text-align: center;\r\n  color: var(--theme-muted-text-color, var(--theme-text-color));\r\n  font-size: 14px;\r\n}\r\n\r\n.PageFunctions {\r\n  font-family: Inter, system-ui, sans-serif;\r\n  display: flex;\r\n  justify-content: flex-end;\r\n  align-items: center;\r\n  contain: layout style paint;\r\n  margin: 0;\r\n  padding: 3px 4px;\r\n  gap: 0;\r\n  position: absolute;\r\n  top: 10px;\r\n  right: 12px;\r\n  z-index: 10;\r\n  border-radius: 999px;\r\n  background: var(--theme-surface-glass, rgba(23, 26, 33, 0.8));\r\n  backdrop-filter: blur(10px);\r\n  -webkit-backdrop-filter: blur(10px);\r\n  border: 1px solid var(--theme-border-color);\r\n  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);\r\n  opacity: 0.65;\r\n  transition:\r\n    opacity 180ms ease,\r\n    gap 180ms ease,\r\n    padding 180ms ease;\r\n}\r\n\r\n.PageFunctions:hover,\r\n.PageFunctions:focus-within {\r\n  opacity: 1;\r\n  gap: 2px;\r\n  padding: 4px 6px;\r\n}\r\n\r\n.PageFunctions > .PageIndex {\r\n  background-color: var(--mov-color-fill-loud);\r\n  color: var(--mov-color-on-loud);\r\n  min-width: 24px;\r\n  text-align: center;\r\n  display: inline-block;\r\n  padding: 4px 8px;\r\n  margin-left: 0;\r\n  font-size: 12px;\r\n  font-weight: 600;\r\n  font-variant-numeric: tabular-nums;\r\n  line-height: 1.1;\r\n  border-radius: 999px;\r\n}\r\n\r\n.PageFunctions .PageButton {\r\n  padding: 0;\r\n  display: flex;\r\n  justify-content: center;\r\n  align-items: center;\r\n  margin: 0;\r\n  min-height: 26px;\r\n  min-width: 0;\r\n  max-width: 0;\r\n  overflow: hidden;\r\n  opacity: 0;\r\n  transition:\r\n    max-width 180ms ease,\r\n    padding 180ms ease,\r\n    opacity 150ms ease,\r\n    background-color 140ms ease,\r\n    color 140ms ease,\r\n    transform 120ms ease;\r\n}\r\n\r\n#MangaOnlineViewer .PageFunctions .PageButton svg,\r\n#MangaOnlineViewer .PageFunctions .PageButton svg * {\r\n  stroke: currentColor;\r\n}\r\n\r\n.bookmarked .PageFunctions .PageButton.Bookmark {\r\n  color: var(--mov-color-fill-loud);\r\n}\r\n\r\n.PageFunctions:hover .PageButton,\r\n.PageFunctions:focus-within .PageButton {\r\n  max-width: 32px;\r\n  min-width: 26px;\r\n  padding: 4px;\r\n  opacity: 0.9;\r\n}\r\n\r\n.PageFunctions .PageButton:hover {\r\n  opacity: 1;\r\n}\r\n\r\n#Chapter.Vertical .separator {\r\n  display: flex;\r\n  align-items: center;\r\n  text-align: center;\r\n  font-size: 12px;\r\n  font-weight: 500;\r\n  font-variant-numeric: tabular-nums;\r\n  color: var(--theme-muted-text-color, var(--theme-text-color));\r\n  padding: 6px 24px;\r\n  gap: 12px;\r\n}\r\n\r\n#Chapter.Vertical .separator::before,\r\n#Chapter.Vertical .separator::after {\r\n  content: \"\";\r\n  flex: 1;\r\n  border-bottom: 1px solid var(--theme-border-color);\r\n}\r\n\r\n#Chapter:not(.separator) .separator,\r\n#Chapter:not(.Vertical) .separator {\r\n  display: none;\r\n}\r\n")}
+  ${r$4("#Chapter.FluidLTR,\r\n#Chapter.FluidRTL {\r\n  display: flex;\r\n  overflow-x: auto;\r\n  min-width: auto;\r\n\r\n  .ZoomWidth {\r\n    display: none;\r\n  }\r\n\r\n  .PageImg {\r\n    min-width: unset;\r\n  }\r\n\r\n  .MangaPage {\r\n    width: initial;\r\n    min-width: fit-content;\r\n    position: relative;\r\n  }\r\n\r\n  .MangaPage.deferred {\r\n    contain-intrinsic-size: auto 600px auto 80vh;\r\n  }\r\n\r\n  .MangaPage.DoublePage {\r\n    grid-column: span 2;\r\n  }\r\n}\r\n\r\n#Chapter.FluidLTR {\r\n  flex-direction: row;\r\n\r\n  .MangaPage .PageFunctions {\r\n    right: auto;\r\n    left: 0;\r\n    direction: rtl;\r\n  }\r\n}\r\n\r\n#Chapter.FluidRTL {\r\n  flex-direction: row-reverse;\r\n}\r\n")}
   ${r$4("/* Book mode - Left to Right (Western comic/manga style) */\r\n#Chapter:where(.Book, .Manga) {\r\n  display: grid;\r\n  grid-template-columns: 1fr 1fr;\r\n  grid-auto-flow: row;\r\n  width: 100%;\r\n  min-width: auto;\r\n  gap: 0;\r\n}\r\n\r\n#Chapter:where(.Book, .Manga) .MangaPage {\r\n  width: 100%;\r\n  display: block;\r\n  position: relative;\r\n  min-height: 22px;\r\n  overflow: hidden;\r\n}\r\n\r\n/* Default positioning for all controls in Book mode - top right */\r\n#Chapter:where(.Book, .Manga) .MangaPage .PageFunctions {\r\n  top: 0;\r\n  right: 0;\r\n  left: auto;\r\n  flex-direction: row;\r\n  border-radius: 0 0 0 4px;\r\n}\r\n\r\n/* Left-side images - controls at top left with reversed order */\r\n#Chapter:where(.Book, .Manga) .MangaPage.LeftPage .PageFunctions {\r\n  right: auto;\r\n  left: 0;\r\n  flex-direction: row-reverse;\r\n  border-radius: 0 0 4px 0;\r\n}\r\n\r\n#Chapter:where(.Book, .Manga) .MangaPage.DoublePage {\r\n  grid-column: span 2;\r\n}\r\n\r\n#Chapter:where(.Book, .Manga) .MangaPage .PageContent {\r\n  display: flex;\r\n  justify-content: center;\r\n  align-items: center;\r\n  flex-shrink: 0;\r\n  overflow: hidden;\r\n}\r\n\r\n/* Left page - align image to the right (toward middle) */\r\n#Chapter:where(.Book, .Manga) .MangaPage.LeftPage .PageContent {\r\n  justify-content: flex-end;\r\n  padding-right: 0;\r\n}\r\n\r\n/* Right page - align image to the left (toward middle) */\r\n#Chapter:where(.Book, .Manga) .MangaPage.RightPage .PageContent {\r\n  justify-content: flex-start;\r\n  padding-left: 0;\r\n}\r\n\r\n/* Double page - center the image */\r\n#Chapter:where(.Book, .Manga) .MangaPage.DoublePage .PageContent {\r\n  justify-content: center;\r\n}\r\n\r\n/* Manga mode - Right to Left (Traditional manga/comic style) */\r\n#Chapter.Manga {\r\n  direction: rtl;\r\n}\r\n\r\n#Chapter.Manga .MangaPage {\r\n  direction: ltr; /* Reset text direction for page contents */\r\n}\r\n")}
-  ${r$4("#Chapter.Gallery {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  justify-content: center;\r\n  gap: 10px;\r\n  padding: 10px;\r\n}\r\n\r\n.Gallery .MangaPage {\r\n  width: auto;\r\n  min-width: unset;\r\n  flex: 0 1 auto;\r\n}\r\n\r\n.Gallery .MangaPage .PageContent .PageImg {\r\n  min-width: unset;\r\n}\r\n\r\n.Gallery .PageFunctions,\r\n.Gallery .separator {\r\n  display: none;\r\n}\r\n")}
+  ${r$4("#Chapter.Gallery {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  justify-content: center;\r\n  gap: 10px;\r\n  padding: 10px;\r\n}\r\n\r\n.Gallery .MangaPage {\r\n  width: auto;\r\n  min-width: unset;\r\n  flex: 0 1 auto;\r\n}\r\n\r\n.Gallery .MangaPage.deferred {\r\n  contain-intrinsic-size: auto 320px auto 450px;\r\n}\r\n\r\n.Gallery .MangaPage .PageContent .PageImg {\r\n  min-width: unset;\r\n}\r\n\r\n.Gallery .PageFunctions,\r\n.Gallery .separator {\r\n  display: none;\r\n}\r\n")}
   ${r$4(media_default)}
   ${r$4("@-webkit-keyframes spin {\r\n  to {\r\n    transform: rotate(360deg);\r\n  }\r\n}\r\n\r\n@keyframes spin {\r\n  to {\r\n    transform: rotate(360deg);\r\n  }\r\n}\r\n\r\n@-webkit-keyframes spin-reverse {\r\n  0% {\r\n    transform: rotate(360deg);\r\n  }\r\n\r\n  to {\r\n    transform: rotate(0);\r\n  }\r\n}\r\n\r\n@keyframes spin-reverse {\r\n  0% {\r\n    transform: rotate(360deg);\r\n  }\r\n\r\n  to {\r\n    transform: rotate(0);\r\n  }\r\n}\r\n\r\n.icon-tabler-loader-2,\r\n.animate-spin {\r\n  -webkit-animation: spin 1s linear infinite;\r\n  animation: spin 1s linear infinite;\r\n}\r\n\r\n.animate-spin-reverse {\r\n  -webkit-animation: spin-reverse 1s linear infinite;\r\n  animation: spin-reverse 1s linear infinite;\r\n}\r\n")}
 `;
 	//#endregion
 	//#region src/ui/themes.ts
+	var themeCssCache = /* @__PURE__ */ new Map();
 	/**
-	* Generates a CSS theme configuration for a specified selector and color theme.
-	* This includes light and dark theme configurations, as well as various color scales and gradients.
+	* Generates a memoized CSS theme configuration for a specified selector and color theme.
+	* Returning the same `CSSResult` reference prevents Lit from rewriting `<style>` and
+	* triggering full Shadow DOM style recalculation on unrelated renders.
 	*
 	* @param {string} [selector='#MangaOnlineViewer'] - The CSS selector to apply the theme styles to. Defaults to `#MangaOnlineViewer`.
 	* @param {string} [hex=getSettingsValue('theme')] - The base hexadecimal color used to derive the theme colors. Defaults to the user's theme settings value.
-	* @returns {string} A string of CSS styles, or an empty string if the gradient generation fails.
+	* @returns {CSSResult} A memoized Lit `CSSResult` containing the theme variables.
 	*/
 	var themesCSS = (selector = "#MangaOnlineViewer", hex = getSettingsValue("theme")) => {
+		const colorScheme = getSettingsValue("colorScheme");
+		const cacheKey = `${selector}|${hex}|${colorScheme}`;
+		const cached = themeCssCache.get(cacheKey);
+		if (cached) return cached;
 		const gradient = generateColorGradient(hex);
 		const text = getTextColor(hex);
-		const secondary = getSettingsValue("colorScheme") === "dark" ? gradient[8] : gradient[2];
+		const secondary = colorScheme === "dark" ? gradient[8] : gradient[2];
 		const secondaryText = getTextColor(secondary);
-		return i$3`
+		const result = i$4`
     :where(:root),
     ${r$4(selector)},
     .dark,
@@ -12995,6 +13471,9 @@
       --mov-color-mix-active: black 16%;
     }
   `;
+		if (themeCssCache.size >= 32) themeCssCache.clear();
+		themeCssCache.set(cacheKey, result);
+		return result;
 	};
 	//#endregion
 	//#region src/ui/styles/startButton.css?inline
@@ -13005,7 +13484,7 @@
 	* This file provides a web component for managing the startup process of the script.
 	* It replaces the old dialog functions with a self-contained Lit component.
 	*/
-	var MovStartup = class MovStartup extends i$1 {
+	var MovStartup = class MovStartup extends i$2 {
 		constructor(..._args) {
 			super(..._args);
 			this.mangaPages = 0;
@@ -13213,7 +13692,7 @@
 	//#endregion
 	//#region src/ui/App.ts
 	var _templateObject;
-	var App = class App extends i$1 {
+	var App = class App extends i$2 {
 		constructor(..._args) {
 			super(..._args);
 			this.loadMode = "wait";
@@ -13223,7 +13702,7 @@
 			};
 		}
 		static {
-			this.styles = [i$3``, r$4(styles_default)];
+			this.styles = [i$4``, r$4(styles_default)];
 		}
 		async start(begin, end) {
 			if (this.manga) {
@@ -13280,7 +13759,7 @@
       </style>
       <div
         id="MangaOnlineViewer"
-        class="${e$1({
+        class="${e$2({
 				[getSettingsValue("colorScheme")]: true,
 				hideControls: getSettingsValue("hidePageControls"),
 				bookmarked: !!isBookmarked(),
@@ -13334,7 +13813,7 @@
 	})], App.prototype, "loadMode", void 0);
 	__decorate([n$1({ type: Object })], App.prototype, "manga", void 0);
 	__decorate([r$1()], App.prototype, "zenMode", void 0);
-	App = __decorate([t$1("manga-online-viewer"), (0, import_lib.useStores)(settings, locale, appState)], App);
+	App = __decorate([t$1("manga-online-viewer"), (0, import_lib.useStores)(settings, locale, appRenderState)], App);
 	//#endregion
 	//#region src/ui/styles/externalStyle.ts
 	var externalStyle_default = [
@@ -13364,7 +13843,7 @@
 			logScriptVerbose(`Executing Preparation`);
 			await manga.before(manga.begin ?? 0);
 		}
-		document.head.innerHTML += wrapStyle("externals", externalStyle_default);
+		appendStyleSheet("externals", externalStyle_default);
 		waitWithTimeout(unsafeWindow.customElements.whenDefined("manga-online-viewer"), 1e4).then(() => {
 			const viewer = document.createElement("manga-online-viewer");
 			viewer.loadMode = site?.start ?? getSettingsValue("loadMode");

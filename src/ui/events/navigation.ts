@@ -1,6 +1,7 @@
 import {
   appState,
   getAppStateValue,
+  getPageRef,
   getSettingsValue,
   setAppStateValue,
 } from '../../core/settings.ts';
@@ -39,7 +40,7 @@ function scrollToElement(ele: HTMLElement | undefined | null) {
 let clearScrollTimer: ReturnType<typeof setTimeout> | undefined;
 
 function getLivePageElement(page: number): HTMLElement | null {
-  const refEle = getAppStateValue('images')?.[page]?.ref?.value;
+  const refEle = getAppStateValue('images')?.[page]?.ref?.value ?? getPageRef(page).value;
   if (refEle?.isConnected) return refEle;
   return (
     document

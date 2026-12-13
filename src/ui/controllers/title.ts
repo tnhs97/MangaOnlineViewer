@@ -38,8 +38,10 @@ export class TitleController implements ReactiveController {
 
   private update() {
     if (!this.element || !this.text || !this.canvasContext) {
-      this.value = this.text;
-      this.host.requestUpdate();
+      if (this.value !== this.text) {
+        this.value = this.text;
+        this.host.requestUpdate();
+      }
       return;
     }
 
@@ -51,31 +53,41 @@ export class TitleController implements ReactiveController {
     const textWidth = this.canvasContext.measureText(fullText).width;
 
     if (textWidth <= containerWidth) {
-      this.value = fullText;
-      this.host.requestUpdate();
+      if (this.value !== fullText) {
+        this.value = fullText;
+        this.host.requestUpdate();
+      }
       return;
     }
 
     const ellipsis = '...';
     const ellipsisWidth = this.canvasContext.measureText(ellipsis).width;
-    const targetWidth = containerWidth - ellipsisWidth;
+    const targetWidth = Math.max(0, containerWidth - ellipsisWidth);
 
-    let start = '';
-    let end = '';
-    for (let i = 1; i < fullText.length; i++) {
-      const startCandidate = fullText.substring(0, i);
-      const endCandidate = fullText.substring(fullText.length - i);
-      if (
-        this.canvasContext.measureText(startCandidate).width +
-          this.canvasContext.measureText(endCandidate).width >
-        targetWidth
-      ) {
-        break;
+    // Binary search for max symmetric prefix/suffix length in O(log L) instead of O(L)
+    let lo = 0;
+    let hi = Math.floor(fullText.length / 2);
+    let best = 0;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      const width =
+        this.canvasContext.measureText(fullText.substring(0, mid)).width +
+        this.canvasContext.measureText(fullText.substring(fullText.length - mid)).width;
+      if (width <= targetWidth) {
+        best = mid;
+        lo = mid + 1;
+      } else {
+        hi = mid - 1;
       }
-      start = startCandidate;
-      end = endCandidate;
     }
-    this.value = `${start}${ellipsis}${end}`;
-    this.host.requestUpdate();
+
+    const nextValue =
+      best > 0
+        ? `${fullText.substring(0, best)}${ellipsis}${fullText.substring(fullText.length - best)}`
+        : ellipsis;
+    if (this.value !== nextValue) {
+      this.value = nextValue;
+      this.host.requestUpdate();
+    }
   }
 }

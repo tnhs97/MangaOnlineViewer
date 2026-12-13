@@ -1,9 +1,4 @@
-import {
-  getAppStateValue,
-  getSettingsValue,
-  readerToolbarHeight,
-  setAppStateValue,
-} from '../../core/settings.ts';
+import { changeImage, getSettingsValue, readerToolbarHeight } from '../../core/settings.ts';
 
 /**
  * Event handler to zoom in on an individual page by a percentage step.
@@ -12,18 +7,10 @@ import {
 export function buttonZoomIn(event: Event) {
   const button = event.currentTarget as HTMLButtonElement;
   const index = parseInt(button.value, 10);
-  const images = getAppStateValue('images');
-  const img = getAppStateValue('images')?.[index];
-  if (img?.naturalWidth) {
-    setAppStateValue('images', {
-      ...images,
-      [index]: {
-        ...img,
-        width: (img?.width || img?.naturalWidth) * (1 + getSettingsValue('zoomStep') / 100),
-        height: undefined,
-      },
-    });
-  }
+  const factor = 1 + getSettingsValue('zoomStep') / 100;
+  changeImage(index, img =>
+    img.naturalWidth ? { width: (img.width || img.naturalWidth) * factor, height: undefined } : {},
+  );
 }
 
 /**
@@ -33,18 +20,10 @@ export function buttonZoomIn(event: Event) {
 export function buttonZoomOut(event: Event) {
   const button = event.currentTarget as HTMLButtonElement;
   const index = parseInt(button.value, 10);
-  const images = getAppStateValue('images');
-  const img = getAppStateValue('images')?.[index];
-  if (img?.naturalWidth) {
-    setAppStateValue('images', {
-      ...images,
-      [index]: {
-        ...img,
-        width: (img?.width || img?.naturalWidth) * (1 - getSettingsValue('zoomStep') / 100),
-        height: undefined,
-      },
-    });
-  }
+  const factor = 1 - getSettingsValue('zoomStep') / 100;
+  changeImage(index, img =>
+    img.naturalWidth ? { width: (img.width || img.naturalWidth) * factor, height: undefined } : {},
+  );
 }
 
 /**
@@ -54,18 +33,7 @@ export function buttonZoomOut(event: Event) {
 export function buttonRestoreZoom(event: Event) {
   const button = event.currentTarget as HTMLButtonElement;
   const index = parseInt(button.value, 10);
-  const images = getAppStateValue('images');
-  const img = getAppStateValue('images')?.[index];
-  if (img) {
-    setAppStateValue('images', {
-      ...images,
-      [index]: {
-        ...img,
-        width: undefined,
-        height: undefined,
-      },
-    });
-  }
+  changeImage(index, () => ({ width: undefined, height: undefined }));
 }
 
 /**
@@ -75,18 +43,7 @@ export function buttonRestoreZoom(event: Event) {
 export function buttonZoomWidth(event: Event) {
   const button = event.currentTarget as HTMLButtonElement;
   const index = parseInt(button.value, 10);
-  const images = getAppStateValue('images');
-  const img = getAppStateValue('images')?.[index];
-  if (img) {
-    setAppStateValue('images', {
-      ...images,
-      [index]: {
-        ...img,
-        width: window.innerWidth,
-        height: undefined,
-      },
-    });
-  }
+  changeImage(index, () => ({ width: window.innerWidth, height: undefined }));
 }
 
 /**
@@ -96,16 +53,8 @@ export function buttonZoomWidth(event: Event) {
 export function buttonZoomHeight(event: Event): void {
   const button = event.currentTarget as HTMLButtonElement;
   const index = parseInt(button.value, 10);
-  const images = getAppStateValue('images');
-  const img = getAppStateValue('images')?.[index];
-  if (img) {
-    setAppStateValue('images', {
-      ...images,
-      [index]: {
-        ...img,
-        width: undefined,
-        height: window.innerHeight - readerToolbarHeight,
-      },
-    });
-  }
+  changeImage(index, () => ({
+    width: undefined,
+    height: window.innerHeight - readerToolbarHeight,
+  }));
 }

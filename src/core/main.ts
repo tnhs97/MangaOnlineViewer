@@ -12,7 +12,7 @@ import { getSettingsValue, isBookmarked } from './settings.ts';
 import '../ui/index.ts';
 import type App from '../ui/App.ts';
 import externalCSS from '../ui/styles/externalStyle.ts';
-import { wrapStyle } from '../utils/css.ts';
+import { appendStyleSheet } from '../utils/css.ts';
 import { parsePageNumber } from '../utils/urls.ts';
 import { waitWithTimeout } from '../utils/waitFor.ts';
 
@@ -45,7 +45,7 @@ export async function preparePage([site, manga]: [ISite | undefined, IManga]): P
     logScriptVerbose(`Executing Preparation`);
     await manga.before(manga.begin ?? 0);
   }
-  document.head.innerHTML += wrapStyle('externals', externalCSS);
+  appendStyleSheet('externals', externalCSS);
   waitWithTimeout(unsafeWindow.customElements.whenDefined('manga-online-viewer'), 10000)
     .then(() => {
       const viewer = document.createElement('manga-online-viewer') as App;

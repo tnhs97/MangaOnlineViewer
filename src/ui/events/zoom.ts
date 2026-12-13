@@ -1,5 +1,7 @@
 import {
+  flushPendingImageChanges,
   getAppStateValue,
+  getPageRef,
   getSettingsValue,
   refreshSettings,
   saveSettingsValue,
@@ -14,15 +16,17 @@ export function calculatePageZoom(
   page: Page,
   mode: ZoomMode = getSettingsValue('zoomMode'),
   value = getSettingsValue('zoomValue'),
+  viewportWidth = window.innerWidth,
+  viewportHeight = window.innerHeight,
 ) {
   if (mode === 'width') {
     // Fit width
-    page.width = window.innerWidth;
+    page.width = viewportWidth;
     page.height = undefined;
   } else if (mode === 'height') {
     // Fit height
     page.width = undefined;
-    page.height = window.innerHeight;
+    page.height = viewportHeight;
   } else if (mode === 'percent') {
     const width = page.naturalWidth ?? page.ref?.value?.naturalWidth;
     page.width = width ? width * (value / 100) : undefined;
@@ -42,6 +46,7 @@ export function applyZoom(
   value = getSettingsValue('zoomValue'),
 ) {
   logScript('Zoom', mode, value);
+  flushPendingImageChanges();
   setSettingsValue('zoomMode', mode);
   setSettingsValue('zoomValue', value);
   if (mode === 'height') {
@@ -52,11 +57,37 @@ export function applyZoom(
   }
   const images = getAppStateValue('images');
   const manga = getAppStateValue('manga');
+  const begin = manga?.begin ?? 1;
+  const pages = manga?.pages ?? 1;
+  const viewportWidth = window.innerWidth;
+  const viewportHeight = window.innerHeight;
   const newImages: Record<number, Page> = {};
-  for (let i = manga?.begin ?? 1; i <= (manga?.pages ?? 1); i++) {
-    newImages[i] = calculatePageZoom({ ...images?.[i] }, mode, value);
+  let anyChanged = !images;
+
+  for (let i = begin; i <= pages; i++) {
+    const existing = images?.[i];
+    const next = calculatePageZoom(
+      { ref: existing?.ref ?? getPageRef(i), ...existing },
+      mode,
+      value,
+      viewportWidth,
+      viewportHeight,
+    );
+    if (
+      existing &&
+      existing.width === next.width &&
+      existing.height === next.height &&
+      existing.ref === next.ref
+    ) {
+      newImages[i] = existing;
+    } else {
+      newImages[i] = next;
+      anyChanged = true;
+    }
   }
-  setAppStateValue('images', newImages);
+  if (anyChanged) {
+    setAppStateValue('images', newImages);
+  }
   if (mode === 'height') {
     const targetPage = getAppStateValue('currentPage');
     if (targetPage > 0) {
@@ -109,12 +140,25 @@ export function changeDefaultZoomValue(event: CustomEvent) {
   applyZoom('percent', value);
 }
 
+let pendingZoomValue: number | null = null;
+let zoomRafId = 0;
+
 /**
  * Event handler for the main zoom slider in the header to change the current zoom percentage.
+ * Coalesces rapid slider drag events to one update per animation frame.
  * @param {Event} event - The input event from the range slider.
  */
 export function changeZoom(event: CustomEvent) {
   const target = event.detail.value;
-  const value = typeof target === 'string' ? parseInt(target, 10) : target;
-  applyZoom('percent', value);
+  pendingZoomValue = typeof target === 'string' ? parseInt(target, 10) : target;
+  if (!zoomRafId) {
+    zoomRafId = requestAnimationFrame(() => {
+      zoomRafId = 0;
+      if (pendingZoomValue !== null) {
+        const value = pendingZoomValue;
+        pendingZoomValue = null;
+        applyZoom('percent', value);
+      }
+    });
+  }
 }

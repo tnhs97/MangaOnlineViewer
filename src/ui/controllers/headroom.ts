@@ -26,8 +26,8 @@ export class HeadroomController implements ReactiveController {
   }
 
   hostConnected() {
-    window.addEventListener('scroll', this.handleScroll);
-    window.addEventListener('mousemove', this.handleMouseMove);
+    window.addEventListener('scroll', this.handleScroll, { passive: true });
+    window.addEventListener('mousemove', this.handleMouseMove, { passive: true });
   }
 
   hostDisconnected() {

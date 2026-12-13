@@ -1,6 +1,5 @@
 import _ from 'lodash';
-import { getAppStateValue, getEffectiveDevice, setAppStateValue } from '../core/settings.ts';
-import { waitForFunc } from '../utils/waitFor.ts';
+import { getEffectiveDevice, setAppStateValue, waitForManga } from '../core/settings.ts';
 import autoscroll from './events/autoscroll.ts';
 import trackCurrentPage from './events/currentpage.ts';
 import keybindings from './events/keybindings.ts';
@@ -21,10 +20,10 @@ export const updateOnResize = _.debounce(() => {
  * auto-scrolling, current page tracking, and responsive device detection on resize.
  */
 async function events() {
-  await waitForFunc(() => getAppStateValue('manga') !== undefined);
+  await waitForManga();
   keybindings();
-  window.addEventListener('resize', updateOnResize);
-  window.addEventListener('orientationchange', updateOnResize);
+  window.addEventListener('resize', updateOnResize, { passive: true });
+  window.addEventListener('orientationchange', updateOnResize, { passive: true });
   autoscroll();
   trackCurrentPage();
 }

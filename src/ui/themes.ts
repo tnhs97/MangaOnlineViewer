@@ -1,45 +1,34 @@
-import { css, unsafeCSS } from 'lit';
+import { type CSSResult, css, unsafeCSS } from 'lit';
 import { getSettingsValue } from '../core/settings.ts';
-import colors, { getTextColor } from '../utils/colors.ts';
+import { getTextColor } from '../utils/colors.ts';
 import { generateColorGradient } from '../utils/palettes.ts';
 
+const themeCssCache = new Map<string, CSSResult>();
+
 /**
- * Generates a CSS theme configuration for a specified selector and color theme.
- * This includes light and dark theme configurations, as well as various color scales and gradients.
+ * Generates a memoized CSS theme configuration for a specified selector and color theme.
+ * Returning the same `CSSResult` reference prevents Lit from rewriting `<style>` and
+ * triggering full Shadow DOM style recalculation on unrelated renders.
  *
  * @param {string} [selector='#MangaOnlineViewer'] - The CSS selector to apply the theme styles to. Defaults to `#MangaOnlineViewer`.
  * @param {string} [hex=getSettingsValue('theme')] - The base hexadecimal color used to derive the theme colors. Defaults to the user's theme settings value.
- * @returns {string} A string of CSS styles, or an empty string if the gradient generation fails.
+ * @returns {CSSResult} A memoized Lit `CSSResult` containing the theme variables.
  */
-const themesCSS = (selector: string = '#MangaOnlineViewer', hex = getSettingsValue('theme')) => {
+const themesCSS = (
+  selector: string = '#MangaOnlineViewer',
+  hex = getSettingsValue('theme'),
+): CSSResult => {
+  const colorScheme = getSettingsValue('colorScheme');
+  const cacheKey = `${selector}|${hex}|${colorScheme}`;
+  const cached = themeCssCache.get(cacheKey);
+  if (cached) return cached;
+
   const gradient = generateColorGradient(hex);
   const text = getTextColor(hex);
-  const secondary = getSettingsValue('colorScheme') === 'dark' ? gradient[8] : gradient[2];
+  const secondary = colorScheme === 'dark' ? gradient[8] : gradient[2];
   const secondaryText = getTextColor(secondary);
 
-  //   --mov-color-custom-95: ${unsafeCSS(gradient[0])};
-  //   --mov-color-custom-90: ${unsafeCSS(gradient[1])};
-  //   --mov-color-custom-80: ${unsafeCSS(gradient[2])};
-  //   --mov-color-custom-70: ${unsafeCSS(gradient[3])};
-  //   --mov-color-custom-60: ${unsafeCSS(gradient[4])};
-  //   --mov-color-custom-50: ${unsafeCSS(gradient[5])};
-  //   --mov-color-custom-40: ${unsafeCSS(gradient[6])};
-  //   --mov-color-custom-30: ${unsafeCSS(gradient[7])};
-  //   --mov-color-custom-20: ${unsafeCSS(gradient[8])};
-  //   --mov-color-custom-10: ${unsafeCSS(gradient[9])};
-  //   --mov-color-custom-05: ${unsafeCSS(gradient[10])};
-  //   --mov-color-custom: var(--mov-color-custom-60);
-  //   --mov-color-custom-key: 60;
-  //   --mov-color-custom-gte-60: calc(
-  //     100% - (clamp(0, 60 - var(--mov-color-custom-key), 1) * 100%)
-  // );
-  //   --mov-color-custom-on: color-mix(
-  //   in oklab,
-  //   var(--mov-color-custom-10) var(--mov-color-custom-gte-60),
-  //   white
-  // );
-
-  return css`
+  const result = css`
     :where(:root),
     ${unsafeCSS(selector)},
     .dark,
@@ -103,6 +92,12 @@ const themesCSS = (selector: string = '#MangaOnlineViewer', hex = getSettingsVal
       --mov-color-mix-active: black 16%;
     }
   `;
+
+  if (themeCssCache.size >= 32) {
+    themeCssCache.clear();
+  }
+  themeCssCache.set(cacheKey, result);
+  return result;
 };
 
 export { themesCSS };

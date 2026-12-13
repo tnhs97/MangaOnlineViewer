@@ -345,6 +345,8 @@ const colors: IPalette = {
   },
 };
 
+const isDarkCache = new Map<string, boolean>();
+
 /**
  * Determines if a given color is considered "dark" based on its contrast with white and black.
  * Uses the APCA (Accessible Perceptual Contrast Algorithm) for contrast calculation.
@@ -352,14 +354,24 @@ const colors: IPalette = {
  * @returns {boolean} True if the color is dark (i.e., white text provides better contrast), false otherwise.
  */
 export function isDark(color: string) {
+  const cached = isDarkCache.get(color);
+  if (cached !== undefined) return cached;
+
+  let result: boolean;
   try {
     Color.get(color);
+    const contrastWhite = Color.contrast(color, 'white', 'Lstar');
+    const contrastBlack = Color.contrast(color, 'black', 'Lstar');
+    result = contrastWhite > contrastBlack;
   } catch (_e) {
-    return true;
+    result = true;
   }
-  const contrastWhite = Color.contrast(color, 'white', 'Lstar');
-  const contrastBlack = Color.contrast(color, 'black', 'Lstar');
-  return contrastWhite > contrastBlack;
+
+  if (isDarkCache.size >= 128) {
+    isDarkCache.clear();
+  }
+  isDarkCache.set(color, result);
+  return result;
 }
 
 /**

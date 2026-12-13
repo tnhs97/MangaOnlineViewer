@@ -1,10 +1,20 @@
 import { saveAs } from 'file-saver';
 import JSZip from 'jszip';
 import { html } from 'lit';
-import _ from 'lodash';
 import type { Page } from '../types/index.ts';
 import { logScript } from '../utils/tampermonkey.ts';
-import { getAppStateValue, getLocaleString, setAppStateValue } from './settings.ts';
+import { yieldToMain } from '../utils/yield.ts';
+import {
+  flushPendingImageChanges,
+  getAppStateValue,
+  getLocaleString,
+  setAppStateValue,
+} from './settings.ts';
+
+const ALREADY_COMPRESSED_EXTS = new Set(['jpg', 'jpeg', 'png', 'webp', 'gif', 'avif']);
+const DOWNLOAD_CONCURRENCY = 6;
+const PROGRESS_UPDATE_INTERVAL_MS = 60;
+const LONG_TASK_BUDGET_MS = 50;
 
 /**
  * Gets the file extension from a MIME type.
@@ -19,6 +29,8 @@ function extFromMime(mime?: string): string {
       return 'png';
     case 'image/webp':
       return 'webp';
+    case 'image/avif':
+      return 'avif';
     case 'image/gif':
       return 'gif';
     case 'image/bmp':
@@ -125,26 +137,36 @@ async function getImageBlob(page: Page): Promise<Blob | null> {
 
 /**
  * Generates a zip file from the images stored in the application state and initiates a download.
- * The zip file is named after the manga title.
+ * Uses bounded concurrent fetching, zero-recompression `STORE` mode for already-compressed image formats,
+ * throttled progress dialog updates, and periodic main-thread yielding for responsive cancellation.
  * @returns {Promise<void>} A promise that resolves when the zip generation and download process is initiated.
  */
 async function generateZip(): Promise<void> {
+  flushPendingImageChanges();
   setAppStateValue('download', 'working');
   const zip = new JSZip();
   const images = getAppStateValue('images') ?? {};
   const manga = getAppStateValue('manga');
   const total = manga?.pages ?? 0;
   const digits = Math.floor(Math.log10(total || 1)) + 1;
-  const imageEntries = _.sortBy(_.entries(images), ([key]) => Number(key));
+  const imageEntries = Object.entries(images).sort(([a], [b]) => Number(a) - Number(b));
   const failedDownloads: string[] = [];
 
-  const updateProgress = (current: number) => {
+  const titleLabel = getLocaleString('BUTTON_DOWNLOAD');
+  const progressTemplate = getLocaleString('DOWNLOAD_PROGRESS');
+  const cancelLabel = getLocaleString('CANCEL');
+  let lastProgressUpdate = 0;
+
+  const updateProgress = (current: number, force = false) => {
+    const now = performance.now();
+    if (!force && now - lastProgressUpdate < PROGRESS_UPDATE_INTERVAL_MS) return;
+    lastProgressUpdate = now;
     setAppStateValue('dialog', {
       open: true,
-      title: getLocaleString('BUTTON_DOWNLOAD'),
+      title: titleLabel,
       content: html`
         <div style='display: flex; flex-direction: column; gap: 10px;'>
-          <p>${getLocaleString('DOWNLOAD_PROGRESS')
+          <p>${progressTemplate
             .replace('##num##', current.toString())
             .replace('##total##', total.toString())}</p>
           <progress value='${current}' max='${total}' style='width: 100%; height: 20px;'></progress>
@@ -152,48 +174,67 @@ async function generateZip(): Promise<void> {
       `,
       footer: html`
         <mov-button @click=${() => setAppStateValue('download', 'cancelled')}>
-          ${getLocaleString('CANCEL')}
+          ${cancelLabel}
         </mov-button>
       `,
     });
   };
 
-  updateProgress(0);
+  updateProgress(0, true);
 
   let count = 0;
-  for (const [key, page] of imageEntries) {
-    if (getAppStateValue('download') === 'cancelled') {
-      logScript('Download cancelled');
-      setAppStateValue('dialog', null);
-      setAppStateValue('download', undefined);
-      return;
-    }
-    try {
-      // eslint-disable-next-line no-await-in-loop
-      const blob = await getImageBlob(page);
-      if (blob) {
-        const ext = extFromMime(blob.type);
-        const name = `Page-${Number(key).toString().padStart(digits, '0')}.${ext}`;
-        logScript(`${name} Added to Zip from Blob`);
-        zip.file(name, blob, {
-          createFolders: true,
-          compression: 'DEFLATE',
-        });
-      } else {
+  let nextIndex = 0;
+  let deadline = performance.now() + LONG_TASK_BUDGET_MS;
+
+  const worker = async () => {
+    while (nextIndex < imageEntries.length) {
+      if (getAppStateValue('download') === 'cancelled') return;
+      const currentIdx = nextIndex;
+      nextIndex += 1;
+      const [key, page] = imageEntries[currentIdx];
+
+      try {
+        const blob = await getImageBlob(page);
+        if (getAppStateValue('download') === 'cancelled') return;
+        if (blob) {
+          const ext = extFromMime(blob.type);
+          const name = `Page-${Number(key).toString().padStart(digits, '0')}.${ext}`;
+          logScript(`${name} Added to Zip from Blob`);
+          zip.file(name, blob, {
+            createFolders: false,
+            compression: ALREADY_COMPRESSED_EXTS.has(ext) ? 'STORE' : 'DEFLATE',
+          });
+        } else {
+          failedDownloads.push(page.src ?? key);
+        }
+      } catch (error) {
+        logScript(`Error processing page ${key}`, error);
         failedDownloads.push(page.src ?? key);
+      } finally {
+        count += 1;
+        updateProgress(count, count === imageEntries.length);
       }
-    } catch (error) {
-      logScript(`Error processing page ${key}`, error);
-      failedDownloads.push(page.src ?? key);
-    } finally {
-      count += 1;
-      updateProgress(count);
+
+      if (performance.now() >= deadline) {
+        await yieldToMain();
+        deadline = performance.now() + LONG_TASK_BUDGET_MS;
+      }
     }
+  };
+
+  const workerCount = Math.min(DOWNLOAD_CONCURRENCY, Math.max(1, imageEntries.length));
+  await Promise.all(Array.from({ length: workerCount }, () => worker()));
+
+  if (getAppStateValue('download') === 'cancelled') {
+    logScript('Download cancelled');
+    setAppStateValue('dialog', null);
+    setAppStateValue('download', undefined);
+    return;
   }
 
   setAppStateValue('dialog', {
     open: true,
-    title: getLocaleString('BUTTON_DOWNLOAD'),
+    title: titleLabel,
     content: html`
       <div style='display: flex; flex-direction: column; gap: 10px;'>
         <p>${getLocaleString('GENERATING_ZIP')}</p>
@@ -205,12 +246,12 @@ async function generateZip(): Promise<void> {
 
   if (failedDownloads.length > 0) {
     logScript('Some images failed to download:', failedDownloads);
-    zip.file('failed_pages.txt', failedDownloads.join('\n'));
+    zip.file('failed_pages.txt', failedDownloads.join('\n'), { compression: 'DEFLATE' });
   }
 
   logScript('Generating Zip');
   zip
-    .generateAsync({ type: 'blob' })
+    .generateAsync({ type: 'blob', compression: 'STORE' })
     .then(content => {
       logScript('Download Ready');
       const zipName = `${manga?.title ?? document.title}.zip`;

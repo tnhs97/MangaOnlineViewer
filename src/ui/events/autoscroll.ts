@@ -16,34 +16,45 @@ import { logScript } from '../../utils/tampermonkey.ts';
  * @internal
  */
 function scroll() {
+  if (!getAppStateValue('autoScroll')) return;
+
+  const viewMode = getSettingsValue('viewMode');
+  const scrollStep = getSettingsValue('scrollHeight');
   const chapterElement = getAppStateValue('chapter').value;
-  if (getSettingsValue('viewMode').startsWith('Fluid')) {
-    const scrollDirection = getSettingsValue('viewMode') === 'FluidRTL' ? -1 : 1;
-    chapterElement?.scrollBy({
+
+  if (viewMode.startsWith('Fluid')) {
+    if (!chapterElement) return;
+    const isRTL = viewMode === 'FluidRTL';
+    const scrollDirection = isRTL ? -1 : 1;
+    // Read layout geometry before mutating scroll position to avoid read-after-write layout thrash
+    const atEnd = isRTL
+      ? Math.abs(chapterElement.scrollLeft) + chapterElement.clientWidth >=
+        chapterElement.scrollWidth - 2
+      : chapterElement.scrollLeft + chapterElement.clientWidth >= chapterElement.scrollWidth - 2;
+    if (atEnd) {
+      setAppStateValue('autoScroll', false);
+      logScript('Finished auto scroll');
+      return;
+    }
+    chapterElement.scrollBy({
       top: 0,
-      left: getSettingsValue('scrollHeight') * scrollDirection,
-      behavior: 'smooth',
+      left: scrollStep * scrollDirection,
+      behavior: 'instant',
     });
-    // Stop scrolling if we've reached the end horizontally
-    if (
-      chapterElement &&
-      chapterElement.scrollLeft + chapterElement.clientWidth >= chapterElement.scrollWidth - 2
-    ) {
-      setAppStateValue('autoScroll', false);
-      logScript('Finished auto scroll');
-    }
   } else {
-    window.scrollBy({
-      top: getSettingsValue('scrollHeight'),
-      left: 0,
-      behavior: 'smooth',
-    });
-    // Stop scrolling if we've reached the bottom of the page
-    if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight) {
+    const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight;
+    if (atBottom) {
       setAppStateValue('autoScroll', false);
       logScript('Finished auto scroll');
+      return;
     }
+    window.scrollBy({
+      top: scrollStep,
+      left: 0,
+      behavior: 'instant',
+    });
   }
+
   if (getAppStateValue('autoScroll')) {
     requestAnimationFrame(scroll);
   }
@@ -85,10 +96,10 @@ export function manualScroll() {
 }
 
 /**
- * Initializes the auto-scroll feature by attaching a throttled event listener for the `wheel` event.
+ * Initializes the auto-scroll feature by attaching a passive throttled event listener for the `wheel` event.
  */
 function autoscroll() {
-  window.addEventListener('wheel', _.throttle(manualScroll, 500));
+  window.addEventListener('wheel', _.throttle(manualScroll, 500), { passive: true });
 }
 
 export default autoscroll;

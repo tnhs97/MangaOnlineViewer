@@ -1,4 +1,3 @@
-import { blobToDataURL } from 'blob-util';
 import {
   type IManga,
   type IMangaImages,
@@ -12,11 +11,32 @@ import { applyZoom } from '../ui/events/zoom.ts';
 import { getElementAttribute } from '../utils/request.ts';
 import sequence from '../utils/sequence.ts';
 import { logScript, logScriptVerbose } from '../utils/tampermonkey.ts';
-import { waitForFunc } from '../utils/waitFor.ts';
-import { appState, changeImage, getAppStateValue, getSettingsValue } from './settings.ts';
+import { isBase64ImageUrl, isObjectURL } from '../utils/urls.ts';
+import {
+  appState,
+  getAppStateValue,
+  getSettingsValue,
+  queueImageChange,
+  waitForManga,
+} from './settings.ts';
 import { WorkerPool } from './WorkerPool.ts';
 
 let pool: WorkerPool;
+const queuedPages = new Set<number>();
+const createdObjectUrls = new Set<string>();
+
+if (typeof window !== 'undefined') {
+  window.addEventListener(
+    'pagehide',
+    () => {
+      for (const url of createdObjectUrls) {
+        URL.revokeObjectURL(url);
+      }
+      createdObjectUrls.clear();
+    },
+    { once: true },
+  );
+}
 
 /**
  * Normalizes a URL by trimming whitespace and ensuring it starts with a protocol.
@@ -36,7 +56,8 @@ function normalizeUrl(url: string): string {
 }
 
 /**
- * Fetches an image, converts it to a data URL, and adds it to the application state.
+ * Fetches an image, creates a zero-copy Object URL (avoiding slow Base64 encoding), and adds it to the application state.
+ * Local `blob:` and `data:` URLs are attached immediately without redundant re-fetching.
  * @param {IMangaImages | IMangaPages} manga - The manga object with image loading configurations.
  * @param {number} index - The page number of the image.
  * @param {string} imageSrc - The source URL of the image.
@@ -44,9 +65,19 @@ function normalizeUrl(url: string): string {
 async function addImg(manga: IMangaImages | IMangaPages, index: number, imageSrc: string) {
   const image = getAppStateValue('images')?.[index];
   if (image?.status && image.status !== 'pending') return;
-  changeImage(index, () => ({ status: 'loading' }));
+  if (queuedPages.has(index)) return;
+  queuedPages.add(index);
+
+  const normalizedSrc = normalizeUrl(imageSrc);
+  if (isObjectURL(normalizedSrc) || isBase64ImageUrl(normalizedSrc)) {
+    queueImageChange(index, () => ({ src: normalizedSrc, status: 'loaded' }));
+    if (manga.pages === index) removeURLBookmark();
+    return;
+  }
+
+  queueImageChange(index, () => ({ status: 'loading' }));
   pool.add(async () => {
-    let src = normalizeUrl(imageSrc);
+    let src = normalizedSrc;
     let blob: Blob | undefined;
     try {
       const response = await fetch(src, (manga as IMangaImages).fetchOptions);
@@ -54,7 +85,8 @@ async function addImg(manga: IMangaImages | IMangaPages, index: number, imageSrc
         const contentType = response.headers.get('content-type');
         if (contentType?.startsWith('image/')) {
           blob = await response.blob();
-          src = await blobToDataURL(blob);
+          src = URL.createObjectURL(blob);
+          createdObjectUrls.add(src);
         } else {
           logScript('Fetched content is not an image', contentType);
         }
@@ -65,8 +97,8 @@ async function addImg(manga: IMangaImages | IMangaPages, index: number, imageSrc
       logScript('Failed to fetch image', e);
     }
     // Final status update: if src is still the original URL, the <img> tag will try it.
-    // If it's a data URL, it's already pre-fetched.
-    changeImage(index, () => ({ src, blob, status: 'loaded' }));
+    // If it's an object URL, it's already pre-fetched with zero Base64 overhead.
+    queueImageChange(index, () => ({ src, blob, status: 'loaded' }));
     logScriptVerbose('Loaded Image:', index, 'Source:', src);
   });
   if (manga.pages === index) removeURLBookmark();
@@ -81,19 +113,24 @@ async function addImg(manga: IMangaImages | IMangaPages, index: number, imageSrc
 async function addPage(manga: IMangaPages, index: number, pageUrl: string) {
   const image = getAppStateValue('images')?.[index];
   if (image?.status && image.status !== 'pending') return;
-  changeImage(index, () => ({ status: 'loading' }));
+  if (queuedPages.has(index)) return;
+  queuedPages.add(index);
+  queueImageChange(index, () => ({ status: 'loading' }));
   pool.add(async () => {
     try {
       const imageSrc = await getElementAttribute(pageUrl, manga.img, manga.lazyAttr ?? 'src');
       if (imageSrc) {
-        changeImage(index, () => ({ status: 'pending' }));
+        queuedPages.delete(index);
+        queueImageChange(index, () => ({ status: 'pending' }));
         await addImg(manga, index, imageSrc);
       } else {
-        changeImage(index, () => ({ status: 'error' }));
+        queuedPages.delete(index);
+        queueImageChange(index, () => ({ status: 'error' }));
       }
     } catch (e) {
       logScript('Failed to get page attribute', e);
-      changeImage(index, () => ({ status: 'error' }));
+      queuedPages.delete(index);
+      queueImageChange(index, () => ({ status: 'error' }));
     }
   });
 }
@@ -104,15 +141,14 @@ async function addPage(manga: IMangaPages, index: number, pageUrl: string) {
  * @param {IMangaPages} manga - The manga object with a list of page URLs.
  */
 function loadMangaPages(begin: number, manga: IMangaPages) {
-  sequence(manga.pages, begin)
-    .filter(
-      (_index, position) =>
-        !(manga.lazy ?? getSettingsValue('lazyLoadImages')) ||
-        position <= getSettingsValue('lazyStart'),
-    )
-    .forEach(index => {
-      addPage(manga, index, manga.listPages[index - 1]);
-    });
+  const isLazy = manga.lazy ?? getSettingsValue('lazyLoadImages');
+  const lazyStart = getSettingsValue('lazyStart');
+  const pages = sequence(manga.pages, begin);
+  const limit = isLazy ? Math.min(pages.length, lazyStart + 1) : pages.length;
+  for (let i = 0; i < limit; i++) {
+    const index = pages[i];
+    addPage(manga, index, manga.listPages[index - 1]);
+  }
 }
 
 /**
@@ -121,15 +157,14 @@ function loadMangaPages(begin: number, manga: IMangaPages) {
  * @param {IMangaImages} manga - The manga object with a list of image URLs.
  */
 function loadMangaImages(begin: number, manga: IMangaImages) {
-  sequence(manga.pages, begin)
-    .filter(
-      (_index, position) =>
-        !(manga.lazy ?? getSettingsValue('lazyLoadImages')) ||
-        position <= getSettingsValue('lazyStart'),
-    )
-    .forEach(index => {
-      addImg(manga, index, manga.listImages[index - 1]);
-    });
+  const isLazy = manga.lazy ?? getSettingsValue('lazyLoadImages');
+  const lazyStart = getSettingsValue('lazyStart');
+  const pages = sequence(manga.pages, begin);
+  const limit = isLazy ? Math.min(pages.length, lazyStart + 1) : pages.length;
+  for (let i = 0; i < limit; i++) {
+    const index = pages[i];
+    addImg(manga, index, manga.listImages[index - 1]);
+  }
 }
 
 /**
@@ -139,8 +174,8 @@ function loadMangaImages(begin: number, manga: IMangaImages) {
  * @returns {Promise<void>}
  */
 export default async function loadImages() {
-  await waitForFunc(() => getAppStateValue('manga') !== undefined);
-  const manga = getAppStateValue('manga') as IManga;
+  const manga: IManga = await waitForManga();
+  queuedPages.clear();
   const begin = manga.begin ?? 1;
   const startPage = Math.max(begin, Math.min(manga.pages, manga.startPage ?? begin));
   pool = new WorkerPool(getSettingsValue('loadSpeed'), manga.timer);
@@ -183,12 +218,16 @@ export default async function loadImages() {
   appState.listen((value, oldValue, changedKey) => {
     if (changedKey === 'currentPage' && value.currentPage >= begin) {
       const from =
-        value.currentPage < oldValue.currentPage
+        value.currentPage < (oldValue?.currentPage ?? 0)
           ? Math.max(begin, value.currentPage - 2)
           : value.currentPage;
       const to = Math.min(value.currentPage + 5, manga.pages + 1);
       for (let i = from; i < to; i++) {
-        if (value.images?.[i]?.src !== undefined || value.images?.[i]?.status === 'loading') {
+        if (
+          queuedPages.has(i) ||
+          value.images?.[i]?.src !== undefined ||
+          value.images?.[i]?.status === 'loading'
+        ) {
           continue;
         }
         if (isImagesManga(manga)) {

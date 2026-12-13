@@ -167,8 +167,11 @@ export function gradientByMantine(baseColor: Color): string[] {
   return palette;
 }
 
+const gradientCache = new Map<string, string[]>();
+
 /**
  * Generates an 11-shade color gradient from a single base color using different algorithms.
+ * Results are memoized to avoid redundant OKLCH/HSL color-space math on repeated renders.
  * @param {string} baseHexColor - The base color in hexadecimal format (e.g., "#123456").
  * @param {string} [mode='base'] - The gradient generation algorithm: 'base', 'saturation', or 'lightness'.
  * @returns {string[] | null} An array of 11 hex color strings, or `null` if the base color is invalid.
@@ -177,6 +180,10 @@ export function generateColorGradient(
   baseHexColor: string,
   mode: 'saturation' | 'lightness' | 'mantine' | 'chakra' | 'steps' = 'steps',
 ): string[] {
+  const cacheKey = `${mode}:${baseHexColor}`;
+  const cached = gradientCache.get(cacheKey);
+  if (cached) return cached;
+
   let baseColor: Color;
   try {
     baseColor = Color.get(baseHexColor);
@@ -184,16 +191,28 @@ export function generateColorGradient(
     baseColor = Color.get(sample.navy);
   }
 
+  let result: string[];
   switch (mode) {
     case 'saturation':
-      return gradientBySaturation(baseColor);
+      result = gradientBySaturation(baseColor);
+      break;
     case 'lightness':
-      return gradientByLightness(baseColor);
+      result = gradientByLightness(baseColor);
+      break;
     case 'mantine':
-      return gradientByMantine(baseColor);
+      result = gradientByMantine(baseColor);
+      break;
     case 'chakra':
-      return gradientByChakra(baseColor);
+      result = gradientByChakra(baseColor);
+      break;
     default:
-      return gradientBySteps(baseColor);
+      result = gradientBySteps(baseColor);
+      break;
   }
+
+  if (gradientCache.size >= 64) {
+    gradientCache.clear();
+  }
+  gradientCache.set(cacheKey, result);
+  return result;
 }

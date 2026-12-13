@@ -38,6 +38,7 @@ export function waitForElm(selector: string, target = document.body): Promise<El
  * @returns {Promise<boolean>} A promise that resolves to `true` when the function returns a truthy value.
  */
 export function waitForFunc(fn: () => boolean, timer: number = 250): Promise<boolean> {
+  if (fn()) return Promise.resolve(true);
   return new Promise(resolve => {
     const intervalId = setInterval(() => {
       if (fn()) {
@@ -170,9 +171,14 @@ export async function waitWithTimer<T>(promise: Promise<T>, timer: number = 1000
  * @returns {Promise<T>} A promise that resolves with the result of the input promise, or rejects if it times out.
  */
 export async function waitWithTimeout<T>(promise: Promise<T>, timeout: number = 5000): Promise<T> {
+  let timerId: ReturnType<typeof setTimeout> | undefined;
   const timeoutPromise = new Promise<never>((_, reject) => {
-    setTimeout(() => reject(new Error(`Timeout after ${timeout} ms`)), timeout);
+    timerId = setTimeout(() => reject(new Error(`Timeout after ${timeout} ms`)), timeout);
   });
 
-  return Promise.race([promise, timeoutPromise]);
+  try {
+    return await Promise.race([promise, timeoutPromise]);
+  } finally {
+    if (timerId !== undefined) clearTimeout(timerId);
+  }
 }

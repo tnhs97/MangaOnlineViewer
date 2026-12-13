@@ -18,6 +18,10 @@
     position: relative;
   }
 
+  .MangaPage.deferred {
+    contain-intrinsic-size: auto 600px auto 80vh;
+  }
+
   .MangaPage.DoublePage {
     grid-column: span 2;
   }

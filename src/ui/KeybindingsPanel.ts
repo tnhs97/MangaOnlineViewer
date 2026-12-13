@@ -6,11 +6,11 @@ import { join } from 'lit-html/directives/join.js';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
 import _ from 'lodash';
 import {
-  appState,
   getAppStateValue,
   getLocaleString,
   getSettingsValue,
   locale,
+  panelAppState,
   settings,
 } from '../core/settings.ts';
 import { buttonPanelsClose, editKeybindings, saveKeybindings } from './events/panels.ts';
@@ -30,7 +30,7 @@ declare global {
  * Its visibility is controlled by the `panel` property in the application state.
  */
 @customElement('keybindings-panel')
-@useStores(settings, locale, appState)
+@useStores(settings, locale, panelAppState)
 export default class KeybindingsPanel extends LitElement {
   static readonly styles = [unsafeCSS(styles), unsafeCSS(keycss)];
 
@@ -87,56 +87,61 @@ export default class KeybindingsPanel extends LitElement {
   }
 
   render() {
+    const panel = getAppStateValue('panel');
+    const isOpen = panel.startsWith('keybindings');
+    const isEditor = panel === 'keybindingsEditor';
     return html`
       <mov-drawer
         id="KeybindingsPanel"
-        ?open=${getAppStateValue('panel').startsWith('keybindings')}
+        ?open=${isOpen}
         placement="end"
         @close=${buttonPanelsClose}
       >
         <h2 slot="label">${getLocaleString('KEYBINDINGS')}</h2>
-        <div
-          class="controls"
-          slot="header-actions"
-        >
-          ${
-            getAppStateValue('panel') === 'keybindingsEditor'
-              ? html` <mov-button
-                id="SaveKeybindings"
-                type="button"
-                title="${getLocaleString('SAVE_KEYBINDS')}"
-                @click=${() => saveKeybindings(this.keybindsRefs)}
+        ${
+          isOpen
+            ? html`
+              <div
+                class="controls"
+                slot="header-actions"
               >
-                <mov-icon
-                  name="IconDeviceFloppy"
-                  size="16px"
-                  slot="start"
-                ></mov-icon>
-                ${getLocaleString('BUTTON_SAVE')}
-              </mov-button>`
-              : html` <mov-button
-                id="EditKeybindings"
-                type="button"
-                title="${getLocaleString('EDIT_KEYBINDS')}"
-                @click=${editKeybindings}
-              >
-                <mov-icon
-                  name="IconPencil"
-                  size="16px"
-                  slot="start"
-                ></mov-icon>
-                ${getLocaleString('BUTTON_EDIT')}
-              </mov-button>`
-          }
-        </div>
-        <div id="KeybindingsList">
-          ${
-            getAppStateValue('panel') === 'keybindingsEditor'
-              ? this.keybindEditor()
-              : this.keybindList()
-          }
-        </div>
-        <div id="HotKeysRules">${unsafeHTML(getLocaleString('KEYBIND_RULES'))}</div>
+                ${
+                  isEditor
+                    ? html` <mov-button
+                      id="SaveKeybindings"
+                      type="button"
+                      title="${getLocaleString('SAVE_KEYBINDS')}"
+                      @click=${() => saveKeybindings(this.keybindsRefs)}
+                    >
+                      <mov-icon
+                        name="IconDeviceFloppy"
+                        size="16px"
+                        slot="start"
+                      ></mov-icon>
+                      ${getLocaleString('BUTTON_SAVE')}
+                    </mov-button>`
+                    : html` <mov-button
+                      id="EditKeybindings"
+                      type="button"
+                      title="${getLocaleString('EDIT_KEYBINDS')}"
+                      @click=${editKeybindings}
+                    >
+                      <mov-icon
+                        name="IconPencil"
+                        size="16px"
+                        slot="start"
+                      ></mov-icon>
+                      ${getLocaleString('BUTTON_EDIT')}
+                    </mov-button>`
+                }
+              </div>
+              <div id="KeybindingsList">
+                ${isEditor ? this.keybindEditor() : this.keybindList()}
+              </div>
+              <div id="HotKeysRules">${unsafeHTML(getLocaleString('KEYBIND_RULES'))}</div>
+            `
+            : nothing
+        }
       </mov-drawer>
     `;
   }

@@ -1,13 +1,13 @@
 import { useStores } from '@nanostores/lit';
-import { html, LitElement, unsafeCSS } from 'lit';
+import { html, LitElement, nothing, unsafeCSS } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import {
-  appState,
   getAppStateValue,
   getLocaleString,
   getSettingsValue,
   isBookmarked,
   locale,
+  panelAppState,
   settings,
 } from '../core/settings.ts';
 import { isEmpty } from '../utils/checks.ts';
@@ -28,7 +28,7 @@ declare global {
  * Its visibility is controlled by the `panel` property in the application state.
  */
 @customElement('bookmark-panel')
-@useStores(settings, locale, appState)
+@useStores(settings, locale, panelAppState)
 export default class BookmarkPanel extends LitElement {
   static readonly styles = [unsafeCSS(styles)];
 
@@ -96,10 +96,11 @@ export default class BookmarkPanel extends LitElement {
   }
 
   render() {
+    const isOpen = getAppStateValue('panel') === 'bookmarks';
     return html`
       <mov-dialog
         id="BookmarksPanel"
-        ?open=${getAppStateValue('panel') === 'bookmarks'}
+        ?open=${isOpen}
         light-dismiss
         @close=${buttonPanelsClose}
       >
@@ -116,7 +117,7 @@ export default class BookmarkPanel extends LitElement {
         </mov-button>
         <h2 slot="header">${getLocaleString('BOOKMARKS')}</h2>
         <h2 slot="label">${getLocaleString('BOOKMARKS')}</h2>
-        <div id="BookmarksList">${this.listBookmarks()}</div>
+        <div id="BookmarksList">${isOpen ? this.listBookmarks() : nothing}</div>
       </mov-dialog>
     `;
   }

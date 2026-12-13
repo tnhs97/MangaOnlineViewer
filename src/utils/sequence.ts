@@ -9,10 +9,14 @@
  * sequence(3)    // returns [1, 2, 3]
  */
 function sequence(repeat: number, begin = 1): number[] {
-  return Array(repeat)
-    .fill(0)
-    .map((_, i) => i + 1)
-    .filter(i => i >= begin);
+  const start = Math.max(1, begin);
+  const length = repeat - start + 1;
+  if (length <= 0) return [];
+  const result = new Array<number>(length);
+  for (let i = 0; i < length; i++) {
+    result[i] = start + i;
+  }
+  return result;
 }
 
 export default sequence;

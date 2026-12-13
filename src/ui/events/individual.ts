@@ -1,16 +1,31 @@
-import _ from 'lodash';
 import NProgress from 'nprogress';
 import {
   changeImage,
   getAppStateValue,
+  getPageRef,
   getSettingsValue,
+  queueImageChange,
   setAppStateValue,
 } from '../../core/settings.ts';
+import type { IManga } from '../../types/index.ts';
 import { isEmpty } from '../../utils/checks.ts';
 import { logScript } from '../../utils/tampermonkey.ts';
 import { isBase64ImageUrl, isObjectURL } from '../../utils/urls.ts';
 import { buttonStartDownload } from './globals.ts';
 import { calculatePageZoom } from './zoom.ts';
+
+NProgress.configure({ showSpinner: false });
+
+const loadedPagesByManga = new WeakMap<IManga, Set<number>>();
+
+function getLoadedPagesSet(manga: IManga): Set<number> {
+  let set = loadedPagesByManga.get(manga);
+  if (!set) {
+    set = new Set<number>();
+    loadedPagesByManga.set(manga, set);
+  }
+  return set;
+}
 
 /**
  * Appends a cache-busting query parameter to a URL.
@@ -63,7 +78,7 @@ function reloadImage(index: number, img: HTMLImageElement) {
 export function buttonReloadPage(event: Event): void {
   const button = event.currentTarget as HTMLButtonElement;
   const index = parseInt(button.value, 10);
-  const img = getAppStateValue('images')?.[index]?.ref?.value;
+  const img = getAppStateValue('images')?.[index]?.ref?.value ?? getPageRef(index).value;
   if (img) {
     reloadImage(index, img);
   }
@@ -81,37 +96,40 @@ export function buttonHidePage(event: Event): void {
 
 /**
  * Event handler for when an image successfully loads.
- * It updates the application state with the image's dimensions, attempts to create a blob for downloading,
- * and updates the overall loading progress bar.
+ * Coalesces state updates via `queueImageChange` and tracks loaded progress in O(1)
+ * instead of scanning every page entry on each image load.
  * @param {Event} event - The load event from an `<img>` element.
  */
 export function imageLoaded(event: Event): void {
   const img = event.currentTarget as HTMLImageElement;
   const index = parseInt(img.id.replace('PageImg', ''), 10);
-  changeImage(index, _image => ({
-    ...calculatePageZoom({
-      naturalWidth: img.naturalWidth,
-      naturalHeight: img.naturalHeight,
-    }),
+  const naturalWidth = img.naturalWidth;
+  const naturalHeight = img.naturalHeight;
+  const zoomPatch = calculatePageZoom({ naturalWidth, naturalHeight });
+
+  queueImageChange(index, () => ({
+    ...zoomPatch,
     status: 'loaded',
-    doublePage: img.naturalWidth > img.naturalHeight,
+    doublePage: naturalWidth > naturalHeight,
   }));
 
   const manga = getAppStateValue('manga');
-  const images = getAppStateValue('images') || {};
-  const progressStart = manga?.startPage ?? manga?.begin ?? 1;
-  const loaded = _.keys(images).filter(key => {
-    const idx = parseInt(key, 10);
-    return idx >= progressStart && idx <= (manga?.pages ?? 1) && images[idx]?.status === 'loaded';
-  }).length;
-  const total = (manga?.pages ?? 1) - (progressStart - 1);
+  if (!manga) return;
+
+  const progressStart = manga.startPage ?? manga.begin ?? 1;
+  const totalPages = manga.pages ?? 1;
+  const loadedSet = getLoadedPagesSet(manga);
+  if (index >= progressStart && index <= totalPages) {
+    loadedSet.add(index);
+  }
+
+  const loaded = loadedSet.size;
+  const total = Math.max(1, totalPages - (progressStart - 1));
   const percentage = Math.floor((loaded / total) * 100);
-  document.title = `(${percentage}%) ${getAppStateValue('manga')?.title}`;
-  NProgress.configure({
-    showSpinner: false,
-  }).set(loaded / total);
+  document.title = `(${percentage}%) ${manga.title}`;
+  NProgress.set(loaded / total);
   logScript(`Progress: ${percentage}%`);
-  if (loaded === total) {
+  if (loaded >= total) {
     logScript('Images Loading Complete');
     setAppStateValue('download', 'available');
     if (getSettingsValue('downloadZip')) buttonStartDownload();

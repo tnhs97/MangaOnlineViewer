@@ -12,6 +12,10 @@
   flex: 0 1 auto;
 }
 
+.Gallery .MangaPage.deferred {
+  contain-intrinsic-size: auto 320px auto 450px;
+}
+
 .Gallery .MangaPage .PageContent .PageImg {
   min-width: unset;
 }

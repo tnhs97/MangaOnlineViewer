@@ -4,10 +4,10 @@ import { css, html, LitElement, nothing, unsafeCSS } from 'lit';
 import { customElement, property, query } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import {
-  appState,
   getAppStateValue,
   getLocaleString,
   getSettingsValue,
+  headerAppState,
   locale,
   settings,
 } from '../core/settings.ts';
@@ -31,7 +31,7 @@ import styles from './styles/header.css?inline';
 import media from './styles/media.css?inline';
 
 @customElement('reader-header')
-@useStores(settings, locale, appState)
+@useStores(settings, locale, headerAppState)
 export class Header extends LitElement {
   static readonly styles = [unsafeCSS(styles), unsafeCSS(media), unsafeCSS(keycss), css``];
 

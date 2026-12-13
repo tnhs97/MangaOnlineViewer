@@ -5,7 +5,7 @@ import { classMap } from 'lit/directives/class-map.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import loadImages from '../core/Image.ts';
 import {
-  appState,
+  appRenderState,
   getAppStateValue,
   getPageNavigation,
   getSettingsValue,
@@ -32,7 +32,7 @@ import { parsePageNumber } from '../utils/urls.ts';
  * navigation, and various dialog panels. It is also responsible for applying the selected theme.
  */
 @customElement('manga-online-viewer')
-@useStores(settings, locale, appState)
+@useStores(settings, locale, appRenderState)
 export default class App extends LitElement {
   static readonly styles = [css``, unsafeCSS(cssStyles)];
 
