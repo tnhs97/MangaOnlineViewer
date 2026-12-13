@@ -24,6 +24,7 @@ import { WorkerPool } from './WorkerPool.ts';
 let pool: WorkerPool;
 const queuedPages = new Set<number>();
 const createdObjectUrls = new Set<string>();
+const initializedManga = new WeakSet<IManga>();
 
 if (typeof window !== 'undefined') {
   window.addEventListener(
@@ -175,6 +176,9 @@ function loadMangaImages(begin: number, manga: IMangaImages) {
  */
 export default async function loadImages() {
   const manga: IManga = await waitForManga();
+  // Guard against duplicate initialization when cleanUpElement clones <manga-online-viewer>
+  if (initializedManga.has(manga)) return;
+  initializedManga.add(manga);
   queuedPages.clear();
   const begin = manga.begin ?? 1;
   const startPage = Math.max(begin, Math.min(manga.pages, manga.startPage ?? begin));

@@ -6,7 +6,7 @@
 // @supportURL    https://github.com/tnhs97/MangaOnlineViewer/issues
 // @namespace     https://github.com/TagoDR
 // @description   Shows all pages at once in online view for these sites: AkumaMoe, BestPornComix, DoujinMoeNM, Dragon Translation, 8Muses.com, 8Muses.io, ExHentai, e-Hentai, FSIComics, FreeAdultComix, GNTAI.net, HDoujin, Hentai2Read, HentaiEra, HentaiForce, HentaiFox, HentaiHand, nHentai.com, HentaIHere, HentaiNexus, HenTalk, Hitomi, Imhentai, KingComix, Chochox, Comics18, Luscious, MultPorn, MyHentaiGallery, nHentai.net, nHentai.to, nHentai.xxx, 9Hentai, PornComicsHD, Pururin, SchaleNetwork, Simply-Hentai, TMOHentai, 3Hentai, HentaiVox, Tsumino, vermangasporno, vercomicsporno, wnacg, XlecxOne, xyzcomics, Yabai, Madara WordPress Plugin, AllPornComic, Manytoon, Manga District
-// @version       2026.12.13.build-1414
+// @version       2026.12.13.build-1533
 // @license       MIT
 // @icon          https://cdn-icons-png.flaticon.com/32/9824/9824312.png
 // @run-at        document-end
@@ -10307,6 +10307,11 @@
 	}
 	//#endregion
 	//#region src/ui/events/navigation.ts
+	function getLiveChapterContainer() {
+		const refEl = getAppStateValue("chapter").value;
+		if (refEl?.isConnected) return refEl;
+		return document.querySelector("manga-online-viewer")?.shadowRoot?.querySelector("#Chapter") ?? null;
+	}
 	/**
 	* Scrolls the view to a specific element.
 	* The scrolling behavior adapts based on the current view mode:
@@ -10317,7 +10322,7 @@
 	function scrollToElement(ele) {
 		if (!ele) return;
 		if (getSettingsValue("viewMode").startsWith("Fluid")) {
-			const container = getAppStateValue("chapter").value;
+			const container = getLiveChapterContainer();
 			if (container) {
 				const rect = ele.getBoundingClientRect();
 				const containerRect = container.getBoundingClientRect();
@@ -10339,8 +10344,16 @@
 	var clearScrollTimer;
 	function getLivePageElement(page) {
 		const refEle = getAppStateValue("images")?.[page]?.ref?.value ?? getPageRef(page).value;
-		if (refEle?.isConnected) return refEle;
-		return document.querySelector("manga-online-viewer")?.shadowRoot?.querySelector(`#PageImg${page}`) ?? null;
+		if (refEle?.isConnected) {
+			if (refEle.getBoundingClientRect().height > 0) return refEle;
+			const container = refEle.closest(".MangaPage");
+			if (container?.isConnected) return container;
+			return refEle;
+		}
+		const shadow = document.querySelector("manga-online-viewer")?.shadowRoot;
+		const img = shadow?.querySelector(`#PageImg${page}`) ?? null;
+		if (img?.isConnected && img.getBoundingClientRect().height > 0) return img;
+		return shadow?.querySelector(`#Page${page}`) ?? img;
 	}
 	function scrollToPageElement(page, attempts = 12) {
 		if (page <= 0) window.scrollTo(0, 0);
@@ -10354,6 +10367,57 @@
 		}
 		clearTimeout(clearScrollTimer);
 		clearScrollTimer = setTimeout(() => setAppStateValue("scrollToPage", void 0), 250);
+	}
+	/**
+	* Restores the initial scroll position for a URL-fragment/startPage load (e.g., `#9`),
+	* guarding against browser native scroll restoration or late host-page `load` resets
+	* while immediately yielding if the user manually scrolls or interacts.
+	*/
+	function restoreStartPage(page) {
+		if (page <= 1) return;
+		try {
+			if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
+		} catch {}
+		let userInteracted = false;
+		const interactionEvents = [
+			"wheel",
+			"touchstart",
+			"pointerdown",
+			"keydown"
+		];
+		const markInteracted = () => {
+			userInteracted = true;
+			cleanupListeners();
+		};
+		const cleanupListeners = () => {
+			for (const evt of interactionEvents) window.removeEventListener(evt, markInteracted);
+		};
+		for (const evt of interactionEvents) window.addEventListener(evt, markInteracted, {
+			passive: true,
+			once: true
+		});
+		const ensureAligned = () => {
+			if (userInteracted) return;
+			const ele = getLivePageElement(page);
+			if (!ele) {
+				scrollToPageElement(page);
+				return;
+			}
+			const isHorizontal = getSettingsValue("viewMode").startsWith("Fluid");
+			const rect = ele.getBoundingClientRect();
+			if (isHorizontal ? rect.right <= 0 || rect.left >= window.innerWidth : Math.abs(rect.top) > window.innerHeight * .5) {
+				setAppStateValue("scrollToPage", page);
+				scrollToPageElement(page);
+			}
+		};
+		scrollToPageElement(page);
+		if (document.readyState !== "complete") window.addEventListener("load", () => {
+			requestAnimationFrame(ensureAligned);
+		}, { once: true });
+		setTimeout(() => {
+			ensureAligned();
+			cleanupListeners();
+		}, 350);
 	}
 	/**
 	* Listens for changes to the `scrollToPage` app state value.
@@ -12575,6 +12639,7 @@
 	var pool;
 	var queuedPages = /* @__PURE__ */ new Set();
 	var createdObjectUrls = /* @__PURE__ */ new Set();
+	var initializedManga = /* @__PURE__ */ new WeakSet();
 	if (typeof window !== "undefined") window.addEventListener("pagehide", () => {
 		for (const url of createdObjectUrls) URL.revokeObjectURL(url);
 		createdObjectUrls.clear();
@@ -12707,6 +12772,8 @@
 	*/
 	async function loadImages() {
 		const manga = await waitForManga();
+		if (initializedManga.has(manga)) return;
+		initializedManga.add(manga);
 		queuedPages.clear();
 		const begin = manga.begin ?? 1;
 		const startPage = Math.max(begin, Math.min(manga.pages, manga.startPage ?? begin));
@@ -12918,6 +12985,7 @@
 		setAppStateValue("device", getEffectiveDevice());
 		applyZoom();
 	}, 200);
+	var eventsInitialized = false;
 	/**
 	* Initializes all global event listeners for the application.
 	* This function sets up headroom for the header, keyboard shortcuts,
@@ -12925,6 +12993,8 @@
 	*/
 	async function events() {
 		await waitForManga();
+		if (eventsInitialized) return;
+		eventsInitialized = true;
 		keybindings();
 		window.addEventListener("resize", updateOnResize, { passive: true });
 		window.addEventListener("orientationchange", updateOnResize, { passive: true });
@@ -13715,6 +13785,9 @@
 				const sitePage = begin === void 0 ? parsePageNumber(this.manga.getStartPage?.() ?? this.manga.startPage, effectiveEnd) : void 0;
 				const startPage = sitePage && sitePage >= effectiveBegin && sitePage <= effectiveEnd ? sitePage : effectiveBegin;
 				if (startPage > effectiveBegin) {
+					try {
+						if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
+					} catch {}
 					setAppStateValue("currentPage", startPage);
 					setAppStateValue("scrollToPage", startPage);
 				} else window.scrollTo(0, 0);
@@ -13727,7 +13800,7 @@
 				if (startPage > effectiveBegin) {
 					await (document.querySelector("manga-online-viewer") ?? this).updateComplete;
 					requestAnimationFrame(() => {
-						scrollToPageElement(startPage);
+						restoreStartPage(startPage);
 					});
 				}
 			}

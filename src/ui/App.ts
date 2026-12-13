@@ -15,7 +15,7 @@ import {
   setAppStateValue,
   settings,
 } from '../core/settings.ts';
-import { scrollToPageElement } from './events/navigation.ts';
+import { restoreStartPage } from './events/navigation.ts';
 import events from './events.ts';
 import Reader from './Reader.ts';
 import cssStyles from './styles/index.ts';
@@ -66,6 +66,13 @@ export default class App extends LitElement {
           ? sitePage
           : effectiveBegin;
       if (startPage > effectiveBegin) {
+        try {
+          if ('scrollRestoration' in window.history) {
+            window.history.scrollRestoration = 'manual';
+          }
+        } catch {
+          // Ignore restricted history contexts
+        }
         setAppStateValue('currentPage', startPage);
         setAppStateValue('scrollToPage', startPage);
       } else {
@@ -81,7 +88,7 @@ export default class App extends LitElement {
         const liveViewer = document.querySelector<App>('manga-online-viewer') ?? this;
         await liveViewer.updateComplete;
         requestAnimationFrame(() => {
-          scrollToPageElement(startPage);
+          restoreStartPage(startPage);
         });
       }
     }

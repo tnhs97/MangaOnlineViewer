@@ -14,6 +14,8 @@ export const updateOnResize = _.debounce(() => {
   applyZoom();
 }, 200);
 
+let eventsInitialized = false;
+
 /**
  * Initializes all global event listeners for the application.
  * This function sets up headroom for the header, keyboard shortcuts,
@@ -21,6 +23,9 @@ export const updateOnResize = _.debounce(() => {
  */
 async function events() {
   await waitForManga();
+  // Guard against duplicate global listeners when cleanUpElement clones <manga-online-viewer>
+  if (eventsInitialized) return;
+  eventsInitialized = true;
   keybindings();
   window.addEventListener('resize', updateOnResize, { passive: true });
   window.addEventListener('orientationchange', updateOnResize, { passive: true });
