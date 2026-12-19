@@ -48,9 +48,9 @@ Desktop.ini
 # Benchmarking
 benchmarks/graphs
 
-# Testing build
-/dist/Manga_OnlineViewer_Dev.meta.js
-/dist/Manga_OnlineViewer_Dev.user.js
+# Build outputs (published via GitHub Releases)
+/dist/*
+!/dist/Kenmei Auto Dark.user.js
 
 *storybook.log
 storybook-static
@@ -60,5 +60,4 @@ agnosticui/
 
 .gemini/
 gha-creds-*.json
-/dist/tsconfig.tsbuildinfo
 /qodana.yaml

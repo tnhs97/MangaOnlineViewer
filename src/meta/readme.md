@@ -22,15 +22,15 @@ Other Browsers with other add-ons may also work, but not officially supported.
 
 ## Installation
 
-#### [Main Reader](/dist/Manga_OnlineViewer.user.js?raw=1)
+#### [Main Reader](https://github.com/tnhs97/MangaOnlineViewer/releases/latest/download/Manga_OnlineViewer.user.js)
 
-#### [Adult Reader](/dist/Manga_OnlineViewer_Adult.user.js?raw=1)
+#### [Adult Reader](https://github.com/tnhs97/MangaOnlineViewer/releases/latest/download/Manga_OnlineViewer_Adult.user.js)
 
 > #### Alternative version without dependencies, everything bundled inside and minified
 >
-> [Main Reader Full](/dist/Manga_OnlineViewer.min.user.js?raw=1)
+> [Main Reader Full](https://github.com/tnhs97/MangaOnlineViewer/releases/latest/download/Manga_OnlineViewer.min.user.js)
 >
-> [Adult Reader Full](/dist/Manga_OnlineViewer_Adult.min.user.js?raw=1)
+> [Adult Reader Full](https://github.com/tnhs97/MangaOnlineViewer/releases/latest/download/Manga_OnlineViewer_Adult.min.user.js)
 
 #### Official Source: [GitHub](https://github.com/TagoDR/MangaOnlineViewer)
 
@@ -38,7 +38,7 @@ Other Browsers with other add-ons may also work, but not officially supported.
 
 Download the standalone HTML file from the link below. Open it in your browser to load local comic/manga files.
 
-[Download Local Standalone Reader](/dist/Manga_Local_Viewer.html?raw=1)
+[Download Local Standalone Reader](https://github.com/tnhs97/MangaOnlineViewer/releases/latest/download/Manga_Local_Viewer.html)
 
 ## Supported Manga Sites
 

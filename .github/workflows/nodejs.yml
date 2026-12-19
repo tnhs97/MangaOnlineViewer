@@ -1,17 +1,28 @@
-name: Build and commit
+name: Build and Release
 
 permissions:
   contents: read
 
 on:
   push:
-    branches: [ "master" ]
+    branches: ['master']
+    paths-ignore:
+      - 'readme.md'
+      - 'AGENTS.md'
+      - 'todo.md'
+      - '.editorconfig'
+      - '.gitattributes'
   pull_request:
-    branches: [ "master" ]
+    branches: ['master']
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  test:
-    if: github.ref != 'refs/heads/master'
+  verify:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
 
     steps:
@@ -19,11 +30,24 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: latest
+          cache: 'npm'
       - run: npm ci
       - run: npm run build:all
+      - name: Verify build artifacts
+        run: |
+          for file in \
+            dist/Manga_OnlineViewer.meta.js \
+            dist/Manga_OnlineViewer.user.js \
+            dist/Manga_OnlineViewer.min.user.js \
+            dist/Manga_OnlineViewer_Adult.meta.js \
+            dist/Manga_OnlineViewer_Adult.user.js \
+            dist/Manga_OnlineViewer_Adult.min.user.js \
+            dist/Manga_Local_Viewer.html; do
+            test -s "$file" || { echo "Missing or empty build artifact: $file"; exit 1; }
+          done
 
   release:
-    if: github.ref == 'refs/heads/master'
+    if: github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -33,23 +57,31 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: latest
+          cache: 'npm'
       - run: npm ci
-      - run: npm run build:all
 
-      - name: Check for significant changes
+      - name: Set build version
         run: |
-          git add .
-          # Use -I to ignore the @version line in userscripts and -w for whitespace/EOL
-          DIFF=$(git diff --cached --shortstat -I '^// @version' -w)
-          if [ -n "$DIFF" ]; then
-            echo "Significant changes detected: $DIFF"
-            echo "COMMIT=true" >> $GITHUB_ENV
-          else
-            echo "No significant changes (only version or whitespace)"
-          fi
+          VERSION=$(date -u +'%Y.%m.%d.build-%H%M%S')
+          echo "BUILD_VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "RELEASE_TAG=v$VERSION" >> "$GITHUB_ENV"
 
-      - name: Commit changes
-        if: env.COMMIT == 'true'
-        uses: stefanzweifel/git-auto-commit-action@v4
-        with:
-          commit_message: Apply changes to release
+      - name: Build all targets
+        run: npm run build:all
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$RELEASE_TAG" \
+            --target "$GITHUB_SHA" \
+            --title "Build $BUILD_VERSION" \
+            --generate-notes \
+            --latest \
+            dist/Manga_OnlineViewer.meta.js \
+            dist/Manga_OnlineViewer.user.js \
+            dist/Manga_OnlineViewer.min.user.js \
+            dist/Manga_OnlineViewer_Adult.meta.js \
+            dist/Manga_OnlineViewer_Adult.user.js \
+            dist/Manga_OnlineViewer_Adult.min.user.js \
+            dist/Manga_Local_Viewer.html

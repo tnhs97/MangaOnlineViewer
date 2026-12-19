@@ -12,21 +12,23 @@ export default {
   name: 'Manga OnlineViewer',
   author: 'Tago',
   updateURL:
-    'https://github.com/tnhs97/MangaOnlineViewer/raw/master/dist/Manga_OnlineViewer.meta.js',
+    'https://github.com/tnhs97/MangaOnlineViewer/releases/latest/download/Manga_OnlineViewer.meta.js',
   downloadURL:
-    'https://github.com/tnhs97/MangaOnlineViewer/raw/master/dist/Manga_OnlineViewer.user.js',
+    'https://github.com/tnhs97/MangaOnlineViewer/releases/latest/download/Manga_OnlineViewer.user.js',
   supportURL: 'https://github.com/tnhs97/MangaOnlineViewer/issues',
   namespace: 'https://github.com/TagoDR',
   description: `Shows all pages at once in online view for these sites: ${sites
     .flatMap(s => s.name)
     .map(s => s.trim())
     .join(', ')}`,
-  version: new Date()
-    .toISOString()
-    .slice(0, 16)
-    .replaceAll('-', '.')
-    .replace('T', '.build-')
-    .replace(':', ''),
+  version:
+    process.env.BUILD_VERSION ||
+    new Date()
+      .toISOString()
+      .slice(0, 16)
+      .replaceAll('-', '.')
+      .replace('T', '.build-')
+      .replace(':', ''),
   license: 'MIT',
   icon: 'https://cdn-icons-png.flaticon.com/32/2281/2281832.png', // https://www.freepik.com/icon/comic_2281832
   'run-at': 'document-end',
