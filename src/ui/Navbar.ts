@@ -77,6 +77,9 @@ export default class Navbar extends LitElement {
 
   private renderProgress(first: number, last: number, current: number) {
     const count = last - first + 1;
+    const currentIndex = Math.max(0, Math.min(count - 1, current - first));
+    const ratio = count > 1 ? currentIndex / (count - 1) : 0;
+    const segmentWidth = 100 / count;
     const preview = this.previewPage ?? current;
     const pageAt = (event: MouseEvent) => {
       const { left, width } = (event.currentTarget as HTMLElement).getBoundingClientRect();
@@ -86,7 +89,7 @@ export default class Navbar extends LitElement {
 
     return html`
       <div class="reading-progress" style="--pages: ${count}">
-        <span>${first}</span>
+        <span>${current}</span>
         <div
           class="progress-track"
           role="slider"
@@ -119,9 +122,22 @@ export default class Navbar extends LitElement {
             goToPage(Math.max(first, Math.min(last, target)));
           }}
         >
-          <div class="progress-fill" style="width: ${((current - first + 1) / count) * 100}%"></div>
-          <span class="progress-preview" aria-hidden="true"
-            style="left: ${((preview - first + 0.5) / count) * 100}%">${preview}</span>
+          <div class="progress-bar">
+            <div
+              class="progress-fill"
+              style="width: ${((currentIndex + 1) / count) * 100}%"
+            ></div>
+            <div class="progress-ticks" aria-hidden="true"></div>
+            <div
+              class="progress-current"
+              style="width: max(var(--slider-height), ${segmentWidth}%); left: calc(${ratio} * (100% - max(var(--slider-height), ${segmentWidth}%)))"
+            ></div>
+          </div>
+          <span
+            class="progress-preview"
+            aria-hidden="true"
+            style="left: ${((preview - first + 0.5) / count) * 100}%"
+          >${preview}</span>
         </div>
         <span>${last}</span>
       </div>
