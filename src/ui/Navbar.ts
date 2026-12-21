@@ -35,9 +35,6 @@ export default class Navbar extends LitElement {
   mode: NavbarMode = 'bottom';
 
   @property({ type: Boolean })
-  showSlider = false;
-
-  @property({ type: Boolean })
   showEdgeArrows = false;
 
   @property({ type: Boolean })
@@ -48,6 +45,9 @@ export default class Navbar extends LitElement {
 
   @state()
   private pageInputValue: string | null = null;
+
+  @state()
+  private previewPage?: number;
 
   @query('#PageNumber')
   private pageInput?: HTMLInputElement;
@@ -134,8 +134,57 @@ export default class Navbar extends LitElement {
     this.pageInput?.blur();
   }
 
-  private changePageFromSlider(event: Event) {
-    goToPage((event.currentTarget as HTMLInputElement).valueAsNumber);
+  private renderProgress(first: number, last: number, current: number) {
+    const count = last - first + 1;
+    const preview = this.previewPage ?? current;
+    const pageAt = (event: MouseEvent) => {
+      const { left, width } = (event.currentTarget as HTMLElement).getBoundingClientRect();
+      const index = Math.floor(((event.clientX - left) / width) * count);
+      return Math.max(first, Math.min(last, first + index));
+    };
+
+    return html`
+      <div class="reading-progress" style="--pages: ${count}">
+        <span>${first}</span>
+        <div
+          class="progress-track"
+          role="slider"
+          tabindex="0"
+          aria-label=${getLocaleString('PAGE_SLIDER')}
+          aria-valuemin=${first}
+          aria-valuemax=${last}
+          aria-valuenow=${current}
+          @pointermove=${(event: PointerEvent) => {
+            this.previewPage = pageAt(event);
+          }}
+          @pointerleave=${() => {
+            this.previewPage = undefined;
+          }}
+          @click=${(event: MouseEvent) => goToPage(pageAt(event))}
+          @keydown=${(event: KeyboardEvent) => {
+            const targets: Record<string, number> = {
+              ArrowLeft: current - 1,
+              ArrowDown: current - 1,
+              ArrowRight: current + 1,
+              ArrowUp: current + 1,
+              Home: first,
+              End: last,
+            };
+            const target = targets[event.key];
+            if (target === undefined) return;
+            event.preventDefault();
+            event.stopPropagation();
+            this.previewPage = undefined;
+            goToPage(Math.max(first, Math.min(last, target)));
+          }}
+        >
+          <div class="progress-fill" style="width: ${((current - first + 1) / count) * 100}%"></div>
+          <span class="progress-preview" aria-hidden="true"
+            style="left: ${((preview - first + 0.5) / count) * 100}%">${preview}</span>
+        </div>
+        <span>${last}</span>
+      </div>
+    `;
   }
 
   private renderThumbnails(first: number, last: number, current: number) {
@@ -204,7 +253,6 @@ export default class Navbar extends LitElement {
     const jump = getLocaleString('GO_TO_PAGE');
     const shortcut = getSettingsValue('keybinds').GO_TO_PAGE?.join(' / ');
     const thumbnailLabel = getLocaleString('THUMBNAILS');
-    const progress = ((current - first + 1) / (last - first + 1)) * 100;
 
     return html`
       <nav aria-label=${getLocaleString('READER_NAVIGATION')}>
@@ -244,22 +292,6 @@ export default class Navbar extends LitElement {
               />
               <span>/ ${last}</span>
             </label>
-            ${
-              this.showSlider
-                ? html`
-              <input
-                class="page-slider"
-                type="range"
-                min=${first}
-                max=${last}
-                .value=${String(current)}
-                ?disabled=${first === last}
-                aria-label=${getLocaleString('PAGE_SLIDER')}
-                @change=${this.changePageFromSlider}
-              />
-            `
-                : nothing
-            }
             <button class="step" type="button" ?disabled=${current >= last}
               aria-label=${next} title=${next} @click=${() => goToPage(current + 1)}>
               ${IconChevronRight}
@@ -284,19 +316,7 @@ export default class Navbar extends LitElement {
           </form>
           ${thumbnailsVisible && this.mode === 'bottom' ? this.renderThumbnails(first, last, current) : nothing}
         </div>
-        <div
-          class="reading-progress"
-          role="progressbar"
-          aria-label="Reading progress"
-          aria-valuemin=${first}
-          aria-valuemax=${last}
-          aria-valuenow=${current}
-        >
-          <div
-            class="reading-progress-fill"
-            style="transform: scaleX(${progress / 100})"
-          ></div>
-        </div>
+        ${this.renderProgress(first, last, current)}
       </nav>
     `;
   }

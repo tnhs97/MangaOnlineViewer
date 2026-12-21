@@ -8,7 +8,7 @@ import {
 import { changeNavbarType } from './events/options.ts';
 
 export default function SettingsPanelNavigation() {
-  const { pageSlider, screenEdgeArrows } = getPageNavigation();
+  const { screenEdgeArrows } = getPageNavigation();
   return html`
     <div class="ControlLabel">
       ${getLocaleString('THUMBNAILS')}
@@ -38,15 +38,6 @@ export default function SettingsPanelNavigation() {
           icon="x"
         ></segmented-control-option>
       </segmented-control>
-    </div>
-    <div class="ControlLabel">
-      ${getLocaleString('PAGE_SLIDER')}
-      <mov-switch
-        name="pageSlider"
-        ?checked=${pageSlider}
-        @change=${(event: CustomEvent<{ checked: boolean }>) =>
-          savePageNavigation(event.detail.checked, getPageNavigation().screenEdgeArrows)}
-      ></mov-switch>
     </div>
     <div class="ControlLabel">
       ${getLocaleString('SCREEN_EDGE_ARROWS')}

@@ -62,7 +62,6 @@ const meta: Meta = {
       options: ['bottom', 'left', 'right'],
       description: 'The position and layout of the navbar.',
     },
-    showSlider: { control: 'boolean' },
     showEdgeArrows: { control: 'boolean' },
     thumbnailsOpen: {
       control: 'boolean',
@@ -71,7 +70,7 @@ const meta: Meta = {
   },
   render: args => {
     // Set up the mock manga data in the store
-    setAppStateValue('manga', mockManga);
+    setAppStateValue('manga', { ...mockManga, pages: mockManga.listImages.length });
     setAppStateValue('currentPage', 1);
     const images: Record<number, Page> = _.fromPairs(
       mockManga.listImages.map((img, index) => [index + 1, { src: img, status: 'loaded' }]),
@@ -92,7 +91,6 @@ const meta: Meta = {
         <navbar-thumbnails
           .mode=${args.mode}
           .thumbnailsOpen=${args.thumbnailsOpen}
-          .showSlider=${args.showSlider}
           .showEdgeArrows=${args.showEdgeArrows}
         ></navbar-thumbnails>
         ${args.mode !== 'right' ? html`<div style="${contentStyle}">Mock Content Area</div>` : ''}
@@ -111,7 +109,6 @@ export default meta;
 type Story = StoryObj<{
   mode: NavbarMode;
   thumbnailsOpen?: boolean;
-  showSlider?: boolean;
   showEdgeArrows?: boolean;
 }>;
 
@@ -119,7 +116,6 @@ export const Bottom: Story = {
   args: {
     mode: 'bottom',
     thumbnailsOpen: false,
-    showSlider: true,
   },
 };
 
@@ -135,7 +131,6 @@ export const Left: Story = {
   args: {
     mode: 'left',
     thumbnailsOpen: true,
-    showSlider: true,
     showEdgeArrows: true,
   },
 };
@@ -144,7 +139,6 @@ export const Right: Story = {
   args: {
     mode: 'right',
     thumbnailsOpen: true,
-    showSlider: true,
     showEdgeArrows: true,
   },
 };
