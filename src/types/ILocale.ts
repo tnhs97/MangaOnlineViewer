@@ -43,6 +43,7 @@ export type ILocale = {
   SHOW_THUMBNAILS: string;
   HIDE_CONTROLS: string;
   HEADER_TYPE: string;
+  CHAPTER_LIST: string;
   HEADER_HOVER: string;
   HEADER_SCROLL: string;
   HEADER_CLICK: string;
@@ -56,9 +57,7 @@ export type ILocale = {
   DOWNLOAD_INCOMPLETE: string;
   DOWNLOAD_INCOMPLETE_MESSAGE: string;
   BUTTON_NEXT: string;
-  NEXT_CHAPTER: string;
   BUTTON_PREVIOUS: string;
-  PREVIOUS_CHAPTER: string;
   BOOKMARKS: string;
   BOOKMARK: string;
   BOOKMARK_REMOVED: string;
@@ -81,6 +80,7 @@ export type ILocale = {
   LAZY_LOAD_IMAGES: string;
   RETURN_CHAPTER_LIST: string;
   PAGES_LOADED: string;
+  TOGGLE_SIDEBAR: string;
   GO_TO_PAGE: string;
   ENLARGE: string;
   RESTORE: string;

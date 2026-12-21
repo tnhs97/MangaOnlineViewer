@@ -9,7 +9,8 @@ import type { IMangaImages } from '../types/index.ts';
 
 // Mock data required by the App component and its children
 // @ts-expect-error
-const mockManga = localhost.run(25) as IMangaImages;
+const sample = localhost.run(25) as IMangaImages;
+const mockManga = { ...sample, pages: sample.listImages.length };
 
 /**
  * The `Meta` object for the `<manga-online-viewer>` component stories.

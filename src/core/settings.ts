@@ -64,8 +64,6 @@ export const defaultSettings: ISettings = {
   keybinds: {
     SCROLL_UP: ['up', 'W', 'num_8'],
     SCROLL_DOWN: ['down', 'S', 'num_2'],
-    NEXT_CHAPTER: ['right', '/', 'D', 'num_6'],
-    PREVIOUS_CHAPTER: ['left', ';', 'A', 'num_4'],
     RETURN_CHAPTER_LIST: ['backspace', 'del', 'num_decimal'],
     ENLARGE: ['-', 'num_add', 'E'],
     REDUCE: ['=', 'num_subtract', 'Q'],
@@ -82,6 +80,7 @@ export const defaultSettings: ISettings = {
     INCREASE_SPEED: ['.'],
     DECREASE_SPEED: [','],
     TOGGLE_CONTROLS: ['L'],
+    TOGGLE_SIDEBAR: ['M'],
     GO_TO_PAGE: ['P'],
   },
 };
@@ -235,8 +234,27 @@ export function haveSettingsChanged(
   return !_.isEqualWith(newSettings, oldSettings, compareSettingsCustomizer);
 }
 
+// Older profiles can still contain shortcuts for removed actions.
+function loadGlobalSettings(saved: Partial<ISettings>): ISettings {
+  const sidebarKeys = saved.keybinds?.TOGGLE_SIDEBAR?.slice();
+  const merged: ISettings = _.defaultsDeep(saved, getDefault());
+  merged.keybinds = _.pick(merged.keybinds, Object.keys(defaultSettings.keybinds));
+  // Don't take M away from an existing custom shortcut on upgrade.
+  if (sidebarKeys) {
+    merged.keybinds.TOGGLE_SIDEBAR = sidebarKeys;
+  } else if (
+    Object.entries(merged.keybinds).some(
+      ([action, keys]) =>
+        action !== 'TOGGLE_SIDEBAR' && keys?.some(key => key.toUpperCase() === 'M'),
+    )
+  ) {
+    merged.keybinds.TOGGLE_SIDEBAR = [];
+  }
+  return merged;
+}
+
 // Raw settings objects, loaded from Tampermonkey's storage.
-let globalSettings: ISettings = _.defaultsDeep(getGlobalSettings(getDefault()), getDefault());
+let globalSettings: ISettings = loadGlobalSettings(getGlobalSettings(getDefault()));
 let localSettings: ISettings = _.defaultsDeep(
   getLocalSettings(getDefault(false)),
   getDefault(false),
@@ -419,7 +437,7 @@ export function refreshSettings<K extends ISettingsKey>(key?: K): void {
  * @param {Partial<ISettings>} newValue - The new settings value from storage.
  */
 function syncGlobalSettings(newValue: Partial<ISettings>): void {
-  const newSettings = _.defaultsDeep(newValue, getDefault());
+  const newSettings = loadGlobalSettings(newValue);
   const diff = globalSettings ? diffObj(newSettings, globalSettings) : newSettings;
   if (!isNothing(diff)) {
     logScript('Imported Global Settings', diff);

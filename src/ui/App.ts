@@ -45,8 +45,12 @@ export default class App extends LitElement {
   @state()
   private zenMode = false;
 
+  @state()
+  private thumbnailsOpen = false;
+
   private readonly toggleZenMode = () => {
     this.zenMode = !this.zenMode;
+    if (this.zenMode) this.thumbnailsOpen = false;
   };
 
   async start(begin?: number, end?: number) {
@@ -138,13 +142,17 @@ export default class App extends LitElement {
           manga
             ? html` <reader-header
                 .manga=${manga}
+                .thumbnailsOpen=${this.thumbnailsOpen}
+                @toggle-thumbnails=${() => {
+                  this.thumbnailsOpen = !this.thumbnailsOpen;
+                }}
                 ?zenMode=${this.zenMode}
               ></reader-header>
               ${Reader(manga, this.toggleZenMode)}
               <navbar-thumbnails
                 .mode=${getSettingsValue('navbar')}
                 .showEdgeArrows=${screenEdgeArrows}
-                ?zenMode=${this.zenMode}
+                .thumbnailsOpen=${this.thumbnailsOpen}
               ></navbar-thumbnails>
               <keybindings-panel></keybindings-panel>
               <bookmark-panel></bookmark-panel>

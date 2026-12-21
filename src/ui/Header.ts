@@ -1,21 +1,20 @@
-import keycss from '@gerhobbelt/keyscss/keys.css?inline';
+import { sanitizeUrl } from '@braintree/sanitize-url';
 import { useStores } from '@nanostores/lit';
-import { css, html, LitElement, nothing, unsafeCSS } from 'lit';
-import { customElement, property, query } from 'lit/decorators.js';
-import { classMap } from 'lit/directives/class-map.js';
+import { html, LitElement, nothing, type PropertyValues, unsafeCSS } from 'lit';
+import { customElement, property, query, state } from 'lit/decorators.js';
+import { live } from 'lit/directives/live.js';
 import {
   getAppStateValue,
-  getLocaleString,
   getSettingsValue,
   headerAppState,
   locale,
+  navbarAppState,
+  saveSettingsValue,
   settings,
+  getLocaleString as t,
 } from '../core/settings.ts';
-import type { IManga } from '../types/index.ts';
+import type { HeaderMode, IManga, ViewMode } from '../types/index.ts';
 import './components/Slider.ts';
-import './components/ButtonGroup.ts';
-import { HeadroomController } from './controllers/headroom.ts';
-import { TitleController } from './controllers/title.ts';
 import { toggleAutoScroll } from './events/autoscroll.ts';
 import { buttonBookmarksOpen } from './events/bookmarks.ts';
 import {
@@ -23,403 +22,267 @@ import {
   buttonRedirectURL,
   buttonStartDownload,
 } from './events/globals.ts';
+import { goToPage } from './events/navigation.ts';
 import { buttonKeybindingsOpen, buttonSettingsOpen } from './events/panels.ts';
 import { updateViewMode } from './events/viewmode.ts';
 import { changeGlobalZoom, changeZoom, changeZoomByStep } from './events/zoom.ts';
-import './components/ToggleButton.ts';
+import {
+  IconBook,
+  IconBookmarks,
+  IconBooksReturn,
+  IconCategory,
+  IconChevronLeft,
+  IconChevronRight,
+  IconFileDownload,
+  IconKeyboard,
+  IconLayoutDashboard,
+  IconListNumbers,
+  IconLoader2,
+  IconMenu2,
+  IconPin,
+  IconPlayerPause,
+  IconPlayerPlay,
+  IconSettings,
+  IconX,
+  IconZoomIn,
+  IconZoomOut,
+} from './icons/index.ts';
 import styles from './styles/header.css?inline';
-import media from './styles/media.css?inline';
+
+const views = {
+  WebComic: 'VIEW_MODE_WEBCOMIC',
+  Vertical: 'VIEW_MODE_VERTICAL',
+  FluidLTR: 'VIEW_MODE_LEFT',
+  FluidRTL: 'VIEW_MODE_RIGHT',
+  Book: 'VIEW_MODE_BOOK',
+  Manga: 'VIEW_MODE_MANGA',
+  Gallery: 'VIEW_MODE_GALLERY',
+} as const;
 
 @customElement('reader-header')
-@useStores(settings, locale, headerAppState)
+@useStores(settings, locale, headerAppState, navbarAppState)
 export class Header extends LitElement {
-  static readonly styles = [unsafeCSS(styles), unsafeCSS(media), unsafeCSS(keycss), css``];
+  static readonly styles = unsafeCSS(styles);
 
-  private readonly headroomController: HeadroomController;
-  private readonly titleController: TitleController;
+  @property({ type: Object }) manga?: IManga;
+  @property({ type: Boolean }) zenMode = false;
+  @property({ type: Boolean }) thumbnailsOpen = false;
+  @property({ type: Boolean, reflect: true }) expanded = false;
 
-  @query('#MangaTitle') private readonly mangaTitleElement!: HTMLElement;
+  @state() private pageInputValue: string | null = null;
+  @query('#PageNumber') private pageInput?: HTMLInputElement;
+  private mode?: HeaderMode;
+  private unpinnedMode: HeaderMode = 'scroll';
+  private lastScroll = 0;
+  private readonly narrow = window.matchMedia('(max-width: 800px)');
 
-  constructor() {
-    super();
-    this.headroomController = new HeadroomController(this);
-    this.titleController = new TitleController(this);
+  connectedCallback() {
+    super.connectedCallback();
+    window.addEventListener('mov-focus-goto-page', this.focusPageInput);
+    window.addEventListener('mov-toggle-sidebar', this.toggleSidebar);
+    window.addEventListener('scroll', this.onScroll, { passive: true });
+    this.narrow.addEventListener('change', this.resetVisibility);
   }
 
-  @property({ type: Object })
-  manga?: IManga;
+  disconnectedCallback() {
+    window.removeEventListener('mov-focus-goto-page', this.focusPageInput);
+    window.removeEventListener('mov-toggle-sidebar', this.toggleSidebar);
+    window.removeEventListener('scroll', this.onScroll);
+    this.narrow.removeEventListener('change', this.resetVisibility);
+    super.disconnectedCallback();
+  }
 
-  @property({ type: Boolean, reflect: true })
-  zenMode = false;
-
-  protected updated(changedProperties: Map<string | number | symbol, unknown>) {
-    super.updated(changedProperties);
-    if (changedProperties.has('manga') && this.manga) {
-      requestAnimationFrame(() => {
-        if (this.manga) {
-          this.titleController.observe(
-            this.mangaTitleElement,
-            this.manga?.title ?? 'Manga Online Viewer',
-          );
-        }
-      });
+  protected willUpdate(changed: PropertyValues<this>) {
+    const mode = getSettingsValue('header');
+    if (this.mode !== mode || changed.has('zenMode')) {
+      if (mode !== 'fixed') this.unpinnedMode = mode;
+      this.mode = mode;
+      this.resetVisibility();
     }
   }
 
-  render() {
-    if (!this.manga) return html``;
-    const { headroom, headerVisible } = this.headroomController;
-    const keybinds = getSettingsValue('keybinds');
-    const renderKeybind = (action: keyof typeof keybinds) => {
-      if (getAppStateValue('device') !== 'desktop') return nothing;
-      const keys = keybinds[action];
-      if (!keys || keys.length === 0) {
-        return nothing;
-      }
-      return keys.map(key => html`<kbd slot="details">${key}</kbd>`);
-    };
+  private readonly resetVisibility = () => {
+    this.expanded =
+      !this.narrow.matches &&
+      !this.zenMode &&
+      (this.mode === 'fixed' || this.mode === 'simple' || this.mode === 'scroll');
+  };
 
+  private readonly onScroll = () => {
+    const y = window.scrollY;
+    if (Math.abs(y - this.lastScroll) < 30 && y > 0) return;
+    if (
+      this.mode === 'scroll' &&
+      !this.narrow.matches &&
+      !this.zenMode &&
+      !this.matches(':hover') &&
+      !this.pageInput?.matches(':focus')
+    ) {
+      this.expanded = y < this.lastScroll || y <= 0;
+    }
+    this.lastScroll = y;
+  };
+
+  private readonly toggleSidebar = () => {
+    this.expanded = !this.expanded;
+  };
+
+  private readonly focusPageInput = async () => {
+    this.expanded = true;
+    await this.updateComplete;
+    this.pageInput?.focus();
+    this.pageInput?.select();
+  };
+
+  private async close() {
+    this.expanded = false;
+    await this.updateComplete;
+    this.renderRoot.querySelector<HTMLButtonElement>('#menu')?.focus({ preventScroll: true });
+  }
+
+  private toggleThumbnails() {
+    this.dispatchEvent(new CustomEvent('toggle-thumbnails'));
+    if (this.narrow.matches) this.expanded = false;
+  }
+
+  private handlePageInput(event: InputEvent) {
+    this.pageInputValue = (event.currentTarget as HTMLInputElement).value;
+  }
+
+  private resetPageInput() {
+    this.pageInputValue = null;
+    this.requestUpdate();
+  }
+
+  private handlePageKeydown(event: KeyboardEvent) {
+    event.stopPropagation();
+    if (event.key === 'Escape') this.pageInput?.blur();
+  }
+
+  private submitPage(event: SubmitEvent) {
+    event.preventDefault();
+    const value = this.pageInput?.value.trim();
+    if (value && /^\d+$/.test(value)) goToPage(Number(value));
+    this.pageInput?.blur();
+  }
+
+  private renderPages(manga: IManga) {
+    const first = manga.begin ?? 1;
+    const last = Math.max(first, manga.pages);
+    const current = Math.max(first, Math.min(last, getAppStateValue('currentPage')));
+    const shortcut = getSettingsValue('keybinds').GO_TO_PAGE?.join(' / ');
     return html`
-      <toggle-button
-        id="menu"
-        mode="burger"
-        class="${classMap({
-          [getSettingsValue('header')]: true,
-          hide: ['top', 'end'].includes(headroom),
-        })}"
-        ?active=${headerVisible}
-        @toggle=${this.headroomController.toggleHeaderVisibility}
-      >
-      </toggle-button>
-      <header
-        id="Header"
-        class="${classMap({
-          [getSettingsValue('header')]: true,
-          [`headroom-${headroom}`]: true,
-          visible: !this.zenMode && headerVisible && ['hide', 'none'].includes(headroom),
-          zen: this.zenMode,
-          [getAppStateValue('device')]: true,
-        })}"
-      >
-        <mov-button-group
-          id="Toolbar"
-          class="${classMap({
-            'button-group-merged-end': ['mobile', 'tablet'].includes(getAppStateValue('device')),
-          })}"
-        >
-          <mov-dropdown id="FileDropdown">
-            <mov-button
-              slot="trigger"
-              appearance="plain"
-              title="${getLocaleString('FILE_MENU')}"
-            >
-              <mov-icon
-                label="File"
-                name="IconDotsVertical"
-              ></mov-icon>
-            </mov-button>
-            <mov-dropdown-item
-              id="settings"
-              @click=${buttonSettingsOpen}
-            >
-              <mov-icon
-                slot="icon"
-                name="IconSettings"
-              ></mov-icon>
-              ${getLocaleString('SETTINGS')} ${renderKeybind('SETTINGS')}
-            </mov-dropdown-item>
-            <mov-dropdown-item
-              id="keybindings"
-              @click=${buttonKeybindingsOpen}
-            >
-              <mov-icon
-                slot="icon"
-                name="IconKeyboard"
-              ></mov-icon>
-              ${getLocaleString('KEYBINDINGS')}
-            </mov-dropdown-item>
-            <mov-dropdown-item
-              id="bookmarks"
-              class="tablets"
-              @click=${buttonBookmarksOpen}
-            >
-              <mov-icon
-                slot="icon"
-                name="IconBookmarks"
-              ></mov-icon>
-              ${getLocaleString('BOOKMARKS')}
-            </mov-dropdown-item>
-            <mov-divider></mov-divider>
-            <mov-dropdown-item
-              id="AutoScroll"
-              class="${classMap({ running: getAppStateValue('autoScroll') })}"
-              @click=${toggleAutoScroll}
-            >
-              <mov-icon
-                slot="icon"
-                name="${getAppStateValue('autoScroll') ? 'IconPlayerPause' : 'IconPlayerPlay'}"
-              ></mov-icon>
-              ${getLocaleString('SCROLL_START')} ${renderKeybind('SCROLL_START')}
-            </mov-dropdown-item>
-            <mov-dropdown-item
-              id="pageControls"
-              class="tablets phones"
-              @click="${buttonGlobalHideImageControls}"
-              ?selected=${getSettingsValue('hidePageControls')}
-            >
-              <mov-icon
-                slot="icon"
-                name="IconListNumbers"
-              ></mov-icon>
-              ${getLocaleString('TOGGLE_CONTROLS')} ${renderKeybind('TOGGLE_CONTROLS')}
-            </mov-dropdown-item>
-          </mov-dropdown>
+      <form class="stepper" @submit=${this.submitPage}>
+        <button type="button" ?disabled=${current <= first} aria-label=${t('PREVIOUS_PAGE')}
+          title=${t('PREVIOUS_PAGE')} @click=${() => goToPage(current - 1)}>${IconChevronLeft}</button>
+        <label class="counter">
+          <small>${t('GO_TO_PAGE')}</small>
+          <input id="PageNumber" inputmode="numeric" .value=${live(this.pageInputValue ?? String(current))}
+            aria-label=${t('GO_TO_PAGE')} title=${shortcut || t('GO_TO_PAGE')}
+            @focus=${(event: FocusEvent) => (event.currentTarget as HTMLInputElement).select()}
+            @input=${this.handlePageInput} @blur=${this.resetPageInput} @keydown=${this.handlePageKeydown} />
+          <span>/ ${last}</span>
+        </label>
+        <button type="button" ?disabled=${current >= last} aria-label=${t('NEXT_PAGE')}
+          title=${t('NEXT_PAGE')} @click=${() => goToPage(current + 1)}>${IconChevronRight}</button>
+      </form>
+      ${
+        getSettingsValue('navbar') !== 'disabled'
+          ? html`
+        <button class="row" aria-expanded=${this.thumbnailsOpen} @click=${this.toggleThumbnails}>
+          ${IconCategory}${t('THUMBNAILS')}
+        </button>`
+          : nothing
+      }
+    `;
+  }
 
-          <mov-dropdown
-            id="ViewDropdown"
-            checkable
-          >
-            <mov-button
-              slot="trigger"
-              appearance="plain"
-              title="${getLocaleString('VIEW_MENU')}"
-            >
-              <mov-icon
-                label="View"
-                name="IconApiBook"
-              ></mov-icon>
-            </mov-button>
-            <mov-dropdown-item
-              id="webComic"
-              class="tablets"
-              @click="${updateViewMode('WebComic')}"
-              ?selected=${getSettingsValue('viewMode') === 'WebComic'}
-            >
-              <mov-icon
-                slot="icon"
-                name="IconSpacingVertical"
-              ></mov-icon>
-              ${getLocaleString('VIEW_MODE_WEBCOMIC')} ${renderKeybind('VIEW_MODE_WEBCOMIC')}
-            </mov-dropdown-item>
-            <mov-dropdown-item
-              id="verticalMode"
-              class="tablets"
-              @click="${updateViewMode('Vertical')}"
-              ?selected=${getSettingsValue('viewMode') === 'Vertical'}
-            >
-              <mov-icon
-                slot="icon"
-                name="IconArrowAutofitDown"
-              ></mov-icon>
-              ${getLocaleString('VIEW_MODE_VERTICAL')} ${renderKeybind('VIEW_MODE_VERTICAL')}
-            </mov-dropdown-item>
-            <mov-divider></mov-divider>
-            <mov-dropdown-item
-              id="ltrMode"
-              @click="${updateViewMode('FluidLTR')}"
-              ?selected=${getSettingsValue('viewMode') === 'FluidLTR'}
-            >
-              <mov-icon
-                slot="icon"
-                name="IconArrowAutofitRight"
-              ></mov-icon>
-              ${getLocaleString('VIEW_MODE_LEFT')} ${renderKeybind('VIEW_MODE_LEFT')}
-            </mov-dropdown-item>
-            <mov-dropdown-item
-              id="rtlMode"
-              @click="${updateViewMode('FluidRTL')}"
-              ?selected=${getSettingsValue('viewMode') === 'FluidRTL'}
-            >
-              <mov-icon
-                slot="icon"
-                name="IconArrowAutofitLeft"
-              ></mov-icon>
-              ${getLocaleString('VIEW_MODE_RIGHT')} ${renderKeybind('VIEW_MODE_RIGHT')}
-            </mov-dropdown-item>
-            <mov-divider></mov-divider>
-            <mov-dropdown-item
-              id="BookMode"
-              @click="${updateViewMode('Book')}"
-              ?selected=${getSettingsValue('viewMode') === 'Book'}
-            >
-              <mov-icon
-                slot="icon"
-                name="IconBookArrowRight"
-              ></mov-icon>
-              ${getLocaleString('VIEW_MODE_BOOK')} ${renderKeybind('VIEW_MODE_BOOK')}
-            </mov-dropdown-item>
-            <mov-dropdown-item
-              id="MangaMode"
-              @click="${updateViewMode('Manga')}"
-              ?selected=${getSettingsValue('viewMode') === 'Manga'}
-            >
-              <mov-icon
-                slot="icon"
-                name="IconBookArrowLeft"
-              ></mov-icon>
-              ${getLocaleString('VIEW_MODE_MANGA')} ${renderKeybind('VIEW_MODE_MANGA')}
-            </mov-dropdown-item>
-            <mov-divider></mov-divider>
-            <mov-dropdown-item
-              id="GalleryMode"
-              @click="${updateViewMode('Gallery')}"
-              ?selected=${getSettingsValue('viewMode') === 'Gallery'}
-            >
-              <mov-icon
-                slot="icon"
-                name="IconLayoutDashboard"
-              ></mov-icon>
-              ${getLocaleString('VIEW_MODE_GALLERY')} ${renderKeybind('VIEW_MODE_GALLERY')}
-            </mov-dropdown-item>
-          </mov-dropdown>
-          <mov-dropdown
-            id="ZoomDropdown"
-            checkable
-          >
-            <mov-button
-              slot="trigger"
-              appearance="plain"
-              title="${getLocaleString('ZOOM_MENU')}"
-            >
-              <mov-icon
-                label="Zoom"
-                name="IconZoom"
-              ></mov-icon>
-            </mov-button>
-            <mov-dropdown-item
-              id="enlarge"
-              @click="${changeZoomByStep()}"
-            >
-              <mov-icon
-                slot="icon"
-                name="IconZoomInArea"
-              ></mov-icon>
-              ${getLocaleString('ENLARGE')} ${renderKeybind('ENLARGE')}
-            </mov-dropdown-item>
-            <mov-dropdown-item
-              id="restore"
-              @click="${changeGlobalZoom('percent', 100)}"
-            >
-              <mov-icon
-                slot="icon"
-                name="IconZoomPan"
-              ></mov-icon>
-              ${getLocaleString('RESTORE')} ${renderKeybind('RESTORE')}
-            </mov-dropdown-item>
-            <mov-dropdown-item
-              id="reduce"
-              @click="${changeZoomByStep(-1)}"
-            >
-              <mov-icon
-                slot="icon"
-                name="IconZoomOutArea"
-              ></mov-icon>
-              ${getLocaleString('REDUCE')} ${renderKeybind('REDUCE')}
-            </mov-dropdown-item>
-            <mov-divider></mov-divider>
-            <mov-dropdown-item
-              id="fitWidth"
-              @click="${changeGlobalZoom('width')}"
-              ?selected=${getSettingsValue('zoomMode') === 'width'}
-            >
-              <mov-icon
-                slot="icon"
-                name="IconArrowAutofitWidth"
-              ></mov-icon>
-              ${getLocaleString('FIT_WIDTH')} ${renderKeybind('FIT_WIDTH')}
-            </mov-dropdown-item>
-            <mov-dropdown-item
-              id="fitHeight"
-              @click="${changeGlobalZoom('height')}"
-              ?selected=${getSettingsValue('zoomMode') === 'height'}
-            >
-              <mov-icon
-                slot="icon"
-                name="IconArrowAutofitHeight"
-              ></mov-icon>
-              ${getLocaleString('FIT_HEIGHT')} ${renderKeybind('FIT_HEIGHT')}
-            </mov-dropdown-item>
-          </mov-dropdown>
-        </mov-button-group>
-        <mov-button-group
-          id="GlobalFunctions"
-          class="${classMap({
-            'button-group-merged-start': ['mobile', 'tablet'].includes(getAppStateValue('device')),
-          })}"
-        >
-          <mov-button
-            id="series"
-            appearance="plain"
-            href="${this.manga.series ?? nothing}"
-            @click=${buttonRedirectURL}
-            title="${getLocaleString('RETURN_CHAPTER_LIST')}"
-            ?disabled=${!this.manga.series}
-          >
-            <mov-icon name="IconBooksReturn"></mov-icon>
-          </mov-button>
-          <mov-button
-            id="download"
-            appearance="plain"
-            title="${getLocaleString('DOWNLOAD_ZIP')}"
-            @click=${buttonStartDownload}
-            ?disabled=${getAppStateValue('download') !== 'available'}
-            ?loading=${getAppStateValue('download') === 'working'}
-          >
-            <mov-icon
-              name="${
-                getAppStateValue('download') === 'working' ? 'IconLoader2' : 'IconFileDownload'
-              }"
-            ></mov-icon>
-          </mov-button>
-          <mov-button
-            id="prev"
-            appearance="plain"
-            href="${this.manga.prev ?? nothing}"
-            title="${getLocaleString('PREVIOUS_CHAPTER')}"
-            @click=${buttonRedirectURL}
-            ?disabled=${!this.manga.prev}
-          >
-            <mov-icon name="IconArrowBigLeft"></mov-icon>
-          </mov-button>
-          <mov-button
-            id="next"
-            appearance="plain"
-            href="${this.manga.next ?? nothing}"
-            title="${getLocaleString('NEXT_CHAPTER')}"
-            @click=${buttonRedirectURL}
-            ?disabled=${!this.manga.next}
-          >
-            <mov-icon name="IconArrowBigRight"></mov-icon>
-          </mov-button>
-        </mov-button-group>
-        <div id="ViewerTitle">
-          <h1
-            id="MangaTitle"
-            title="${this.manga.title}"
-          >
-            ${this.titleController.value ?? this.manga.title}
-          </h1>
+  private renderView() {
+    const zoom = getSettingsValue('zoomMode');
+    const value = getSettingsValue('zoomValue');
+    return html`
+      <label class="row view">${IconLayoutDashboard}
+        <select aria-label=${t('VIEW_MENU')} @change=${(event: Event) =>
+          updateViewMode((event.currentTarget as HTMLSelectElement).value as ViewMode)()}>
+          ${Object.entries(views).map(
+            ([mode, label]) => html`
+            <option value=${mode} .selected=${mode === getSettingsValue('viewMode')}>${t(label)}</option>`,
+          )}
+        </select>
+      </label>
+      <div class="stepper">
+        <button title=${t('REDUCE')} aria-label=${t('REDUCE')} @click=${changeZoomByStep(-1)}>${IconZoomOut}</button>
+        <button title=${t('RESTORE')} @click=${changeGlobalZoom('percent', 100)}>
+          ${zoom === 'percent' ? `${value}%` : t(zoom === 'width' ? 'FIT_WIDTH' : 'FIT_HEIGHT')}
+        </button>
+        <button title=${t('ENLARGE')} aria-label=${t('ENLARGE')} @click=${changeZoomByStep()}>${IconZoomIn}</button>
+      </div>
+      <mov-slider name="Zoom" aria-label=${t('ZOOM')} .value=${value} min=${getSettingsValue('minZoom')}
+        max="200" show-tooltip @input=${changeZoom}></mov-slider>
+      <div class="fit">
+        <button aria-pressed=${zoom === 'width'} @click=${changeGlobalZoom('width')}>${t('FIT_WIDTH')}</button>
+        <button aria-pressed=${zoom === 'height'} @click=${changeGlobalZoom('height')}>${t('FIT_HEIGHT')}</button>
+      </div>
+    `;
+  }
+
+  render() {
+    if (!this.manga) return nothing;
+    const manga = this.manga;
+    const playing = getAppStateValue('autoScroll');
+    const download = getAppStateValue('download');
+    const pinned = this.mode === 'fixed';
+    return html`
+      <button id="menu" ?hidden=${this.expanded} title=${t('FILE_MENU')} aria-label=${t('FILE_MENU')}
+        aria-controls="sidebar" aria-expanded=${this.expanded}
+        @pointerenter=${(e: PointerEvent) => {
+          if (this.mode === 'hover' && e.pointerType === 'mouse') this.expanded = true;
+        }}
+        @click=${() => {
+          this.expanded = true;
+        }}>${IconMenu2}</button>
+      <aside id="sidebar" ?hidden=${!this.expanded} aria-label=${t('READER_NAVIGATION')}
+        @keydown=${(e: KeyboardEvent) => {
+          if (e.key === 'Escape') this.close();
+        }}
+        @pointerleave=${(e: PointerEvent) => {
+          if (
+            this.mode === 'hover' &&
+            e.pointerType === 'mouse' &&
+            !this.pageInput?.matches(':focus')
+          )
+            this.expanded = false;
+        }}>
+        <div class="tools">
+          <button title=${t('CLOSE')} aria-label=${t('CLOSE')} @click=${this.close}>${IconX}</button>
+          <button title=${t('HEADER_FIXED')} aria-label=${t('HEADER_FIXED')} aria-pressed=${pinned}
+            @click=${() => saveSettingsValue('header', pinned ? this.unpinnedMode : 'fixed')}>${IconPin}</button>
         </div>
-        <div id="ZoomControl">
-          <output id="ZoomVal">
-            Zoom:
-            ${
-              getSettingsValue('zoomMode') === 'percent'
-                ? `${getSettingsValue('zoomValue')}%`
-                : getSettingsValue('zoomMode')
-            }
-          </output>
-          <mov-slider
-            id="Zoom"
-            name="Zoom"
-            .value="${getSettingsValue('zoomValue')}"
-            min="${getSettingsValue('minZoom')}"
-            max="200"
-            show-tooltip
-            @input=${changeZoom}
-          ></mov-slider>
-        </div>
-      </header>
+        <h1>${IconBook}<span>${manga.title || 'Manga Online Viewer'}</span></h1>
+        ${
+          manga.series
+            ? html`<a class="series" id="series" href=${sanitizeUrl(manga.series)}
+                @click=${manga.series === '#' ? buttonRedirectURL : nothing}>
+                ${IconBooksReturn}${t('CHAPTER_LIST')}
+              </a>`
+            : nothing
+        }
+        <section>${this.renderPages(manga)}</section>
+        <section>${this.renderView()}</section>
+        <section>
+          <button class="row" aria-pressed=${!!playing} @click=${toggleAutoScroll}>
+            ${playing ? IconPlayerPause : IconPlayerPlay}${t('SCROLL_START')}</button>
+          <button class="row" aria-pressed=${!getSettingsValue('hidePageControls')} @click=${buttonGlobalHideImageControls}>
+            ${IconListNumbers}${t('TOGGLE_CONTROLS')}</button>
+          <button class="row" @click=${buttonBookmarksOpen}>${IconBookmarks}${t('BOOKMARKS')}</button>
+          <button class="row" ?disabled=${download !== 'available'} @click=${buttonStartDownload}>
+            ${download === 'working' ? IconLoader2 : IconFileDownload}${t('DOWNLOAD_ZIP')}</button>
+        </section>
+        <section>
+          <button class="row" @click=${buttonKeybindingsOpen}>${IconKeyboard}${t('KEYBINDINGS')}</button>
+          <button class="row" @click=${buttonSettingsOpen}>${IconSettings}${t('SETTINGS')}</button>
+        </section>
+      </aside>
     `;
   }
 }

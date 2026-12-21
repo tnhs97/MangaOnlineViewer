@@ -18,7 +18,7 @@ let eventsInitialized = false;
 
 /**
  * Initializes all global event listeners for the application.
- * This function sets up headroom for the header, keyboard shortcuts,
+ * This function sets up keyboard shortcuts,
  * auto-scrolling, current page tracking, and responsive device detection on resize.
  */
 async function events() {

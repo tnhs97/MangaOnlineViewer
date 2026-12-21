@@ -26,8 +26,19 @@
   box-sizing: border-box;
   min-height: 100vh;
   --mov-font-size-m: 15px;
+  --sidebar-width: 304px;
   scrollbar-width: thin;
   scrollbar-color: var(--theme-border-color) transparent;
+}
+
+@media (min-width: 801px) {
+  #MangaOnlineViewer:has(reader-header[expanded]) {
+    --sidebar-space: var(--sidebar-width);
+  }
+
+  #Chapter {
+    margin-right: var(--sidebar-space, 0px);
+  }
 }
 
 #Chapter {

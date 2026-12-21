@@ -116,13 +116,12 @@ function doScrolling(sign: 1 | -1) {
 /**
  * Redirects the browser to a given URL.
  * If the URL is null, undefined, or '#', it navigates back in the browser history.
- * @param type
  */
-export function redirectUrl(type: 'next' | 'prev' | 'series') {
-  const url = getAppStateValue('manga')?.[type];
+function returnToChapterList() {
+  const url = getAppStateValue('manga')?.series;
   if (url && url !== '#') {
     window.location.href = sanitizeUrl(url);
-  } else if (type === 'series') {
+  } else {
     if (isStandalone()) {
       window.location.href = window.location.pathname;
     } else {
@@ -142,14 +141,8 @@ const actions: Record<string, () => void> = {
   SCROLL_DOWN() {
     doScrolling(1);
   },
-  NEXT_CHAPTER() {
-    redirectUrl('next');
-  },
-  PREVIOUS_CHAPTER() {
-    redirectUrl('prev');
-  },
   RETURN_CHAPTER_LIST() {
-    redirectUrl('series');
+    returnToChapterList();
   },
   ENLARGE() {
     changeZoomByStep(1)();
@@ -176,10 +169,10 @@ const actions: Record<string, () => void> = {
     updateViewMode('Vertical')();
   },
   VIEW_MODE_LEFT() {
-    updateViewMode('FluidRTL')();
+    updateViewMode('FluidLTR')();
   },
   VIEW_MODE_RIGHT() {
-    updateViewMode('FluidLTR')();
+    updateViewMode('FluidRTL')();
   },
   VIEW_MODE_GALLERY() {
     updateViewMode('Gallery')();
@@ -195,6 +188,11 @@ const actions: Record<string, () => void> = {
   },
   TOGGLE_CONTROLS() {
     changeSettingsValue('hidePageControls', b => !b);
+  },
+  TOGGLE_SIDEBAR() {
+    if (getAppStateValue('panel') === 'none') {
+      window.dispatchEvent(new CustomEvent('mov-toggle-sidebar'));
+    }
   },
   GO_TO_PAGE() {
     window.dispatchEvent(new CustomEvent('mov-focus-goto-page'));
@@ -223,7 +221,7 @@ function keybindings() {
           event
             .composedPath()
             .some(
-              el =>
+              (el: EventTarget) =>
                 el instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName),
             )
         ) {

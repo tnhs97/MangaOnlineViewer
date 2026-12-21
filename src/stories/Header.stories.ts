@@ -16,11 +16,7 @@ export default {
     mode: {
       control: 'select',
       options: ['hover', 'scroll', 'click', 'fixed', 'simple'],
-      description: 'Defines the behavior of the header.',
-    },
-    forceExpanded: {
-      control: 'boolean',
-      description: 'Force the header to be visible, overriding auto-hide behavior.',
+      description: 'Defines the behavior of the sidebar.',
     },
   },
   render: ({ mode }) => {
@@ -31,7 +27,7 @@ export default {
       </style>
       <reader-header .manga=${mockManga}></reader-header>
       <div style="height: 200vh; background: #eee; padding: 1rem;">
-        Scroll down to see header effects
+        Scroll to test sidebar visibility
       </div>
     `;
   },
