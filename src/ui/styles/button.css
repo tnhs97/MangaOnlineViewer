@@ -118,10 +118,6 @@
   }
 }
 
-:host([appearance~="filled"][appearance~="outlined"]) .button {
-  border-color: var(--mov-color-border-normal);
-}
-
 :host([appearance~="accent"]) {
   .button {
     color: var(--mov-color-on-loud);
@@ -165,6 +161,10 @@
 /* Pill modifier */
 :host([pill]) .button {
   border-radius: var(--mov-border-radius-pill);
+}
+
+:host([appearance~="filled"][appearance~="outlined"]) .button {
+  border-color: var(--mov-color-border-normal);
 }
 
 .start,
