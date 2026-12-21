@@ -41,14 +41,11 @@ export type DeviceMode = 'auto' | 'desktop' | 'tablet' | 'mobile';
 export type ColorScheme = 'dark' | 'light';
 
 /**
- * Defines the behavior of the header.
- * - `hover`: Appears when the mouse is near the top of the page.
- * - `scroll`: Appears when scrolling up.
- * - `click`: Appears only when a menu button is clicked.
- * - `fixed`: Always visible at the top.
- * - `simple`: A minimal, always-visible header.
+ * Defines the behavior of the reader sidebar.
+ * - `hover`: Opens when hovering the menu button and closes on pointer leave.
+ * - `click`: Opens and closes only when toggled via button or shortcut.
  */
-export type HeaderMode = 'hover' | 'scroll' | 'click' | 'fixed' | 'simple';
+export type HeaderMode = 'hover' | 'click';
 
 /**
  * Defines the position and behavior of the thumbnail navigation bar.

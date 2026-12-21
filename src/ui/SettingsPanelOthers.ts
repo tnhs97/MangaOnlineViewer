@@ -95,29 +95,14 @@ function headerType() {
         labelPosition="bottom"
       >
         <segmented-control-option
-          value="hover"
-          label=${getLocaleString('HEADER_HOVER')}
-          icon="arrows-move"
-        ></segmented-control-option>
-        <segmented-control-option
-          value="scroll"
-          label=${getLocaleString('HEADER_SCROLL')}
-          icon="arrows-vertical"
-        ></segmented-control-option>
-        <segmented-control-option
           value="click"
           label=${getLocaleString('HEADER_CLICK')}
           icon="hand-click"
         ></segmented-control-option>
         <segmented-control-option
-          value="fixed"
-          label=${getLocaleString('HEADER_FIXED')}
-          icon="pin"
-        ></segmented-control-option>
-        <segmented-control-option
-          value="simple"
-          label=${getLocaleString('HEADER_SIMPLE')}
-          icon="box-align-top"
+          value="hover"
+          label=${getLocaleString('HEADER_HOVER')}
+          icon="arrows-move"
         ></segmented-control-option>
       </segmented-control>
     </div>

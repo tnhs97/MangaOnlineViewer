@@ -9,7 +9,6 @@ import {
   headerAppState,
   locale,
   navbarAppState,
-  saveSettingsValue,
   settings,
   getLocaleString as t,
 } from '../core/settings.ts';
@@ -39,7 +38,6 @@ import {
   IconListNumbers,
   IconLoader2,
   IconMenu2,
-  IconPin,
   IconPlayerPause,
   IconPlayerPlay,
   IconSettings,
@@ -72,56 +70,26 @@ export class Header extends LitElement {
   @state() private pageInputValue: string | null = null;
   @query('#PageNumber') private pageInput?: HTMLInputElement;
   private mode?: HeaderMode;
-  private unpinnedMode: HeaderMode = 'scroll';
-  private lastScroll = 0;
   private readonly narrow = window.matchMedia('(max-width: 800px)');
 
   connectedCallback() {
     super.connectedCallback();
     window.addEventListener('mov-focus-goto-page', this.focusPageInput);
     window.addEventListener('mov-toggle-sidebar', this.toggleSidebar);
-    window.addEventListener('scroll', this.onScroll, { passive: true });
-    this.narrow.addEventListener('change', this.resetVisibility);
   }
 
   disconnectedCallback() {
     window.removeEventListener('mov-focus-goto-page', this.focusPageInput);
     window.removeEventListener('mov-toggle-sidebar', this.toggleSidebar);
-    window.removeEventListener('scroll', this.onScroll);
-    this.narrow.removeEventListener('change', this.resetVisibility);
     super.disconnectedCallback();
   }
 
   protected willUpdate(changed: PropertyValues<this>) {
-    const mode = getSettingsValue('header');
-    if (this.mode !== mode || changed.has('zenMode')) {
-      if (mode !== 'fixed') this.unpinnedMode = mode;
-      this.mode = mode;
-      this.resetVisibility();
+    this.mode = getSettingsValue('header');
+    if (changed.has('zenMode') && this.zenMode) {
+      this.expanded = false;
     }
   }
-
-  private readonly resetVisibility = () => {
-    this.expanded =
-      !this.narrow.matches &&
-      !this.zenMode &&
-      (this.mode === 'fixed' || this.mode === 'simple' || this.mode === 'scroll');
-  };
-
-  private readonly onScroll = () => {
-    const y = window.scrollY;
-    if (Math.abs(y - this.lastScroll) < 30 && y > 0) return;
-    if (
-      this.mode === 'scroll' &&
-      !this.narrow.matches &&
-      !this.zenMode &&
-      !this.matches(':hover') &&
-      !this.pageInput?.matches(':focus')
-    ) {
-      this.expanded = y < this.lastScroll || y <= 0;
-    }
-    this.lastScroll = y;
-  };
 
   private readonly toggleSidebar = () => {
     this.expanded = !this.expanded;
@@ -231,7 +199,6 @@ export class Header extends LitElement {
     const manga = this.manga;
     const playing = getAppStateValue('autoScroll');
     const download = getAppStateValue('download');
-    const pinned = this.mode === 'fixed';
     return html`
       <button id="menu" ?hidden=${this.expanded} title=${t('FILE_MENU')} aria-label=${t('FILE_MENU')}
         aria-controls="sidebar" aria-expanded=${this.expanded}
@@ -241,7 +208,7 @@ export class Header extends LitElement {
         @click=${() => {
           this.expanded = true;
         }}>${IconMenu2}</button>
-      <aside id="sidebar" ?hidden=${!this.expanded} aria-label=${t('READER_NAVIGATION')}
+      <aside id="sidebar" ?inert=${!this.expanded} aria-hidden=${!this.expanded} aria-label=${t('READER_NAVIGATION')}
         @keydown=${(e: KeyboardEvent) => {
           if (e.key === 'Escape') this.close();
         }}
@@ -255,8 +222,6 @@ export class Header extends LitElement {
         }}>
         <div class="tools">
           <button title=${t('CLOSE')} aria-label=${t('CLOSE')} @click=${this.close}>${IconX}</button>
-          <button title=${t('HEADER_FIXED')} aria-label=${t('HEADER_FIXED')} aria-pressed=${pinned}
-            @click=${() => saveSettingsValue('header', pinned ? this.unpinnedMode : 'fixed')}>${IconPin}</button>
         </div>
         <h1>${IconBook}<span>${manga.title || 'Manga Online Viewer'}</span></h1>
         ${

@@ -69,7 +69,7 @@ export default class SettingsPanel extends LitElement {
         id="SettingsPanel"
         ?open=${isOpen}
         @close=${buttonPanelsClose}
-        placement="start"
+        placement="end"
         class="${getAppStateValue('device')}"
       >
         <h2 slot="label">${getLocaleString('SETTINGS')}</h2>

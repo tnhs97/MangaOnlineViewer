@@ -34,6 +34,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npx biome ci .
+      - run: npm test
       - run: npm run build:all
       - name: Verify build artifacts
         run: |
@@ -63,6 +64,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npx biome ci .
+      - run: npm test
 
       - name: Set build version
         run: |

@@ -13,7 +13,7 @@
 
 .reading-progress {
   position: fixed;
-  inset: auto var(--sidebar-space, 0px) 0 0;
+  inset: auto 0 0 0;
   z-index: 945;
   display: grid;
   grid-template-rows: 100%;
@@ -163,7 +163,7 @@ button svg {
 
 #Thumbnails.bottom {
   left: 0;
-  right: var(--sidebar-space, 0px);
+  right: 0;
   justify-content: safe center;
   overflow-x: auto;
 }
@@ -183,7 +183,7 @@ button svg {
 }
 
 #Thumbnails.right {
-  right: var(--sidebar-space, 0px);
+  right: 0;
   border-radius: 12px 0 0 0;
 }
 
@@ -255,7 +255,7 @@ button svg {
 }
 
 .edge.right {
-  right: var(--sidebar-space, 0px);
+  right: 0;
 }
 
 nav:has(#Thumbnails.left) .edge.left {
@@ -263,7 +263,7 @@ nav:has(#Thumbnails.left) .edge.left {
 }
 
 nav:has(#Thumbnails.right) .edge.right {
-  right: calc(var(--sidebar-space, 0px) + var(--side-rail-width));
+  right: var(--side-rail-width);
 }
 
 .edge:disabled {

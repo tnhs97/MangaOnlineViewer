@@ -15,7 +15,7 @@ export default {
   argTypes: {
     mode: {
       control: 'select',
-      options: ['hover', 'scroll', 'click', 'fixed', 'simple'],
+      options: ['click', 'hover'],
       description: 'Defines the behavior of the sidebar.',
     },
   },
@@ -34,20 +34,6 @@ export default {
 } as Meta;
 
 export const Default: StoryObj = {
-  name: 'Default (simple)',
-  args: {
-    mode: 'simple',
-  },
-};
-
-export const ScrollMode: StoryObj = {
-  name: 'Scroll Mode',
-  args: {
-    mode: 'scroll',
-  },
-};
-
-export const ClickMode: StoryObj = {
   name: 'Click Mode',
   args: {
     mode: 'click',
@@ -58,12 +44,5 @@ export const HoverMode: StoryObj = {
   name: 'Hover Mode',
   args: {
     mode: 'hover',
-  },
-};
-
-export const FixedMode: StoryObj = {
-  name: 'Fixed Mode',
-  args: {
-    mode: 'fixed',
   },
 };

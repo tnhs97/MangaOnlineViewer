@@ -64,6 +64,8 @@ export class WorkerPool {
   private async runTask(task: Task) {
     try {
       await task();
+    } catch {
+      // Task failures should not cause unhandled rejections or stall queued work.
     } finally {
       this.activeCount -= 1;
       this.pump();

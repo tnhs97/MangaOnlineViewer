@@ -31,7 +31,7 @@ export default class Drawer extends LitElement {
       --panel-overlay-transition: opacity linear 0.25s;
       --panel-overlay-opacity: 0.5;
       --panel-z-index: 1000;
-      --panel-transition: transform 0.25s ease-out;
+      --panel-transition: var(--sidebar-transition, transform 0.25s ease-out);
     }
 
     .backdrop {
@@ -62,7 +62,7 @@ export default class Drawer extends LitElement {
       visibility: hidden;
       max-width: 100vw;
       max-height: 100vh;
-      width: min(380px, 92vw);
+      width: var(--sidebar-width, min(380px, 92vw));
       top: 0;
       bottom: 0;
       height: 100%;
