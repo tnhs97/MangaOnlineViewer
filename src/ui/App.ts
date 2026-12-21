@@ -115,7 +115,7 @@ export default class App extends LitElement {
   render() {
     const manga = getAppStateValue('manga');
     const dialog = getAppStateValue('dialog');
-    const { pageSlider, screenEdgeArrows } = getPageNavigation();
+    const { screenEdgeArrows } = getPageNavigation();
     return html`
       <style>
         ${themesCSS()}
@@ -143,7 +143,6 @@ export default class App extends LitElement {
               ${Reader(manga, this.toggleZenMode)}
               <navbar-thumbnails
                 .mode=${getSettingsValue('navbar')}
-                .showSlider=${pageSlider}
                 .showEdgeArrows=${screenEdgeArrows}
                 ?zenMode=${this.zenMode}
               ></navbar-thumbnails>

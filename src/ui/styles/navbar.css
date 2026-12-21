@@ -12,9 +12,11 @@
 
 .dock {
   position: fixed;
-  bottom: 14px;
+  bottom: 54px;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate(-50%, 8px);
+  opacity: 0;
+  pointer-events: none;
   width: max-content;
   max-width: calc(100vw - 24px);
   z-index: 940;
@@ -24,17 +26,40 @@
   -webkit-backdrop-filter: blur(16px) saturate(140%);
   border: 1px solid var(--theme-border-color);
   box-shadow: var(--theme-shadow-lg, 0 12px 32px rgba(0, 0, 0, 0.35));
-  overflow: hidden;
   transition:
     transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
     opacity 0.2s ease;
 }
 
-:host([zenmode]) .dock,
-:host([zenMode]) .dock {
-  transform: translate(-50%, calc(100% + 28px));
-  opacity: 0;
-  pointer-events: none;
+/* Keep the dock reachable across the gap above the progress strip. */
+.dock::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 55px;
+}
+
+:host(:not([zenmode]))
+  nav:has(
+    .reading-progress:hover,
+    .progress-track:focus-visible,
+    .dock:hover,
+    .dock :focus-visible,
+    #PageNumber:focus,
+    .thumbnails-toggle[aria-expanded="true"]
+  )
+  .dock {
+  transform: translateX(-50%);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: none) {
+  :host(:not([zenmode])) nav:focus-within .dock {
+    transform: translateX(-50%);
+    opacity: 1;
+    pointer-events: auto;
+  }
 }
 
 :host([zenmode]) #Thumbnails,
@@ -46,18 +71,92 @@
 .reading-progress {
   position: fixed;
   inset: auto 0 0;
-  height: 3px;
-  background: color-mix(in srgb, var(--theme-text-color) 10%, transparent);
   z-index: 945;
-  pointer-events: none;
+  display: grid;
+  grid-template-rows: 100%;
+  grid-template-columns: minmax(24px, max-content) 1fr minmax(24px, max-content);
+  align-items: end;
+  height: 36px;
+  color: white;
+  font-size: 11px;
+  text-align: center;
+  direction: ltr;
+  transition: background-color 150ms ease;
 }
 
-.reading-progress-fill {
+.reading-progress > span {
+  padding: 0 4px 7px;
+  line-height: 14px;
+  visibility: hidden;
+}
+
+.progress-track {
+  position: relative;
   height: 100%;
+  opacity: 0.7;
+  transition: opacity 150ms ease;
+  cursor: pointer;
+}
+
+.progress-track::before,
+.progress-fill {
+  position: absolute;
+  bottom: 5px;
+  left: 0;
+  height: 5px;
+  border-radius: 999px;
+  pointer-events: none;
+  transition:
+    height 150ms ease,
+    bottom 150ms ease;
+}
+
+.progress-track::before {
+  content: "";
   width: 100%;
+  background: repeating-linear-gradient(
+    to right,
+    #4f4f4f 0 calc(100% / var(--pages) - min(2px, 30% / var(--pages))),
+    #292929 0 calc(100% / var(--pages))
+  );
+}
+
+.progress-fill {
   background: var(--mov-color-fill-loud);
-  transform-origin: left center;
-  transition: transform 200ms ease;
+}
+
+.progress-preview {
+  position: absolute;
+  bottom: 28px;
+  transform: translateX(-50%);
+  min-width: 24px;
+  line-height: 24px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: #292929;
+  font-size: 15px;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.reading-progress:is(:hover, :has(:focus-visible)) {
+  background: #191a1c;
+}
+
+.reading-progress:is(:hover, :has(:focus-visible)) .progress-track::before,
+.reading-progress:is(:hover, :has(:focus-visible)) .progress-fill {
+  bottom: 7px;
+  height: 14px;
+}
+
+.reading-progress:is(:hover, :has(:focus-visible)) .progress-track {
+  opacity: 1;
+}
+
+.reading-progress:is(:hover, :has(:focus-visible)) > span,
+.progress-track:is(:hover, :focus-visible) .progress-preview {
+  visibility: visible;
 }
 
 form {
@@ -72,8 +171,9 @@ form {
   padding: 0 10px;
 }
 
-form:has(.page-slider) {
-  min-width: min(520px, calc(100vw - 32px));
+form:not(:has(.thumbnails-toggle)) {
+  min-width: min(268px, calc(100vw - 26px));
+  justify-content: space-between;
 }
 
 button {
@@ -153,16 +253,6 @@ button svg {
   border-color: var(--mov-color-fill-loud);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--mov-color-fill-loud) 28%, transparent);
   outline: none;
-}
-
-.page-slider {
-  flex: 1;
-  width: 0;
-  min-width: 32px;
-  min-height: 44px;
-  margin: 0 4px;
-  accent-color: var(--mov-color-fill-loud);
-  cursor: pointer;
 }
 
 #Thumbnails {
@@ -246,24 +336,6 @@ button svg {
 }
 
 @media (max-width: 560px) {
-  nav:has(.page-slider) {
-    --toolbar-height: 96px;
-  }
-
-  form:has(.page-slider) {
-    display: grid;
-    grid-template-columns: auto auto auto minmax(0, 1fr);
-    grid-template-rows: 1fr 1fr;
-    gap: 0 4px;
-  }
-
-  .page-slider {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    width: 100%;
-    margin: 0;
-  }
-
   .thumbnails-toggle {
     justify-self: end;
     min-width: 0;
