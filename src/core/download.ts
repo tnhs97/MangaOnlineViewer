@@ -1,4 +1,3 @@
-import { saveAs } from 'file-saver';
 import JSZip from 'jszip';
 import { html } from 'lit';
 import type { Page } from '../types/index.ts';
@@ -15,6 +14,19 @@ const ALREADY_COMPRESSED_EXTS = new Set(['jpg', 'jpeg', 'png', 'webp', 'gif', 'a
 const DOWNLOAD_CONCURRENCY = 6;
 const PROGRESS_UPDATE_INTERVAL_MS = 60;
 const LONG_TASK_BUDGET_MS = 50;
+
+function saveBlob(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.rel = 'noopener';
+  anchor.style.display = 'none';
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 /**
  * Gets the file extension from a MIME type.
@@ -255,7 +267,7 @@ async function generateZip(): Promise<void> {
     .then(content => {
       logScript('Download Ready');
       const zipName = `${manga?.title ?? document.title}.zip`;
-      saveAs(content, zipName, { autoBom: false });
+      saveBlob(content, zipName);
       if (failedDownloads.length > 0) {
         setAppStateValue('dialog', {
           open: true,

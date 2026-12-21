@@ -10,7 +10,6 @@ import externalGlobals from 'rollup-plugin-external-globals';
 import userscript, { type Metadata } from 'userscript-metadata-generator';
 import { defineConfig } from 'vite';
 import viteBanner from 'vite-plugin-banner';
-import biomePlugin from 'vite-plugin-biome';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import svgLoader from 'vite-svg-loader';
 import metaAdult from './src/meta/meta-adult.ts';
@@ -93,11 +92,6 @@ export default defineConfig(({ mode }) => {
     plugins: [
       viteBanner({ content: banner, verify: false }),
       svgLoader({ svgo: false, defaultImport: 'raw' }),
-      biomePlugin({
-        mode: 'check',
-        files: '.',
-        applyFixes: true,
-      }),
     ],
     build: {
       target: 'esnext',
@@ -111,14 +105,11 @@ export default defineConfig(({ mode }) => {
           ? []
           : [
               externalGlobals({
-                'blob-util': 'blobUtil',
                 'hotkeys-js': 'hotkeys',
                 jszip: 'JSZip',
                 lodash: '_',
-                nprogress: 'NProgress',
                 'colorjs.io': 'Color',
                 bowser: 'bowser',
-                'file-saver': 'window',
               }),
             ],
         output: {

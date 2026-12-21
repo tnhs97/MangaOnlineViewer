@@ -20,6 +20,7 @@ import events from './events.ts';
 import Reader from './Reader.ts';
 import cssStyles from './styles/index.ts';
 import { themesCSS } from './themes.ts';
+import './components/LoadingProgress.ts';
 import './Startup.ts';
 import type { IManga, LoadMode } from '../types/index.ts';
 import { cleanUpElement } from '../utils/cleanup.ts';
@@ -140,7 +141,8 @@ export default class App extends LitElement {
       >
         ${
           manga
-            ? html` <reader-header
+            ? html`<loading-progress></loading-progress>
+                <reader-header
                 .manga=${manga}
                 .thumbnailsOpen=${this.thumbnailsOpen}
                 @toggle-thumbnails=${() => {

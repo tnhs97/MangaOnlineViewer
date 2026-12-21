@@ -332,6 +332,7 @@ export const headerAppState = atom(0);
 export const panelAppState = atom(0);
 export const navbarAppState = atom(0);
 export const imagesState = atom<Record<number, Page> | undefined>(undefined);
+export const loadProgress = atom(0);
 
 appState.listen((value, _oldValue, changedKey) => {
   switch (changedKey) {
@@ -409,13 +410,21 @@ if (import.meta.env.DEV) {
  * Call this after a change is made to `globalSettings` or `localSettings` to propagate the change.
  * @param {ISettingsKey} [key] - If provided, refreshes only a single key. Otherwise, refreshes the entire object.
  */
+function setSettingsStoreKey<K extends ISettingsKey>(key: K, value: ISettings[K]): void {
+  (settings.setKey as (k: ISettingsKey, v: ISettings[ISettingsKey]) => void)(key, value);
+}
+
+function setAppStoreKey<K extends keyof IApp>(key: K, value: IApp[K]): void {
+  (appState.setKey as (k: keyof IApp, v: IApp[keyof IApp]) => void)(key, value);
+}
+
 export function refreshSettings<K extends ISettingsKey>(key?: K): void {
   if (key) {
     const newVal = isLocalSettingsAllowed(key) ? localSettings[key] : globalSettings[key];
     const currentVal = settings.get()?.[key];
     // Pass the key to the comparison function
     if (haveSettingsChanged(currentVal, newVal, key)) {
-      settings.setKey(key, newVal);
+      setSettingsStoreKey(key, newVal);
       logScript('Refreshed Settings', key, newVal);
     }
     return;
@@ -489,7 +498,7 @@ export function setSettingsValue<K extends ISettingsKey>(key: K, value: ISetting
   const current = settings.get()?.[key];
   // Pass the key to the comparison function
   if (!haveSettingsChanged(current, value, key)) return;
-  settings.setKey(key, value);
+  setSettingsStoreKey(key, value);
 }
 
 /**
@@ -502,7 +511,7 @@ export function saveSettingsValue<K extends ISettingsKey>(key: K, value: ISettin
   const currentEffective = getSettingsValue(key);
   // Pass the key to the comparison function
   if (!haveSettingsChanged(currentEffective, value, key)) return;
-  settings.setKey(key, value);
+  setSettingsStoreKey(key, value);
   if (isLocalSettingsAllowed(key)) {
     localSettings[key] = value;
     saveLocalSettings(diffObj(localSettings, getDefault(false)));
@@ -605,7 +614,7 @@ export function setAppStateValue<K extends keyof IApp>(key: K, value: IApp[K]): 
   const current = appState.get()[key];
   if (Object.is(current, value)) return;
   if (!REFERENCE_EQUALITY_APP_KEYS.has(key) && _.isEqual(current, value)) return;
-  appState.setKey(key, value);
+  setAppStoreKey(key, value);
 }
 
 /**
@@ -623,7 +632,7 @@ export function changeAppStateValue<K extends keyof IApp>(
   const newVal = fn(oldVal);
   if (Object.is(oldVal, newVal)) return;
   if (!REFERENCE_EQUALITY_APP_KEYS.has(key) && _.isEqual(oldVal, newVal)) return;
-  appState.setKey(key, newVal);
+  setAppStoreKey(key, newVal);
 }
 
 /**
@@ -768,11 +777,11 @@ export function savePageNavigation(pageSlider: boolean, screenEdgeArrows: boolea
 }
 
 const changedSettings = (
-  newSettings: ISettings,
-  oldSettings: ISettings,
+  newSettings: Readonly<ISettings>,
+  oldSettings: Readonly<ISettings> | undefined,
   changedKey?: keyof ISettings,
 ) => {
-  if (changedKey && !['bookmarks', 'zoomValue'].includes(changedKey)) {
+  if (changedKey && oldSettings && !['bookmarks', 'zoomValue'].includes(changedKey)) {
     const oldValue = oldSettings[changedKey];
     const newValue = newSettings[changedKey];
     toast.info({

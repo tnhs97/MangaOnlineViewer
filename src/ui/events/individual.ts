@@ -1,9 +1,9 @@
-import NProgress from 'nprogress';
 import {
   changeImage,
   getAppStateValue,
   getPageRef,
   getSettingsValue,
+  loadProgress,
   queueImageChange,
   setAppStateValue,
 } from '../../core/settings.ts';
@@ -13,8 +13,6 @@ import { logScript } from '../../utils/tampermonkey.ts';
 import { isBase64ImageUrl, isObjectURL } from '../../utils/urls.ts';
 import { buttonStartDownload } from './globals.ts';
 import { calculatePageZoom } from './zoom.ts';
-
-NProgress.configure({ showSpinner: false });
 
 const loadedPagesByManga = new WeakMap<IManga, Set<number>>();
 
@@ -127,7 +125,7 @@ export function imageLoaded(event: Event): void {
   const total = Math.max(1, totalPages - (progressStart - 1));
   const percentage = Math.floor((loaded / total) * 100);
   document.title = `(${percentage}%) ${manga.title}`;
-  NProgress.set(loaded / total);
+  loadProgress.set(Math.min(1, loaded / total));
   logScript(`Progress: ${percentage}%`);
   if (loaded >= total) {
     logScript('Images Loading Complete');
