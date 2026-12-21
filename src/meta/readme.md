@@ -12,10 +12,12 @@ Requires [Tampermonkey](https://tampermonkey.net/) or [Violentmonkey](https://vi
 
 ## What's Different in This Fork
 
-- **Unified Hover Right-Sidebars**: Reader controls, Settings, and Keybindings all slide in from the right with the same width and transition without shifting page content (`M` to toggle, `click` or `hover` mode).
-- **Navigation & Progress Sync**: Segmented bottom progress bar with hover preview, quick **Go to Page** input (`P`), and address-bar page syncing across supported adult sites to resume where you left off.
-- **Leaner Runtime**: Keyed per-page rendering (`repeat` + `guard`), native Shadow DOM loading progress and download helpers (removed `nprogress`, `file-saver`, and `blob-util`).
-- **CI & Testing**: GitHub Actions verifies TypeScript (`tsc --noEmit`), Biome lint/format, Vitest unit tests, and publishes all 7 build artifacts to GitHub Releases.
+- **Overhauled Reader UI & Zen Mode**: Click-to-toggle Zen mode, tabbed Settings drawer, full-viewport **Fit Height** without scroll flicker, and screen-edge navigation arrows that stay accessible beside thumbnail rails.
+- **Unified Hover Right-Sidebars**: Reader controls, Settings, and Keybindings all slide in from the right with matching width and animation without pushing page content (`M` to toggle; `click` or `hover` mode).
+- **Navigation, Progress & URL Sync**: Themed segmented bottom progress bar with hover preview, quick **Go to Page** input (`P`), and site-aware URL page syncing (including Hitomi hash parsing and reliable start-page restoration across restarts).
+- **Fixed Shortcuts & Profile Migration**: Corrected swapped Fluid LTR/RTL shortcuts, removed obsolete header/chapter options, and added safe profile migration that preserves custom keybinds on upgrade.
+- **Performance & Leaner Runtime**: Fine-grained Nanostores reactivity, keyed per-page rendering (`repeat` + `guard`), zero-copy Object URL loading, bounded concurrent `STORE`-mode ZIP downloads, and native Shadow DOM loading progress/download helpers (removed `nprogress`, `file-saver`, and `blob-util`).
+- **CI, Testing & Releases**: GitHub Actions runs `tsc --noEmit`, Biome CI, and Vitest unit tests, and publishes all 7 build artifacts to GitHub Releases with fork auto-update URLs.
 
 ## Development
 
