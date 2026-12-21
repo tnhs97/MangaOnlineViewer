@@ -1,3 +1,35 @@
+# Manga OnlineViewer (Fork)
+
+Personal fork of [TagoDR/MangaOnlineViewer](https://github.com/TagoDR/MangaOnlineViewer) with streamlined reader navigation, overlay right-sidebars, URL page sync, and automated CI/Releases.
+
+## Install
+
+Requires [Tampermonkey](https://tampermonkey.net/) or [Violentmonkey](https://violentmonkey.github.io/).
+
+- **Main Reader**: [Standard](https://github.com/tnhs97/MangaOnlineViewer/releases/latest/download/Manga_OnlineViewer.user.js) · [Bundled / Minified](https://github.com/tnhs97/MangaOnlineViewer/releases/latest/download/Manga_OnlineViewer.min.user.js)
+- **Adult Reader**: [Standard](https://github.com/tnhs97/MangaOnlineViewer/releases/latest/download/Manga_OnlineViewer_Adult.user.js) · [Bundled / Minified](https://github.com/tnhs97/MangaOnlineViewer/releases/latest/download/Manga_OnlineViewer_Adult.min.user.js)
+- **Local Standalone Reader**: [Manga_Local_Viewer.html](https://github.com/tnhs97/MangaOnlineViewer/releases/latest/download/Manga_Local_Viewer.html)
+
+## What's Different in This Fork
+
+- **Unified Hover Right-Sidebars**: Reader controls, Settings, and Keybindings all slide in from the right with the same width and transition without shifting page content (`M` to toggle, `click` or `hover` mode).
+- **Navigation & Progress Sync**: Segmented bottom progress bar with hover preview, quick **Go to Page** input (`P`), and address-bar page syncing across supported adult sites to resume where you left off.
+- **Leaner Runtime**: Keyed per-page rendering (`repeat` + `guard`), native Shadow DOM loading progress and download helpers (removed `nprogress`, `file-saver`, and `blob-util`).
+- **CI & Testing**: GitHub Actions verifies TypeScript (`tsc --noEmit`), Biome lint/format, Vitest unit tests, and publishes all 7 build artifacts to GitHub Releases.
+
+## Development
+
+```bash
+npm ci
+npm run typecheck
+npm run lint
+npm test
+npm run build:all
+```
+
+<details>
+<summary>Original README (TagoDR/MangaOnlineViewer)</summary>
+
 # Manga OnlineViewer
 
 ![Manga Icon Adult Script](https://cdn-icons-png.flaticon.com/128/9824/9824312.png)
@@ -203,3 +235,5 @@ javascript:(function() {
   ["<!-- @echo BOOKMARKLET -->", "https://cdn.jsdelivr.net/gh/TagoDR/MangaOnlineViewer@latest/dist/Manga_OnlineViewer_Adult.user.min.js"].map(s => document.body.appendChild(document.createElement('script')).src = s)
 })();
 ```
+
+</details>
