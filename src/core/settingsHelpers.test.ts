@@ -5,6 +5,7 @@ import {
   defaultSettings,
   haveSettingsChanged,
   mergeGlobalSettings,
+  parseShortcuts,
 } from './settingsHelpers.ts';
 
 describe('settingsHelpers', () => {
@@ -73,4 +74,10 @@ describe('settingsHelpers', () => {
     const mergedFresh = mergeGlobalSettings({}, defaults);
     expect(mergedFresh.keybinds.TOGGLE_SIDEBAR).toEqual(['M']);
   });
+});
+
+it('preserves the comma shortcut when saving other bindings', () => {
+  expect(parseShortcuts(' , ')).toEqual([',']);
+  expect(parseShortcuts(' W , up , num_8 ')).toEqual(['W', 'up', 'num_8']);
+  expect(parseShortcuts('')).toEqual([]);
 });

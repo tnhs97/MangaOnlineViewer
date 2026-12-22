@@ -1,6 +1,7 @@
 import type { Ref } from 'lit/directives/ref.js';
 import _ from 'lodash';
 import { saveSettingsValue, setAppStateValue } from '../../core/settings.ts';
+import { parseShortcuts } from '../../core/settingsHelpers.ts';
 import keybindings from './keybindings.ts';
 
 /**
@@ -33,10 +34,7 @@ export function saveKeybindings(keybindsRefs: Record<string, Ref<HTMLInputElemen
   _.keys(keybindsRefs).forEach(id => {
     const element = keybindsRefs[id].value;
     if (element) {
-      const keys = element.value
-        .split(',')
-        .map(value => value.trim())
-        .filter(key => key !== '');
+      const keys = parseShortcuts(element.value);
       newKeybinds[id] = keys.length > 0 ? keys : undefined;
     }
   });

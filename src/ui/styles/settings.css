@@ -4,16 +4,15 @@
 
 #SettingsPanel .settings-tabs {
   position: sticky;
-  top: -1rem;
+  top: 0;
   z-index: 5;
   display: flex;
   align-items: center;
   gap: 4px;
   padding: 5px;
-  margin: -4px 0 8px;
-  border-radius: 10px;
-  border: 1px solid var(--theme-border-color);
-  background: var(--theme-background-color);
+  margin: 0 0 14px;
+  border-radius: 8px;
+  background: var(--sidebar-control);
 }
 
 #SettingsPanel .settings-tab {
@@ -26,9 +25,10 @@
   font: inherit;
   font-size: 12px;
   font-weight: 600;
-  padding: 7px 6px;
+  padding: 8px 4px;
   cursor: pointer;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
   transition:
     background-color 140ms ease,
     color 140ms ease;
@@ -57,25 +57,21 @@
 }
 
 #SettingsPanel fieldset {
-  border: 1px solid var(--theme-border-color);
-  background: var(--theme-hightlight-color);
-  padding: 12px 14px;
+  border: 0;
+  min-width: 0;
   margin: 0;
-  border-radius: 12px;
+  padding: 0 0 15px;
+  border-bottom: 1px solid var(--theme-border-color);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
-
 #SettingsPanel legend {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--theme-muted-text-color, var(--theme-text-color));
-  padding: 0 6px;
+  padding: 0 0 10px;
 }
-
 #SettingsPanel .ControlLabel {
   display: flex;
   flex-flow: row wrap;
@@ -144,7 +140,8 @@
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
-  gap: 6px;
+  justify-content: center;
+  gap: 4px;
 }
 
 #Chapter:not(.Vertical) ~ #SettingsPanel .verticalSeparator {
@@ -160,4 +157,43 @@
 #ResetSettings,
 #ResetSettings::part(base) {
   width: 100%;
+}
+
+#SettingsPanelGeneral .ControlLabel,
+#SettingsPanelTheme .ColorSchemeSelector,
+#SettingsPanelTheme .ThemeSelector {
+  padding: 3px 10px 3px 14px;
+  background: var(--sidebar-control);
+  min-height: 44px;
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+#SettingsPanelGeneral span,
+#SettingsPanelTheme label {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+#SettingsPanelGeneral select {
+  background: transparent;
+  max-width: 55%;
+  padding: 0 3px;
+  color: var(--theme-text-color);
+  border: 0;
+  cursor: pointer;
+}
+#SettingsPanelGeneral select option {
+  background: var(--theme-background-color);
+}
+#ResetSettings::part(base) {
+  background: var(--sidebar-control);
+  color: var(--theme-text-color);
+  border: 0;
+  border-radius: 6px;
+  justify-content: flex-start;
+  font-size: 14px;
+}
+
+#SettingsPanel::part(footer) {
+  display: none;
 }

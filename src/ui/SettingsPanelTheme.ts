@@ -7,7 +7,7 @@ import { changeColorScheme, changeTheme } from './events/theming.ts';
 function theme() {
   return html`
     <div class="ControlLabel ColorSchemeSelector">
-      <label>${getLocaleString('COLOR_SCHEME')}</label>
+      <label><mov-icon size="18px" name="IconMoon"></mov-icon>${getLocaleString('COLOR_SCHEME')}</label>
       <toggle-button
         id="ColorScheme"
         mode="theme"
@@ -17,7 +17,7 @@ function theme() {
       </toggle-button>
     </div>
     <div class="ControlLabel ThemeSelector">
-      <label>${getLocaleString('THEME_COLOR')}</label>
+      <label><mov-icon size="18px" name="IconPalette"></mov-icon>${getLocaleString('THEME_COLOR')}</label>
       <mov-color-picker
         id="ThemeHex"
         .value="${getSettingsValue('theme')}"

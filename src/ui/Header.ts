@@ -33,6 +33,7 @@ import {
   IconChevronLeft,
   IconChevronRight,
   IconFileDownload,
+  IconFolderOpen,
   IconKeyboard,
   IconLayoutDashboard,
   IconListNumbers,
@@ -222,8 +223,9 @@ export class Header extends LitElement {
         }}>
         <div class="tools">
           <button title=${t('CLOSE')} aria-label=${t('CLOSE')} @click=${this.close}>${IconX}</button>
+          <strong>${IconBook}${t('READER_TITLE')}</strong>
         </div>
-        <h1>${IconBook}<span>${manga.title || 'Manga Online Viewer'}</span></h1>
+        <h1>${IconFolderOpen}<span>${manga.title || 'Manga Online Viewer'}</span></h1>
         ${
           manga.series
             ? html`<a class="series" id="series" href=${sanitizeUrl(manga.series)}
@@ -244,8 +246,8 @@ export class Header extends LitElement {
             ${download === 'working' ? IconLoader2 : IconFileDownload}${t('DOWNLOAD_ZIP')}</button>
         </section>
         <section>
-          <button class="row" @click=${buttonKeybindingsOpen}>${IconKeyboard}${t('KEYBINDINGS')}</button>
-          <button class="row" @click=${buttonSettingsOpen}>${IconSettings}${t('SETTINGS')}</button>
+          <button class="row" @click=${buttonKeybindingsOpen}>${IconKeyboard}${t('KEYBINDINGS')}${IconChevronRight}</button>
+          <button class="row" @click=${buttonSettingsOpen}>${IconSettings}${t('SETTINGS')}${IconChevronRight}</button>
         </section>
       </aside>
     `;

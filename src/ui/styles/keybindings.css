@@ -1,52 +1,116 @@
-#KeybindingsPanel div {
-  line-height: 1.5;
-}
-
-#KeybindingsPanel #KeybindingsList {
-  display: grid;
-  grid-template-columns: 1fr 1.4fr;
-  align-items: center;
-  gap: 8px 12px;
-  font-size: 13px;
-}
-
-#KeybindingsPanel .ControlButton {
-  margin-left: 4px;
-  justify-content: center;
-  align-items: center;
-  padding: 6px 12px;
-  gap: 0.5em;
-}
-
-#KeybindingsPanel label {
-  display: block;
-  font-weight: 500;
-}
-
-#KeybindingsPanel input {
-  display: inline-block;
-  width: 100%;
-  box-sizing: border-box;
-  padding: 6px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--theme-border-color);
-  background: var(--theme-hightlight-color);
+#KeybindingsPanel {
   color: var(--theme-text-color);
+}
+.shortcut-search,
+.binding,
+.caps {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.shortcut-search {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0 11px;
+  background: var(--theme-body-background);
+  border: 1px solid var(--theme-border-color);
+  border-radius: 6px;
+  color: var(--theme-muted-text-color, var(--theme-text-color));
+}
+#KeybindingsPanel input {
+  background: transparent;
+  color: var(--theme-text-color);
+  font: inherit;
+  font-size: 13px;
+  min-width: 0;
+  flex: 1;
+  height: 38px;
+  border: none;
+}
+#KeybindingsPanel input::placeholder {
+  color: var(--theme-muted-text-color, var(--theme-text-color));
+}
+#KeybindingsPanel input:focus-visible {
+  outline: 2px solid var(--mov-color-fill-loud);
+}
+#KeybindingsPanel section {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--theme-border-color);
+}
+#KeybindingsPanel h3 {
+  margin: 0 0 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--theme-muted-text-color, var(--theme-text-color));
+}
+.binding {
+  justify-content: space-between;
+  box-sizing: border-box;
+  min-height: 32px;
+  padding: 4px 9px;
+  background: color-mix(in srgb, var(--theme-text-color) 10%, var(--theme-background-color));
+  border-radius: 6px;
+  margin-top: 3px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.binding[hidden] {
+  display: none;
+}
+.caps {
+  gap: 4px;
+  justify-content: end;
+  flex-wrap: wrap;
+  flex: none;
+  max-width: 60%;
+}
+.caps kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  min-height: 23px;
+  box-sizing: border-box;
+  padding: 2px 5px;
+  font:
+    600 12px / 1.2 system-ui,
+    sans-serif;
+  border: 1px solid color-mix(in srgb, var(--mov-color-fill-loud) 60%, var(--theme-border-color));
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--mov-color-fill-loud) 27%, var(--theme-background-color));
+}
+.binding:has(input) {
+  flex-wrap: wrap;
+}
+.binding label {
+  width: 41%;
+}
+#KeybindingsPanel .KeybindInput {
+  background: var(--theme-body-background);
+  padding: 0 7px;
+  border-radius: 4px;
+  height: 32px;
+}
+.binding small {
+  width: 100%;
+  font-size: 12px;
+  font-weight: bold;
+}
+#HotKeysRules {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--theme-muted-text-color, var(--theme-text-color));
+}
+.controls mov-button::part(base) {
+  background: var(--sidebar-control);
+  color: var(--theme-text-color);
+  border-radius: 6px;
+  min-height: 34px;
+  padding: 0 10px;
   font-size: 13px;
 }
 
-#KeybindingsPanel input:focus {
-  outline: 2px solid var(--mov-color-fill-loud);
-  outline-offset: 1px;
-}
-
-#KeybindingsPanel #HotKeysRules {
-  grid-column: span 2;
-  margin-top: 16px;
-  padding: 12px;
-  border-radius: 10px;
-  border: 1px solid var(--theme-border-color);
-  background: var(--theme-hightlight-color);
-  font-size: 12px;
-  color: var(--theme-muted-text-color, var(--theme-text-color));
+#KeybindingsPanel::part(footer) {
+  display: none;
 }

@@ -72,7 +72,7 @@ export default class SettingsPanel extends LitElement {
         placement="end"
         class="${getAppStateValue('device')}"
       >
-        <h2 slot="label">${getLocaleString('SETTINGS')}</h2>
+        <h2 slot="label"><mov-icon name="IconSettings" size="18px"></mov-icon>${getLocaleString('SETTINGS')}</h2>
         ${
           isOpen
             ? html`
@@ -142,7 +142,7 @@ export default class SettingsPanel extends LitElement {
                 }
                 <mov-button
                   id="ResetSettings"
-                  appearance="outlined"
+                  appearance="filled"
                   @click="${resetSettings}"
                   title="${getLocaleString('BUTTON_RESET_SETTINGS')}"
                 >

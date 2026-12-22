@@ -67,6 +67,12 @@ export default {
   BOOKMARK_SAVED: 'Favori enregistré',
   BOOKMARK_MESSAGE:
     'La prochaine fois que vous ouvrirez ce chapitre, il reprendra à partir de: Page ##num## (Seulement UNE FOIS par favori)',
+  READER_TITLE: 'Lecteur',
+  FIND_SHORTCUT: 'Rechercher une action ou une touche',
+  NO_SHORTCUTS: 'Aucun raccourci trouvé',
+  SHORTCUT_VIEW: 'Affichage',
+  SHORTCUT_SCROLL: 'Défilement automatique',
+  SHORTCUT_CONFLICT: 'Raccourci partagé',
   KEYBINDINGS: 'Raccourcis clavier',
   EDIT_KEYBINDS: 'Modifier les raccourcis clavier',
   SAVE_KEYBINDS: 'Enregistrer les raccourcis clavier',

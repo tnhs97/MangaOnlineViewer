@@ -78,8 +78,8 @@ export default class Drawer extends LitElement {
     .header-bar {
       display: flex;
       align-items: center;
-      padding: 0.75rem 1rem;
-      border-bottom: 1px solid var(--theme-border-color, #e0e0e0);
+      padding: 0 12px;
+      min-height:66px;
       flex-shrink: 0;
     }
     .action-item {
@@ -88,8 +88,16 @@ export default class Drawer extends LitElement {
     .header-content {
       order: 2;
       flex-grow: 1;
-      text-align: center;
-      font-weight: bold;
+      text-align: start;
+      min-width:0;
+    }
+    ::slotted(h2) {
+      display:flex;
+      align-items:center;
+      gap:8px;
+      margin:0;
+      font:600 17px/1.25 Inter,system-ui,sans-serif;
+      overflow-wrap:anywhere;
     }
     .close-button-container {
       order: 3;
@@ -130,7 +138,9 @@ export default class Drawer extends LitElement {
     }
     .content-slot {
       display: block;
-      padding: 1rem;
+      padding: 0 13px 16px;
+      scrollbar-width: thin;
+      font:500 14px/1.4 Inter,system-ui,sans-serif;
       overflow-y: auto;
       flex-grow: 1;
     }

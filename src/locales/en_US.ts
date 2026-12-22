@@ -67,6 +67,12 @@ export default {
   BOOKMARK_SAVED: 'Bookmark Saved',
   BOOKMARK_MESSAGE:
     'Next time you open this chapter it will resume from: Page ##num## (Only ONCE per Bookmark)',
+  READER_TITLE: 'Reader',
+  FIND_SHORTCUT: 'Find an action or key',
+  NO_SHORTCUTS: 'No matching shortcuts',
+  SHORTCUT_VIEW: 'View mode',
+  SHORTCUT_SCROLL: 'Auto scroll',
+  SHORTCUT_CONFLICT: 'Shared shortcut',
   KEYBINDINGS: 'Keybindings',
   EDIT_KEYBINDS: 'Edit KeyBindings',
   SAVE_KEYBINDS: 'Save KeyBindings',
