@@ -63,6 +63,12 @@ export type ILocale = {
   BOOKMARK_REMOVED: string;
   BOOKMARK_SAVED: string;
   BOOKMARK_MESSAGE: string;
+  READER_TITLE: string;
+  FIND_SHORTCUT: string;
+  NO_SHORTCUTS: string;
+  SHORTCUT_VIEW: string;
+  SHORTCUT_SCROLL: string;
+  SHORTCUT_CONFLICT: string;
   KEYBINDINGS: string;
   EDIT_KEYBINDS: string;
   SAVE_KEYBINDS: string;

@@ -196,3 +196,13 @@ export function mergeGlobalSettings(saved: Partial<ISettings>, defaults: ISettin
   merged.keybinds = nextKeybinds;
   return merged;
 }
+
+export function parseShortcuts(value: string) {
+  // A lone comma is the default decrease-speed binding.
+  return value.trim() === ','
+    ? [',']
+    : value
+        .split(',')
+        .map(key => key.trim())
+        .filter(Boolean);
+}

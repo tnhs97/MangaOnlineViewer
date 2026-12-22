@@ -1,11 +1,11 @@
 :host {
   --panel: var(--theme-background-color, #191a1c);
-  --control: color-mix(in srgb, var(--theme-text-color) 17%, var(--panel));
+  --control: var(--sidebar-control, color-mix(in srgb, var(--theme-text-color) 17%, var(--panel)));
   --field: color-mix(in srgb, var(--theme-text-color) 8%, var(--panel));
   display: block;
   color: var(--theme-text-color);
   font:
-    500 15px / 1.4 Inter,
+    500 14px / 1.4 Inter,
     system-ui,
     sans-serif;
 }
@@ -78,7 +78,7 @@ h1 {
 button,
 .row {
   justify-content: center;
-  border-radius: 5px;
+  border-radius: 6px;
   min-height: 40px;
   padding: 6px;
   background: var(--control);
@@ -91,8 +91,26 @@ svg {
 }
 .tools {
   display: flex;
-  justify-content: space-between;
-  margin: 0 -6px 12px;
+  align-items: center;
+  gap: 8px;
+  margin: 0 -4px 12px;
+  height: 54px;
+}
+.tools strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.tools svg,
+.row svg {
+  width: 18px;
+  height: 18px;
+}
+.row svg:last-child:not(:first-child) {
+  margin-left: auto;
+  width: 15px;
 }
 .tools button,
 .series {
@@ -159,7 +177,7 @@ section + section {
   align-items: center;
   padding: 6px 14px;
   background: var(--field);
-  border-radius: 5px;
+  border-radius: 6px;
   cursor: text;
   font-variant-numeric: tabular-nums;
 }

@@ -67,6 +67,12 @@ export default {
   BOOKMARK_SAVED: 'Marca pagina Salvo',
   BOOKMARK_MESSAGE:
     'Proxima vez que abrir este capitulo continuará a partir da Pagina ##num## (Apenas UMA VEZ por marca pagina)',
+  READER_TITLE: 'Leitor',
+  FIND_SHORTCUT: 'Buscar ação ou tecla',
+  NO_SHORTCUTS: 'Nenhum atalho encontrado',
+  SHORTCUT_VIEW: 'Modo de exibição',
+  SHORTCUT_SCROLL: 'Rolagem automática',
+  SHORTCUT_CONFLICT: 'Atalho compartilhado',
   KEYBINDINGS: 'Atalhos',
   EDIT_KEYBINDS: 'Editar Atalhos',
   SAVE_KEYBINDS: 'Salvar Atalhos',

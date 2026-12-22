@@ -26,6 +26,7 @@
   box-sizing: border-box;
   min-height: 100vh;
   --mov-font-size-m: 15px;
+  --sidebar-control: color-mix(in srgb, var(--theme-text-color) 17%, var(--theme-background-color));
   --sidebar-width: min(380px, 92vw);
   --sidebar-transition: transform 0.25s ease-out;
   scrollbar-width: thin;

@@ -67,6 +67,12 @@ export default {
   BOOKMARK_SAVED: 'Marcador guardado',
   BOOKMARK_MESSAGE:
     'La próxima vez que abra este capítulo, continuará desde la página ##num## (Sólo UNA VEZ por Marcador)',
+  READER_TITLE: 'Lector',
+  FIND_SHORTCUT: 'Buscar acción o tecla',
+  NO_SHORTCUTS: 'No hay atajos coincidentes',
+  SHORTCUT_VIEW: 'Modo de vista',
+  SHORTCUT_SCROLL: 'Desplazamiento automático',
+  SHORTCUT_CONFLICT: 'Atajo compartido',
   KEYBINDINGS: 'Atajos de teclado',
   EDIT_KEYBINDS: 'Editar atajos',
   SAVE_KEYBINDS: 'Guardar atajos',

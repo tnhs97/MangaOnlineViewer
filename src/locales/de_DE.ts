@@ -67,6 +67,12 @@ export default {
   BOOKMARK_SAVED: 'Lesezeichen gespeichert',
   BOOKMARK_MESSAGE:
     'Beim nächsten Öffnen dieses Kapitels wird ab fortgesetzt: Seite ##num## (Nur EINMAL pro Lesezeichen)',
+  READER_TITLE: 'Leser',
+  FIND_SHORTCUT: 'Aktion oder Taste suchen',
+  NO_SHORTCUTS: 'Keine passenden Tastenkürzel',
+  SHORTCUT_VIEW: 'Ansicht',
+  SHORTCUT_SCROLL: 'Automatischer Bildlauf',
+  SHORTCUT_CONFLICT: 'Mehrfach belegte Taste',
   KEYBINDINGS: 'Tastenkürzel',
   EDIT_KEYBINDS: 'Tastenkürzel bearbeiten',
   SAVE_KEYBINDS: 'Tastenkürzel speichern',
