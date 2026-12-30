@@ -3,6 +3,7 @@ import { classMap } from 'lit/directives/class-map.js';
 import { ref } from 'lit/directives/ref.js';
 import { getAppStateValue, getSettingsValue } from '../core/settings.ts';
 import { isSpreadViewMode } from '../core/spreads.ts';
+import { recordActionUsage } from '../core/usageLog.ts';
 import type { IManga } from '../types/index.ts';
 import {
   transformScrollToHorizontal,
@@ -83,7 +84,9 @@ const Reader = (manga: IManga, onToggleZen?: () => void) => html`
       if (!hit.eligible) return;
       e.preventDefault();
       e.stopPropagation();
-      toggleShiftPairing(hit.page ?? downPage);
+      if (toggleShiftPairing(hit.page ?? downPage)) {
+        recordActionUsage('SHIFT_PAIRING', 'ui', 'middle-click');
+      }
     }}
     @click=${(e: MouseEvent) => {
       if (e.button !== 0 || !onToggleZen) return;

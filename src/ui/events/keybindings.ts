@@ -8,10 +8,12 @@ import {
   setAppStateValue,
 } from '../../core/settings.ts';
 import { isSpreadViewMode } from '../../core/spreads.ts';
+import { recordActionUsage } from '../../core/usageLog.ts';
+import type { ViewMode } from '../../types/index.ts';
 import { isStandalone, logScript } from '../../utils/tampermonkey.ts';
 import { toggleAutoScroll } from './autoscroll.ts';
 import { buttonGlobalHideImageControls } from './globals.ts';
-import { stepPage, toggleShiftPairing } from './navigation.ts';
+import { getCurrentSpreadLayout, goToPage, stepPage, toggleShiftPairing } from './navigation.ts';
 import { changeAutoScrollSpeed } from './options.ts';
 import { updateViewMode } from './viewmode.ts';
 import { changeGlobalZoom, changeZoomByStep } from './zoom.ts';
@@ -48,6 +50,47 @@ function scrollVertical(sign: 1 | -1) {
     top: 0.8 * window.innerHeight * sign,
     behavior: 'smooth',
   });
+}
+
+function isRTLReadingMode(viewMode: ViewMode): boolean {
+  return viewMode === 'Manga' || viewMode === 'FluidRTL';
+}
+
+function turnHorizontal(side: 'left' | 'right') {
+  const viewMode = getSettingsValue('viewMode');
+  const zoomMode = getSettingsValue('zoomMode');
+  const direction: 1 | -1 = isRTLReadingMode(viewMode)
+    ? side === 'left'
+      ? 1
+      : -1
+    : side === 'right'
+      ? 1
+      : -1;
+
+  if (isSpreadViewMode(viewMode)) {
+    stepPage(direction);
+  } else if (viewMode.startsWith('Fluid')) {
+    scrollFluid(direction);
+  } else if (zoomMode === 'height') {
+    stepPage(direction);
+  } else {
+    scrollVertical(direction);
+  }
+}
+
+function goToBoundaryPage(edge: 'first' | 'last') {
+  const manga = getAppStateValue('manga');
+  if (!manga) return;
+  const first = Math.max(1, manga.begin ?? 1);
+  const last = Math.max(first, manga.pages);
+  if (isSpreadViewMode(getSettingsValue('viewMode'))) {
+    const layout = getCurrentSpreadLayout();
+    const targetSpread =
+      edge === 'first' ? layout?.spreads[0] : layout?.spreads[layout.spreads.length - 1];
+    goToPage(targetSpread?.anchorPage ?? (edge === 'first' ? first : last));
+  } else {
+    goToPage(edge === 'first' ? first : last);
+  }
 }
 
 function doScrolling(sign: 1 | -1) {
@@ -92,6 +135,18 @@ const actions: Record<string, () => void> = {
   },
   SCROLL_DOWN() {
     doScrolling(1);
+  },
+  TURN_LEFT() {
+    turnHorizontal('left');
+  },
+  TURN_RIGHT() {
+    turnHorizontal('right');
+  },
+  FIRST_PAGE() {
+    goToBoundaryPage('first');
+  },
+  LAST_PAGE() {
+    goToBoundaryPage('last');
   },
   RETURN_CHAPTER_LIST() {
     returnToChapterList();
@@ -162,6 +217,17 @@ function isEditableEventTarget(event: KeyboardEvent): boolean {
   });
 }
 
+function formatEventKey(event: KeyboardEvent): string {
+  const mods: string[] = [];
+  if (event.ctrlKey) mods.push('Ctrl');
+  if (event.altKey) mods.push('Alt');
+  if (event.shiftKey && event.key.length > 1) mods.push('Shift');
+  if (event.metaKey) mods.push('Meta');
+  const base =
+    event.key === ' ' ? 'Space' : event.key.length === 1 ? event.key.toLowerCase() : event.key;
+  return mods.length > 0 ? `${mods.join('+')}+${base}` : base;
+}
+
 /**
  * Initializes the keybinding system.
  * It first unbinds all existing hotkeys to prevent conflicts, then re-binds them
@@ -178,7 +244,14 @@ function keybindings() {
   _.keys(getSettingsValue('keybinds')).forEach(key => {
     const keys = getSettingsValue('keybinds')[key]?.join(',') ?? '';
     if (!keys || !actions[key]) return;
-    const runAction = _.throttle(() => actions[key](), 100, { leading: true, trailing: false });
+    const runAction = _.throttle(
+      (pressedKey: string) => {
+        recordActionUsage(key, 'keyboard', pressedKey);
+        actions[key]();
+      },
+      100,
+      { leading: true, trailing: false },
+    );
     hotkeys(keys, event => {
       if (getAppStateValue('panel') === 'keybindingsEditor') return;
       if (isEditableEventTarget(event)) return;
@@ -186,7 +259,7 @@ function keybindings() {
       event.preventDefault();
       event.stopImmediatePropagation();
       event.stopPropagation();
-      runAction();
+      runAction(formatEventKey(event));
     });
   });
 }

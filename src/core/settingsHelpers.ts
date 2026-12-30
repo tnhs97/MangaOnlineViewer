@@ -30,8 +30,12 @@ export const defaultSettings: ISettings = {
   zoomStep: 30,
   zoomValue: 100,
   keybinds: {
-    SCROLL_UP: ['up', 'W', 'num_8'],
-    SCROLL_DOWN: ['down', 'S', 'num_2'],
+    SCROLL_UP: ['up', 'W', 'num_8', 'pageup'],
+    SCROLL_DOWN: ['down', 'S', 'num_2', 'pagedown'],
+    TURN_LEFT: ['left', 'A'],
+    TURN_RIGHT: ['right', 'D'],
+    FIRST_PAGE: ['home'],
+    LAST_PAGE: ['end'],
     RETURN_CHAPTER_LIST: ['backspace', 'del', 'num_decimal'],
     ENLARGE: ['-', 'num_add', 'E'],
     REDUCE: ['=', 'num_subtract', 'Q'],
@@ -185,22 +189,24 @@ export function mergeGlobalSettings(saved: Partial<ISettings>, defaults: ISettin
     const defaultKeys = defaults.keybinds[action];
     nextKeybinds[action] = savedKeys ? [...savedKeys] : defaultKeys ? [...defaultKeys] : undefined;
   }
-  if (
-    saved.keybinds?.TOGGLE_SIDEBAR === undefined &&
-    Object.entries(nextKeybinds).some(
-      ([action, keys]) =>
-        action !== 'TOGGLE_SIDEBAR' && keys?.some(key => key.toUpperCase() === 'M'),
-    )
-  ) {
-    nextKeybinds.TOGGLE_SIDEBAR = [];
-  }
-  if (
-    saved.keybinds?.SHIFT_PAIRING === undefined &&
-    Object.entries(nextKeybinds).some(
-      ([action, keys]) => action !== 'SHIFT_PAIRING' && keys?.some(key => key === '/'),
-    )
-  ) {
-    nextKeybinds.SHIFT_PAIRING = [];
+  const protectedNewActions = [
+    'TOGGLE_SIDEBAR',
+    'SHIFT_PAIRING',
+    'TURN_LEFT',
+    'TURN_RIGHT',
+    'FIRST_PAGE',
+    'LAST_PAGE',
+  ] as const;
+
+  for (const action of protectedNewActions) {
+    if (saved.keybinds?.[action] !== undefined) continue;
+    const claimed = new Set(
+      Object.entries(nextKeybinds)
+        .filter(([other]) => other !== action)
+        .flatMap(([, keys]) => (keys ?? []).map(k => k.toLowerCase())),
+    );
+    const current = nextKeybinds[action] ?? [];
+    nextKeybinds[action] = current.filter(k => !claimed.has(k.toLowerCase()));
   }
   merged.keybinds = nextKeybinds;
   return merged;

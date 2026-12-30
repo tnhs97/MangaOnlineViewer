@@ -39,6 +39,11 @@ export type ILocale = {
   VIEW_MODE_BOOK: string;
   VIEW_MODE_MANGA: string;
   VIEW_MODE_GALLERY: string;
+  VIEW_LAYOUT_DOUBLE: string;
+  VIEW_LAYOUT_HORIZONTAL: string;
+  VIEW_DIRECTION_RTL: string;
+  VIEW_DIRECTION_LTR: string;
+  VIEW_VERTICAL_SPACED: string;
   FIT_WIDTH_OVERSIZED: string;
   SHOW_THUMBNAILS: string;
   HIDE_CONTROLS: string;
@@ -111,6 +116,14 @@ export type ILocale = {
   SPEED_WARNING_MESSAGE: string;
   SCROLL_UP: string;
   SCROLL_DOWN: string;
+  TURN_LEFT: string;
+  TURN_RIGHT: string;
+  FIRST_PAGE: string;
+  LAST_PAGE: string;
+  USAGE_LOG: string;
+  COPY_REPORT: string;
+  COPIED: string;
+  RESET_LOG: string;
   CLOSE: string;
   CANCEL: string;
   LIST_EMPTY: string;

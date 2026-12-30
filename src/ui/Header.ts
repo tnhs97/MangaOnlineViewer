@@ -13,6 +13,7 @@ import {
   getLocaleString as t,
 } from '../core/settings.ts';
 import { isSpreadViewMode } from '../core/spreads.ts';
+import { recordActionUsage } from '../core/usageLog.ts';
 import type { HeaderMode, IManga, ViewMode } from '../types/index.ts';
 import './components/Slider.ts';
 import { toggleAutoScroll } from './events/autoscroll.ts';
@@ -32,8 +33,13 @@ import { buttonKeybindingsOpen, buttonSettingsOpen } from './events/panels.ts';
 import { updateViewMode } from './events/viewmode.ts';
 import { changeGlobalZoom, changeZoom, changeZoomByStep } from './events/zoom.ts';
 import {
+  IconArrowAutofitDown,
+  IconArrowAutofitLeft,
+  IconArrowAutofitRight,
   IconArrowsLeftRight,
   IconBook,
+  IconBookArrowLeft,
+  IconBookArrowRight,
   IconBookmarks,
   IconBooksReturn,
   IconCategory,
@@ -49,21 +55,40 @@ import {
   IconPlayerPause,
   IconPlayerPlay,
   IconSettings,
+  IconSpacingVertical,
   IconX,
   IconZoomIn,
   IconZoomOut,
 } from './icons/index.ts';
 import styles from './styles/header.css?inline';
 
-const views = {
-  WebComic: 'VIEW_MODE_WEBCOMIC',
-  Vertical: 'VIEW_MODE_VERTICAL',
-  FluidLTR: 'VIEW_MODE_LEFT',
-  FluidRTL: 'VIEW_MODE_RIGHT',
-  Book: 'VIEW_MODE_BOOK',
-  Manga: 'VIEW_MODE_MANGA',
-  Gallery: 'VIEW_MODE_GALLERY',
-} as const;
+type LayoutGroup = 'double' | 'vertical' | 'horizontal' | 'gallery';
+
+function getLayoutGroup(mode: ViewMode): LayoutGroup {
+  if (mode === 'Book' || mode === 'Manga') return 'double';
+  if (mode === 'FluidLTR' || mode === 'FluidRTL') return 'horizontal';
+  if (mode === 'Gallery') return 'gallery';
+  return 'vertical';
+}
+
+function getViewModeActionName(mode: ViewMode): string {
+  switch (mode) {
+    case 'WebComic':
+      return 'VIEW_MODE_WEBCOMIC';
+    case 'Vertical':
+      return 'VIEW_MODE_VERTICAL';
+    case 'FluidLTR':
+      return 'VIEW_MODE_LEFT';
+    case 'FluidRTL':
+      return 'VIEW_MODE_RIGHT';
+    case 'Book':
+      return 'VIEW_MODE_BOOK';
+    case 'Manga':
+      return 'VIEW_MODE_MANGA';
+    case 'Gallery':
+      return 'VIEW_MODE_GALLERY';
+  }
+}
 
 @customElement('reader-header')
 @useStores(settings, locale, headerAppState, navbarAppState)
@@ -78,6 +103,8 @@ export class Header extends LitElement {
   @state() private pageInputValue: string | null = null;
   @query('#PageNumber') private pageInput?: HTMLInputElement;
   private mode?: HeaderMode;
+  private preferredDirection: 'rtl' | 'ltr' = 'rtl';
+  private preferredVertical: 'WebComic' | 'Vertical' = 'WebComic';
   private readonly narrow = window.matchMedia('(max-width: 800px)');
 
   connectedCallback() {
@@ -94,6 +121,10 @@ export class Header extends LitElement {
 
   protected willUpdate(changed: PropertyValues<this>) {
     this.mode = getSettingsValue('header');
+    const viewMode = getSettingsValue('viewMode');
+    if (viewMode === 'Manga' || viewMode === 'FluidRTL') this.preferredDirection = 'rtl';
+    else if (viewMode === 'Book' || viewMode === 'FluidLTR') this.preferredDirection = 'ltr';
+    else if (viewMode === 'WebComic' || viewMode === 'Vertical') this.preferredVertical = viewMode;
     if (changed.has('zenMode') && this.zenMode) {
       this.expanded = false;
     }
@@ -138,7 +169,10 @@ export class Header extends LitElement {
   private submitPage(event: SubmitEvent) {
     event.preventDefault();
     const value = this.pageInput?.value.trim();
-    if (value && /^\d+$/.test(value)) goToPage(Number(value));
+    if (value && /^\d+$/.test(value)) {
+      recordActionUsage('GO_TO_PAGE', 'ui', 'sidebar-input');
+      goToPage(Number(value));
+    }
     this.pageInput?.blur();
   }
 
@@ -174,23 +208,138 @@ export class Header extends LitElement {
     `;
   }
 
+  private applySidebarViewMode(mode: ViewMode) {
+    recordActionUsage(getViewModeActionName(mode), 'ui', 'sidebar');
+    updateViewMode(mode)();
+  }
+
+  private selectLayout(group: LayoutGroup) {
+    if (group === 'double') {
+      this.applySidebarViewMode(this.preferredDirection === 'rtl' ? 'Manga' : 'Book');
+    } else if (group === 'horizontal') {
+      this.applySidebarViewMode(this.preferredDirection === 'rtl' ? 'FluidRTL' : 'FluidLTR');
+    } else if (group === 'gallery') {
+      this.applySidebarViewMode('Gallery');
+    } else {
+      this.applySidebarViewMode(this.preferredVertical);
+    }
+  }
+
+  private selectDirection(direction: 'rtl' | 'ltr', layout: LayoutGroup) {
+    this.preferredDirection = direction;
+    if (layout === 'double') {
+      this.applySidebarViewMode(direction === 'rtl' ? 'Manga' : 'Book');
+    } else if (layout === 'horizontal') {
+      this.applySidebarViewMode(direction === 'rtl' ? 'FluidRTL' : 'FluidLTR');
+    }
+  }
+
   private renderView() {
     const viewMode = getSettingsValue('viewMode');
+    const layout = getLayoutGroup(viewMode);
+    const isRTL =
+      viewMode === 'Manga' || viewMode === 'FluidRTL'
+        ? true
+        : viewMode === 'Book' || viewMode === 'FluidLTR'
+          ? false
+          : this.preferredDirection === 'rtl';
     const zoom = getSettingsValue('zoomMode');
     const value = getSettingsValue('zoomValue');
     const spreadMode = isSpreadViewMode(viewMode);
     const nav = spreadMode ? getNavigationStepState() : null;
     const shiftShortcut = getSettingsValue('keybinds').SHIFT_PAIRING?.join(' / ');
     return html`
-      <label class="row view">${IconLayoutDashboard}
-        <select aria-label=${t('VIEW_MENU')} @change=${(event: Event) =>
-          updateViewMode((event.currentTarget as HTMLSelectElement).value as ViewMode)()}>
-          ${Object.entries(views).map(
-            ([mode, label]) => html`
-            <option value=${mode} .selected=${mode === viewMode}>${t(label)}</option>`,
-          )}
-        </select>
-      </label>
+      <div class="mode-picker">
+        <div class="mode-grid" role="group" aria-label=${t('VIEW_MENU')}>
+          <button
+            type="button"
+            data-layout="double"
+            aria-pressed=${layout === 'double'}
+            title=${t(isRTL ? 'VIEW_MODE_MANGA' : 'VIEW_MODE_BOOK')}
+            @click=${() => this.selectLayout('double')}
+          >
+            ${isRTL ? IconBookArrowLeft : IconBookArrowRight}
+            <span>${t('VIEW_LAYOUT_DOUBLE')}</span>
+          </button>
+          <button
+            type="button"
+            data-layout="vertical"
+            aria-pressed=${layout === 'vertical'}
+            title=${t(this.preferredVertical === 'Vertical' ? 'VIEW_MODE_VERTICAL' : 'VIEW_MODE_WEBCOMIC')}
+            @click=${() => this.selectLayout('vertical')}
+          >
+            ${this.preferredVertical === 'Vertical' ? IconArrowAutofitDown : IconSpacingVertical}
+            <span>${t('VIEW_MODE_VERTICAL')}</span>
+          </button>
+          <button
+            type="button"
+            data-layout="horizontal"
+            aria-pressed=${layout === 'horizontal'}
+            title=${t(isRTL ? 'VIEW_MODE_RIGHT' : 'VIEW_MODE_LEFT')}
+            @click=${() => this.selectLayout('horizontal')}
+          >
+            ${isRTL ? IconArrowAutofitLeft : IconArrowAutofitRight}
+            <span>${t('VIEW_LAYOUT_HORIZONTAL')}</span>
+          </button>
+          <button
+            type="button"
+            data-layout="gallery"
+            aria-pressed=${layout === 'gallery'}
+            title=${t('VIEW_MODE_GALLERY')}
+            @click=${() => this.selectLayout('gallery')}
+          >
+            ${IconLayoutDashboard}
+            <span>${t('VIEW_MODE_GALLERY')}</span>
+          </button>
+        </div>
+        ${
+          layout === 'double' || layout === 'horizontal'
+            ? html`
+          <div class="mode-sub" role="group" aria-label="${t('VIEW_DIRECTION_RTL')} / ${t('VIEW_DIRECTION_LTR')}">
+            <button
+              type="button"
+              data-direction="rtl"
+              aria-pressed=${viewMode === 'Manga' || viewMode === 'FluidRTL'}
+              @click=${() => this.selectDirection('rtl', layout)}
+            >
+              ${IconArrowAutofitLeft}
+              <span>${t('VIEW_DIRECTION_RTL')}</span>
+            </button>
+            <button
+              type="button"
+              data-direction="ltr"
+              aria-pressed=${viewMode === 'Book' || viewMode === 'FluidLTR'}
+              @click=${() => this.selectDirection('ltr', layout)}
+            >
+              <span>${t('VIEW_DIRECTION_LTR')}</span>
+              ${IconArrowAutofitRight}
+            </button>
+          </div>`
+            : layout === 'vertical'
+              ? html`
+          <div class="mode-sub" role="group" aria-label=${t('VIEW_MODE_VERTICAL')}>
+            <button
+              type="button"
+              data-vertical="WebComic"
+              aria-pressed=${viewMode === 'WebComic'}
+              @click=${() => this.applySidebarViewMode('WebComic')}
+            >
+              ${IconSpacingVertical}
+              <span>${t('VIEW_MODE_WEBCOMIC')}</span>
+            </button>
+            <button
+              type="button"
+              data-vertical="Vertical"
+              aria-pressed=${viewMode === 'Vertical'}
+              @click=${() => this.applySidebarViewMode('Vertical')}
+            >
+              ${IconArrowAutofitDown}
+              <span>${t('VIEW_VERTICAL_SPACED')}</span>
+            </button>
+          </div>`
+              : nothing
+        }
+      </div>
       ${
         spreadMode
           ? html`
@@ -201,7 +350,10 @@ export class Header extends LitElement {
           ?disabled=${nav?.currentSpread?.isStandalone ?? false}
           aria-pressed=${nav?.currentSpread?.hasLeadingBlank ?? false}
           title=${shiftShortcut ? `${t('SHIFT_PAIRING')} (${shiftShortcut})` : t('SHIFT_PAIRING')}
-          @click=${() => toggleShiftPairing()}
+          @click=${() => {
+            recordActionUsage('SHIFT_PAIRING', 'ui', 'sidebar');
+            toggleShiftPairing();
+          }}
         >
           ${IconArrowsLeftRight}${t('SHIFT_PAIRING')}
         </button>`
@@ -235,6 +387,7 @@ export class Header extends LitElement {
           if (this.mode === 'hover' && e.pointerType === 'mouse') this.expanded = true;
         }}
         @click=${() => {
+          recordActionUsage('TOGGLE_SIDEBAR', 'ui', 'menu-button');
           this.expanded = true;
         }}>${IconMenu2}</button>
       <aside id="sidebar" ?inert=${!this.expanded} aria-hidden=${!this.expanded} aria-label=${t('READER_NAVIGATION')}

@@ -102,6 +102,71 @@
   line-height: 1.55;
   color: var(--theme-muted-text-color, var(--theme-text-color));
 }
+.usage-report {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--theme-border-color);
+  font-size: 12px;
+}
+.usage-report summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--theme-muted-text-color, var(--theme-text-color));
+  padding: 4px 0;
+}
+.usage-actions {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+}
+.usage-btn {
+  flex: 1;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--theme-border-color);
+  border-radius: 6px;
+  background: var(--sidebar-control);
+  color: var(--theme-text-color);
+  font: inherit;
+  cursor: pointer;
+}
+.usage-btn:focus-visible {
+  outline: 2px solid var(--mov-color-fill-loud);
+  outline-offset: 1px;
+}
+.usage-rows {
+  display: grid;
+  gap: 4px;
+}
+.usage-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 8px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--theme-text-color) 8%, var(--theme-background-color));
+}
+.usage-name {
+  font-weight: 600;
+}
+.usage-counts {
+  font-variant-numeric: tabular-nums;
+  color: var(--theme-muted-text-color, var(--theme-text-color));
+}
+.usage-keys {
+  width: 100%;
+  font-size: 11px;
+  color: var(--theme-muted-text-color, var(--theme-text-color));
+}
+.usage-unused,
+.usage-empty {
+  margin: 8px 0 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--theme-muted-text-color, var(--theme-text-color));
+  overflow-wrap: anywhere;
+}
 .controls mov-button::part(base) {
   background: var(--sidebar-control);
   color: var(--theme-text-color);

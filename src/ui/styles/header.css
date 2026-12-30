@@ -53,8 +53,7 @@ aside {
 }
 
 button,
-input,
-select {
+input {
   min-width: 0;
   font: inherit;
   color: inherit;
@@ -62,8 +61,7 @@ select {
   background: transparent;
 }
 
-button,
-select {
+button {
   cursor: pointer;
 }
 button,
@@ -194,21 +192,51 @@ input {
   font-size: 17px;
   outline: none;
 }
-.view {
-  position: relative;
-  padding-right: 10px;
+.mode-picker {
+  display: grid;
+  gap: 6px;
 }
-.view svg {
-  position: absolute;
-  pointer-events: none;
+.mode-grid,
+.mode-sub {
+  display: grid;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--field);
 }
-select {
-  width: 100%;
-  padding: 0 0 0 33px;
-  height: 30px;
+.mode-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-option {
-  background: var(--panel);
+.mode-sub {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.mode-grid button {
+  flex-direction: column;
+  gap: 4px;
+  min-block-size: 52px;
+  padding: 6px 2px;
+  font-size: 11.5px;
+  line-height: 1.15;
+  white-space: nowrap;
+  background: transparent;
+  border-radius: 6px;
+}
+.mode-grid button svg {
+  width: 18px;
+  height: 18px;
+}
+.mode-sub button {
+  gap: 6px;
+  min-block-size: 34px;
+  padding: 4px 8px;
+  font-size: 12.5px;
+  white-space: nowrap;
+  background: transparent;
+  border-radius: 6px;
+}
+.mode-sub button svg {
+  width: 16px;
+  height: 16px;
 }
 mov-slider {
   width: 100%;
@@ -224,19 +252,19 @@ button[aria-expanded="true"] {
   background: var(--mov-color-fill-loud);
   color: var(--mov-color-on-loud);
 }
-button:enabled:hover,
-.view:hover,
-#menu:hover {
-  background: color-mix(in srgb, var(--theme-text-color) 15%, var(--control));
-  color: var(--theme-text-color);
-}
-button:enabled:is([aria-pressed="true"], [aria-expanded="true"]):hover {
-  background: color-mix(in srgb, white 12%, var(--mov-color-fill-loud));
-  color: var(--mov-color-on-loud);
+@media (hover: hover) {
+  button:enabled:hover,
+  #menu:hover {
+    background: color-mix(in srgb, var(--theme-text-color) 15%, var(--control));
+    color: var(--theme-text-color);
+  }
+  button:enabled:is([aria-pressed="true"], [aria-expanded="true"]):hover {
+    background: color-mix(in srgb, white 12%, var(--mov-color-fill-loud));
+    color: var(--mov-color-on-loud);
+  }
 }
 button:focus-visible,
-.counter:focus-within,
-.view:focus-within {
+.counter:focus-within {
   outline: 2px solid var(--mov-color-fill-loud);
   outline-offset: 1px;
 }

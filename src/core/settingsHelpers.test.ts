@@ -70,15 +70,26 @@ describe('settingsHelpers', () => {
     const mergedExplicit = mergeGlobalSettings(explicitSaved, defaults);
     expect(mergedExplicit.keybinds.TOGGLE_SIDEBAR).toEqual(['B']);
 
-    // Fresh profile with no conflict gets default ['M'] and ['/']
+    // Fresh profile with no conflict gets default ['M'], ['/'], and ComicRead-style reading keys
     const mergedFresh = mergeGlobalSettings({}, defaults);
     expect(mergedFresh.keybinds.TOGGLE_SIDEBAR).toEqual(['M']);
     expect(mergedFresh.keybinds.SHIFT_PAIRING).toEqual(['/']);
+    expect(mergedFresh.keybinds.TURN_LEFT).toEqual(['left', 'A']);
+    expect(mergedFresh.keybinds.TURN_RIGHT).toEqual(['right', 'D']);
+    expect(mergedFresh.keybinds.FIRST_PAGE).toEqual(['home']);
+    expect(mergedFresh.keybinds.LAST_PAGE).toEqual(['end']);
+    expect(mergedFresh.keybinds.SCROLL_UP).toContain('pageup');
+    expect(mergedFresh.keybinds.SCROLL_DOWN).toContain('pagedown');
 
-    // Older profile with custom '/' bound elsewhere must not be hijacked by SHIFT_PAIRING
-    const customSlash = mergeGlobalSettings({ keybinds: { GO_TO_PAGE: ['/'] } }, defaults);
-    expect(customSlash.keybinds.GO_TO_PAGE).toEqual(['/']);
-    expect(customSlash.keybinds.SHIFT_PAIRING).toEqual([]);
+    // Older profile with custom '/' and 'a' bound elsewhere must not have them hijacked
+    const customConflicts = mergeGlobalSettings(
+      { keybinds: { GO_TO_PAGE: ['/'], ENLARGE: ['a'] } },
+      defaults,
+    );
+    expect(customConflicts.keybinds.GO_TO_PAGE).toEqual(['/']);
+    expect(customConflicts.keybinds.SHIFT_PAIRING).toEqual([]);
+    expect(customConflicts.keybinds.ENLARGE).toEqual(['a']);
+    expect(customConflicts.keybinds.TURN_LEFT).toEqual(['left']);
   });
 });
 

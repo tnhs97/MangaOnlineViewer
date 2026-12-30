@@ -13,6 +13,14 @@ import {
   settings,
 } from '../core/settings.ts';
 import { parseShortcuts } from '../core/settingsHelpers.ts';
+import {
+  formatUsageReport,
+  getUsageLog,
+  resetUsageLog,
+  summarizeUsageLog,
+  usageLogState,
+} from '../core/usageLog.ts';
+import { toast } from './components/Toast.ts';
 import { buttonPanelsClose, editKeybindings, saveKeybindings } from './events/panels.ts';
 import './components/Drawer.ts';
 
@@ -30,7 +38,7 @@ declare global {
  * Its visibility is controlled by the `panel` property in the application state.
  */
 @customElement('keybindings-panel')
-@useStores(settings, locale, panelAppState)
+@useStores(settings, locale, panelAppState, usageLogState)
 export default class KeybindingsPanel extends LitElement {
   static readonly styles = unsafeCSS(styles);
 
@@ -85,6 +93,10 @@ export default class KeybindingsPanel extends LitElement {
       space: 'Space',
       backspace: 'Backspace',
       del: 'Del',
+      home: 'Home',
+      end: 'End',
+      pageup: 'PgUp',
+      pagedown: 'PgDn',
       num_decimal: 'Num .',
       num_add: 'Num +',
       num_subtract: 'Num −',
@@ -130,6 +142,62 @@ export default class KeybindingsPanel extends LitElement {
     </section>`,
     )}
     ${entries.some(entry => entry.visible) ? nothing : html`<p role="status">${getLocaleString('NO_SHORTCUTS')}</p>`}`;
+  }
+
+  private async copyUsageReport() {
+    const knownActions = Object.keys(getSettingsValue('keybinds'));
+    const report = formatUsageReport(getUsageLog(), knownActions);
+    try {
+      await navigator.clipboard.writeText(report);
+      toast.success({
+        title: getLocaleString('COPIED'),
+        duration: 2000,
+      });
+    } catch {
+      console.log(report);
+      toast.info({
+        title: getLocaleString('USAGE_LOG'),
+        description: 'Logged report to browser console',
+        duration: 3000,
+      });
+    }
+  }
+
+  private renderUsageSection() {
+    const knownActions = Object.keys(getSettingsValue('keybinds'));
+    const log = getUsageLog();
+    const { days, totalUses, used, unused } = summarizeUsageLog(log, knownActions);
+    return html`
+      <details class="usage-report">
+        <summary>
+          ${getLocaleString('USAGE_LOG')} (${totalUses} · ${days}d)
+        </summary>
+        <div class="usage-actions">
+          <button type="button" class="usage-btn" @click=${this.copyUsageReport}>
+            ${getLocaleString('COPY_REPORT')}
+          </button>
+          <button type="button" class="usage-btn" @click=${() => resetUsageLog()}>
+            ${getLocaleString('RESET_LOG')}
+          </button>
+        </div>
+        ${
+          used.length > 0
+            ? html`
+          <div class="usage-rows">
+            ${used.map(
+              row => html`
+              <div class="usage-row">
+                <span class="usage-name">${row.action}</span>
+                <span class="usage-counts">kb ${row.keyboard} · ui ${row.ui}</span>
+                ${row.topKeys ? html`<small class="usage-keys">${row.topKeys}</small>` : nothing}
+              </div>`,
+            )}
+          </div>`
+            : html`<p class="usage-empty">${getLocaleString('LIST_EMPTY')}</p>`
+        }
+        ${unused.length > 0 ? html`<p class="usage-unused">0: ${unused.join(', ')}</p>` : nothing}
+      </details>
+    `;
   }
 
   protected updated() {
@@ -201,6 +269,7 @@ export default class KeybindingsPanel extends LitElement {
                 ${this.keybindList(isEditor)}
               </div>
               <div id="HotKeysRules">${unsafeHTML(getLocaleString('KEYBIND_RULES'))}</div>
+              ${this.renderUsageSection()}
             `
             : nothing
         }

@@ -1,5 +1,6 @@
 import { getAppStateValue, getSettingsValue } from '../../core/settings.ts';
 import { isSpreadViewMode } from '../../core/spreads.ts';
+import { recordActionUsage } from '../../core/usageLog.ts';
 import { normalizeWheelDeltaY, WheelTurnController } from '../../utils/wheelTurn.ts';
 import { getLivePageElement, stepPage } from './navigation.ts';
 
@@ -42,7 +43,9 @@ export function handleSpreadWheel(event: WheelEvent): boolean {
   const timestamp = event.timeStamp > 0 ? event.timeStamp : performance.now();
   const turn = spreadWheelController.process(normalizedDeltaY, timestamp);
   if (turn !== 0) {
-    stepPage(turn);
+    if (stepPage(turn)) {
+      recordActionUsage('WHEEL_TURN', 'ui', turn > 0 ? 'wheel-down' : 'wheel-up');
+    }
   }
   return true;
 }
