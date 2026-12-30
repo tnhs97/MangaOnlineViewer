@@ -266,6 +266,7 @@ export class FileInput extends LitElement {
   }
 
   private handleFileChange(e: Event) {
+    e.stopPropagation();
     const input = e.target as HTMLInputElement;
     this.selectedFiles = Array.from(input.files ?? []);
     this.dispatchChangeEvent();

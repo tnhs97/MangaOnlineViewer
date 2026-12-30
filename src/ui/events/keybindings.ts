@@ -8,8 +8,10 @@ import {
   getSettingsValue,
   setAppStateValue,
 } from '../../core/settings.ts';
+import { isSpreadViewMode } from '../../core/spreads.ts';
 import { isStandalone, logScript } from '../../utils/tampermonkey.ts';
 import { toggleAutoScroll } from './autoscroll.ts';
+import { stepPage, toggleShiftPairing } from './navigation.ts';
 import { changeAutoScrollSpeed } from './options.ts';
 import { updateViewMode } from './viewmode.ts';
 import { changeGlobalZoom, changeZoomByStep } from './zoom.ts';
@@ -48,62 +50,12 @@ function scrollVertical(sign: 1 | -1) {
   });
 }
 
-function scrollBook(sign: 1 | -1) {
-  const currentPage = getAppStateValue('currentPage');
-  const manga = getAppStateValue('manga');
-  if (!manga) return;
-  const images = getAppStateValue('images') ?? {};
-  const begin = manga.begin ?? 1;
-  const pages = manga.pages ?? 1;
-
-  const isStartOfRow = (index: number) => {
-    if (index < begin || index > pages) return false;
-    if (images[index]?.doublePage) return true;
-    let singlePageCount = 0;
-    for (let i = index - 1; i >= begin; i--) {
-      if (images[i]?.doublePage) break;
-      singlePageCount++;
-    }
-    return singlePageCount % 2 === 0;
-  };
-
-  let target: number;
-  if (sign === 1) {
-    target = currentPage + 1;
-    while (target <= pages && !isStartOfRow(target)) {
-      target++;
-    }
-  } else {
-    // If we are NOT at the start of a row, go to the start of the CURRENT row first.
-    // If we ARE at the start of a row, go to the start of the PREVIOUS row.
-    if (!isStartOfRow(currentPage)) {
-      target = currentPage;
-      while (target > begin && !isStartOfRow(target)) {
-        target--;
-      }
-    } else {
-      target = currentPage - 1;
-      while (target > begin && !isStartOfRow(target)) {
-        target--;
-      }
-    }
-  }
-
-  if (target < begin) {
-    setAppStateValue('scrollToPage', 0);
-  } else if (target > pages) {
-    setAppStateValue('scrollToPage', pages);
-  } else {
-    setAppStateValue('scrollToPage', target);
-  }
-}
-
 function doScrolling(sign: 1 | -1) {
   const viewMode = getSettingsValue('viewMode');
   const zoomMode = getSettingsValue('zoomMode');
   logScript('Scrolling view', viewMode, 'zoom', zoomMode, 'sign', sign);
-  if (viewMode.match(/^(Book|Manga)$/) && zoomMode === 'height') {
-    scrollBook(sign);
+  if (isSpreadViewMode(viewMode) && zoomMode === 'height') {
+    stepPage(sign);
   } else if (viewMode.startsWith('Fluid')) {
     scrollFluid(sign);
   } else if (zoomMode === 'height') {
@@ -197,7 +149,18 @@ const actions: Record<string, () => void> = {
   GO_TO_PAGE() {
     window.dispatchEvent(new CustomEvent('mov-focus-goto-page'));
   },
+  SHIFT_PAIRING() {
+    toggleShiftPairing();
+  },
 };
+
+function isEditableEventTarget(event: KeyboardEvent): boolean {
+  return event.composedPath().some(el => {
+    if (!(el instanceof HTMLElement)) return false;
+    if (el.isContentEditable) return true;
+    return ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName);
+  });
+}
 
 /**
  * Initializes the keybinding system.
@@ -213,26 +176,18 @@ function keybindings() {
   document.body.onload = null;
   hotkeys.unbind();
   _.keys(getSettingsValue('keybinds')).forEach(key => {
-    hotkeys(
-      getSettingsValue('keybinds')[key]?.join(',') ?? '',
-      _.throttle(event => {
-        if (getAppStateValue('panel') === 'keybindingsEditor') return;
-        if (
-          event
-            .composedPath()
-            .some(
-              (el: EventTarget) =>
-                el instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName),
-            )
-        ) {
-          return;
-        }
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        event.stopPropagation();
-        actions[key]();
-      }, 100),
-    );
+    const keys = getSettingsValue('keybinds')[key]?.join(',') ?? '';
+    if (!keys || !actions[key]) return;
+    const runAction = _.throttle(() => actions[key](), 100, { leading: true, trailing: false });
+    hotkeys(keys, event => {
+      if (getAppStateValue('panel') === 'keybindingsEditor') return;
+      if (isEditableEventTarget(event)) return;
+      if (key === 'SHIFT_PAIRING' && !isSpreadViewMode(getSettingsValue('viewMode'))) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      event.stopPropagation();
+      runAction();
+    });
   });
 }
 

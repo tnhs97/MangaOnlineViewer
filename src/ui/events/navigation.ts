@@ -5,6 +5,161 @@ import {
   getSettingsValue,
   setAppStateValue,
 } from '../../core/settings.ts';
+import {
+  buildSpreadLayout,
+  findSpreadForPage,
+  getSpreadStepTarget,
+  isSpreadViewMode,
+  type Spread,
+  type SpreadLayout,
+  toggleSpreadShiftForPage,
+} from '../../core/spreads.ts';
+import type { IManga, Page } from '../../types/index.ts';
+
+let cachedSpreadLayout: {
+  manga: IManga | undefined;
+  images: Record<number, Page> | undefined;
+  shiftPages: number[];
+  layout: SpreadLayout | null;
+} = {
+  manga: undefined,
+  images: undefined,
+  shiftPages: [],
+  layout: null,
+};
+
+/**
+ * Returns the memoized shared spread layout for the active chapter.
+ */
+export function getCurrentSpreadLayout(): SpreadLayout | null {
+  const manga = getAppStateValue('manga');
+  const images = getAppStateValue('images');
+  const shiftPages = getAppStateValue('spreadShiftPages');
+  if (
+    cachedSpreadLayout.manga === manga &&
+    cachedSpreadLayout.images === images &&
+    cachedSpreadLayout.shiftPages === shiftPages
+  ) {
+    return cachedSpreadLayout.layout;
+  }
+  const layout = manga
+    ? buildSpreadLayout({
+        begin: manga.begin ?? 1,
+        pages: manga.pages,
+        images,
+        blankBefore: shiftPages,
+      })
+    : null;
+  cachedSpreadLayout = { manga, images, shiftPages, layout };
+  return layout;
+}
+
+export type NavigationStepState = {
+  canPrev: boolean;
+  canNext: boolean;
+  prevTarget: number | null;
+  nextTarget: number | null;
+  currentSpread: Spread | null;
+  layout: SpreadLayout | null;
+};
+
+/**
+ * Resolves previous/next targets and button availability using the shared spread list
+ * in Book/Manga modes or single-page stepping in all other modes.
+ */
+export function getNavigationStepState(page?: number): NavigationStepState {
+  const manga = getAppStateValue('manga');
+  if (!manga) {
+    return {
+      canPrev: false,
+      canNext: false,
+      prevTarget: null,
+      nextTarget: null,
+      currentSpread: null,
+      layout: null,
+    };
+  }
+  const first = Math.max(1, manga.begin ?? 1);
+  const last = Math.max(first, manga.pages);
+  const rawCurrent = page ?? getAppStateValue('currentPage');
+  const current = Math.max(first, Math.min(last, rawCurrent > 0 ? rawCurrent : first));
+
+  if (isSpreadViewMode(getSettingsValue('viewMode'))) {
+    const layout = getCurrentSpreadLayout();
+    if (!layout || layout.spreads.length === 0) {
+      return {
+        canPrev: false,
+        canNext: false,
+        prevTarget: null,
+        nextTarget: null,
+        currentSpread: null,
+        layout,
+      };
+    }
+    const prevTarget = getSpreadStepTarget(layout, current, -1);
+    const nextTarget = getSpreadStepTarget(layout, current, 1);
+    return {
+      canPrev: prevTarget !== null,
+      canNext: nextTarget !== null,
+      prevTarget,
+      nextTarget,
+      currentSpread: findSpreadForPage(layout, current),
+      layout,
+    };
+  }
+
+  const prevTarget = current > first ? current - 1 : null;
+  const nextTarget = current < last ? current + 1 : null;
+  return {
+    canPrev: prevTarget !== null,
+    canNext: nextTarget !== null,
+    prevTarget,
+    nextTarget,
+    currentSpread: null,
+    layout: null,
+  };
+}
+
+let pendingLayoutAnchorPage: number | undefined;
+
+export function setPendingLayoutAnchorPage(page: number) {
+  pendingLayoutAnchorPage = page;
+}
+
+export function consumePendingLayoutAnchorPage(): number | undefined {
+  const page = pendingLayoutAnchorPage;
+  pendingLayoutAnchorPage = undefined;
+  return page;
+}
+
+/**
+ * Inserts or removes a virtual blank before the current spread's pair in Book/Manga modes,
+ * preserving the visible source page.
+ */
+export function toggleShiftPairing(targetPage?: number): boolean {
+  if (!isSpreadViewMode(getSettingsValue('viewMode'))) return false;
+  const manga = getAppStateValue('manga');
+  const layout = getCurrentSpreadLayout();
+  if (!manga || !layout || layout.spreads.length === 0) return false;
+
+  const first = Math.max(1, manga.begin ?? 1);
+  const last = Math.max(first, manga.pages);
+  const rawPage = targetPage ?? getAppStateValue('currentPage');
+  const anchorPage = Math.max(first, Math.min(last, rawPage > 0 ? rawPage : first));
+
+  const currentShiftPages = getAppStateValue('spreadShiftPages');
+  const nextShiftPages = toggleSpreadShiftForPage(layout, currentShiftPages, anchorPage);
+  if (
+    nextShiftPages.length === currentShiftPages.length &&
+    nextShiftPages.every((value, idx) => value === currentShiftPages[idx])
+  ) {
+    return false;
+  }
+
+  setPendingLayoutAnchorPage(anchorPage);
+  setAppStateValue('spreadShiftPages', nextShiftPages);
+  return true;
+}
 
 function getLiveChapterContainer(): HTMLElement | null {
   const refEl = getAppStateValue('chapter').value;
@@ -20,6 +175,8 @@ function getLiveChapterContainer(): HTMLElement | null {
  * Scrolls the view to a specific element.
  * The scrolling behavior adapts based on the current view mode:
  * - In 'Fluid' modes, it scrolls the internal `#Chapter` container.
+ * - In 'Book' / 'Manga' modes, it aligns vertically to the spread row while keeping horizontal offset at 0
+ *   so jumping to the second page of a pair reveals the complete pair.
  * - In other modes, it scrolls the main window.
  * @param {HTMLElement | undefined | null} ele - The element to scroll into view.
  */
@@ -37,6 +194,14 @@ function scrollToElement(ele: HTMLElement | undefined | null) {
         behavior: 'instant',
       });
     }
+  } else if (isSpreadViewMode(viewMode)) {
+    const rowEl = ele.closest<HTMLElement>('.MangaPage') ?? ele;
+    const rect = rowEl.getBoundingClientRect();
+    window.scrollTo({
+      top: Math.max(0, rect.top + window.scrollY),
+      left: 0,
+      behavior: 'instant',
+    });
   } else {
     const rect = ele.getBoundingClientRect();
     window.scrollTo({
@@ -49,9 +214,14 @@ function scrollToElement(ele: HTMLElement | undefined | null) {
 
 let clearScrollTimer: ReturnType<typeof setTimeout> | undefined;
 
-function getLivePageElement(page: number): HTMLElement | null {
+export function getLivePageElement(page: number): HTMLElement | null {
+  const spreadMode = isSpreadViewMode(getSettingsValue('viewMode'));
   const refEle = getAppStateValue('images')?.[page]?.ref?.value ?? getPageRef(page).value;
   if (refEle?.isConnected) {
+    if (spreadMode) {
+      const container = refEle.closest<HTMLElement>('.MangaPage');
+      if (container?.isConnected) return container;
+    }
     // If the <img> has a src assigned but hasn't decoded yet, its own height may temporarily be 0;
     // fall back to its .MangaPage container so vertical/horizontal scroll coordinates stay valid.
     if (refEle.getBoundingClientRect().height > 0) return refEle;
@@ -60,6 +230,10 @@ function getLivePageElement(page: number): HTMLElement | null {
     return refEle;
   }
   const shadow = document.querySelector('manga-online-viewer')?.shadowRoot;
+  if (spreadMode) {
+    const container = shadow?.querySelector<HTMLElement>(`#Page${page}`) ?? null;
+    if (container?.isConnected) return container;
+  }
   const img = shadow?.querySelector<HTMLElement>(`#PageImg${page}`) ?? null;
   if (img?.isConnected && img.getBoundingClientRect().height > 0) return img;
   return shadow?.querySelector<HTMLElement>(`#Page${page}`) ?? img;
@@ -170,8 +344,20 @@ appState.listen((value, _oldValue, changedKey) => {
 export function goToPage(target: number) {
   const manga = getAppStateValue('manga');
   if (!manga || !Number.isFinite(target)) return;
-  const begin = manga.begin ?? 1;
+  const begin = Math.max(1, manga.begin ?? 1);
   const page = Math.max(begin, Math.min(manga.pages, Math.trunc(target)));
   setAppStateValue('currentPage', page);
   setAppStateValue('scrollToPage', page);
+}
+
+/**
+ * Steps backward (`-1`) or forward (`1`) by one visible spread in Book/Manga modes
+ * or by one page in other modes.
+ */
+export function stepPage(direction: 1 | -1): boolean {
+  const { prevTarget, nextTarget } = getNavigationStepState();
+  const target = direction === 1 ? nextTarget : prevTarget;
+  if (target === null) return false;
+  goToPage(target);
+  return true;
 }

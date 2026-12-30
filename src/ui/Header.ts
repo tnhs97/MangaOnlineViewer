@@ -12,6 +12,7 @@ import {
   settings,
   getLocaleString as t,
 } from '../core/settings.ts';
+import { isSpreadViewMode } from '../core/spreads.ts';
 import type { HeaderMode, IManga, ViewMode } from '../types/index.ts';
 import './components/Slider.ts';
 import { toggleAutoScroll } from './events/autoscroll.ts';
@@ -21,11 +22,17 @@ import {
   buttonRedirectURL,
   buttonStartDownload,
 } from './events/globals.ts';
-import { goToPage } from './events/navigation.ts';
+import {
+  getNavigationStepState,
+  goToPage,
+  stepPage,
+  toggleShiftPairing,
+} from './events/navigation.ts';
 import { buttonKeybindingsOpen, buttonSettingsOpen } from './events/panels.ts';
 import { updateViewMode } from './events/viewmode.ts';
 import { changeGlobalZoom, changeZoom, changeZoomByStep } from './events/zoom.ts';
 import {
+  IconArrowsLeftRight,
   IconBook,
   IconBookmarks,
   IconBooksReturn,
@@ -136,14 +143,15 @@ export class Header extends LitElement {
   }
 
   private renderPages(manga: IManga) {
-    const first = manga.begin ?? 1;
+    const first = Math.max(1, manga.begin ?? 1);
     const last = Math.max(first, manga.pages);
     const current = Math.max(first, Math.min(last, getAppStateValue('currentPage')));
+    const nav = getNavigationStepState(current);
     const shortcut = getSettingsValue('keybinds').GO_TO_PAGE?.join(' / ');
     return html`
       <form class="stepper" @submit=${this.submitPage}>
-        <button type="button" ?disabled=${current <= first} aria-label=${t('PREVIOUS_PAGE')}
-          title=${t('PREVIOUS_PAGE')} @click=${() => goToPage(current - 1)}>${IconChevronLeft}</button>
+        <button type="button" ?disabled=${!nav.canPrev} aria-label=${t('PREVIOUS_PAGE')}
+          title=${t('PREVIOUS_PAGE')} @click=${() => stepPage(-1)}>${IconChevronLeft}</button>
         <label class="counter">
           <small>${t('GO_TO_PAGE')}</small>
           <input id="PageNumber" inputmode="numeric" .value=${live(this.pageInputValue ?? String(current))}
@@ -152,13 +160,13 @@ export class Header extends LitElement {
             @input=${this.handlePageInput} @blur=${this.resetPageInput} @keydown=${this.handlePageKeydown} />
           <span>/ ${last}</span>
         </label>
-        <button type="button" ?disabled=${current >= last} aria-label=${t('NEXT_PAGE')}
-          title=${t('NEXT_PAGE')} @click=${() => goToPage(current + 1)}>${IconChevronRight}</button>
+        <button type="button" ?disabled=${!nav.canNext} aria-label=${t('NEXT_PAGE')}
+          title=${t('NEXT_PAGE')} @click=${() => stepPage(1)}>${IconChevronRight}</button>
       </form>
       ${
         getSettingsValue('navbar') !== 'disabled'
           ? html`
-        <button class="row" aria-expanded=${this.thumbnailsOpen} @click=${this.toggleThumbnails}>
+        <button class="row" type="button" aria-expanded=${this.thumbnailsOpen} @click=${this.toggleThumbnails}>
           ${IconCategory}${t('THUMBNAILS')}
         </button>`
           : nothing
@@ -167,18 +175,38 @@ export class Header extends LitElement {
   }
 
   private renderView() {
+    const viewMode = getSettingsValue('viewMode');
     const zoom = getSettingsValue('zoomMode');
     const value = getSettingsValue('zoomValue');
+    const spreadMode = isSpreadViewMode(viewMode);
+    const nav = spreadMode ? getNavigationStepState() : null;
+    const shiftShortcut = getSettingsValue('keybinds').SHIFT_PAIRING?.join(' / ');
     return html`
       <label class="row view">${IconLayoutDashboard}
         <select aria-label=${t('VIEW_MENU')} @change=${(event: Event) =>
           updateViewMode((event.currentTarget as HTMLSelectElement).value as ViewMode)()}>
           ${Object.entries(views).map(
             ([mode, label]) => html`
-            <option value=${mode} .selected=${mode === getSettingsValue('viewMode')}>${t(label)}</option>`,
+            <option value=${mode} .selected=${mode === viewMode}>${t(label)}</option>`,
           )}
         </select>
       </label>
+      ${
+        spreadMode
+          ? html`
+        <button
+          id="ShiftPairing"
+          type="button"
+          class="row"
+          ?disabled=${nav?.currentSpread?.isStandalone ?? false}
+          aria-pressed=${nav?.currentSpread?.hasLeadingBlank ?? false}
+          title=${shiftShortcut ? `${t('SHIFT_PAIRING')} (${shiftShortcut})` : t('SHIFT_PAIRING')}
+          @click=${() => toggleShiftPairing()}
+        >
+          ${IconArrowsLeftRight}${t('SHIFT_PAIRING')}
+        </button>`
+          : nothing
+      }
       <div class="stepper">
         <button title=${t('REDUCE')} aria-label=${t('REDUCE')} @click=${changeZoomByStep(-1)}>${IconZoomOut}</button>
         <button title=${t('RESTORE')} @click=${changeGlobalZoom('percent', 100)}>

@@ -15,14 +15,21 @@ import {
   setAppStateValue,
   settings,
 } from '../core/settings.ts';
-import { restoreStartPage } from './events/navigation.ts';
+import { isSpreadViewMode } from '../core/spreads.ts';
+import { suppressCurrentPageSync } from './events/currentpage.ts';
+import {
+  consumePendingLayoutAnchorPage,
+  getCurrentSpreadLayout,
+  getLivePageElement,
+  restoreStartPage,
+} from './events/navigation.ts';
 import events from './events.ts';
 import Reader from './Reader.ts';
 import cssStyles from './styles/index.ts';
 import { themesCSS } from './themes.ts';
 import './components/LoadingProgress.ts';
 import './Startup.ts';
-import type { IManga, LoadMode } from '../types/index.ts';
+import type { IManga, LoadMode, ViewMode, ZoomMode } from '../types/index.ts';
 import { cleanUpElement } from '../utils/cleanup.ts';
 import { parsePageNumber } from '../utils/urls.ts';
 
@@ -49,10 +56,93 @@ export default class App extends LitElement {
   @state()
   private thumbnailsOpen = false;
 
+  private lastSpreadContext?: {
+    manga?: IManga;
+    viewMode: ViewMode;
+    signature: string;
+  };
+
+  private pendingSpreadAnchor?: {
+    page: number;
+    beforeTop: number;
+    zoomMode: ZoomMode;
+  };
+
   private readonly toggleZenMode = () => {
     this.zenMode = !this.zenMode;
     if (this.zenMode) this.thumbnailsOpen = false;
   };
+
+  protected willUpdate() {
+    const manga = getAppStateValue('manga');
+    const viewMode = getSettingsValue('viewMode');
+    const zoomMode = getSettingsValue('zoomMode');
+
+    if (manga && isSpreadViewMode(viewMode)) {
+      const layout = getCurrentSpreadLayout();
+      const signature = layout?.signature ?? '';
+      const explicitAnchor = consumePendingLayoutAnchorPage();
+      const sameChapterAndMode =
+        this.lastSpreadContext !== undefined &&
+        this.lastSpreadContext.manga === manga &&
+        this.lastSpreadContext.viewMode === viewMode;
+
+      if (sameChapterAndMode && this.lastSpreadContext?.signature !== signature) {
+        const first = Math.max(1, manga.begin ?? 1);
+        const last = Math.max(first, manga.pages);
+        const activeScrollTarget = getAppStateValue('scrollToPage');
+        const rawPage =
+          explicitAnchor ??
+          (activeScrollTarget && activeScrollTarget > 0
+            ? activeScrollTarget
+            : getAppStateValue('currentPage'));
+        const anchorPage = Math.max(first, Math.min(last, rawPage > 0 ? rawPage : first));
+        const el = getLivePageElement(anchorPage);
+        if (el) {
+          this.pendingSpreadAnchor = {
+            page: anchorPage,
+            beforeTop: activeScrollTarget ? 0 : el.getBoundingClientRect().top,
+            zoomMode,
+          };
+        }
+      }
+
+      this.lastSpreadContext = { manga, viewMode, signature };
+    } else {
+      consumePendingLayoutAnchorPage();
+      this.lastSpreadContext = undefined;
+      this.pendingSpreadAnchor = undefined;
+    }
+  }
+
+  protected updated() {
+    if (!this.pendingSpreadAnchor) return;
+    const { page, beforeTop, zoomMode } = this.pendingSpreadAnchor;
+    this.pendingSpreadAnchor = undefined;
+
+    const el = getLivePageElement(page);
+    if (!el) return;
+
+    const afterTop = el.getBoundingClientRect().top;
+    const deltaY = afterTop - beforeTop;
+
+    if (zoomMode === 'height' && Math.abs(beforeTop) <= 8) {
+      if (Math.abs(afterTop) > 0.5) {
+        suppressCurrentPageSync(150);
+        window.scrollTo({
+          top: Math.max(0, afterTop + window.scrollY),
+          left: 0,
+          behavior: 'instant',
+        });
+      }
+    } else if (Math.abs(deltaY) > 0.5) {
+      suppressCurrentPageSync(150);
+      window.scrollBy({
+        top: deltaY,
+        behavior: 'instant',
+      });
+    }
+  }
 
   async start(begin?: number, end?: number) {
     if (this.manga) {
@@ -81,6 +171,7 @@ export default class App extends LitElement {
         setAppStateValue('currentPage', startPage);
         setAppStateValue('scrollToPage', startPage);
       } else {
+        setAppStateValue('currentPage', startPage);
         window.scrollTo(0, 0);
       }
       setAppStateValue('manga', {

@@ -50,6 +50,7 @@ export const defaultSettings: ISettings = {
     TOGGLE_CONTROLS: ['L'],
     TOGGLE_SIDEBAR: ['M'],
     GO_TO_PAGE: ['P'],
+    SHIFT_PAIRING: ['/'],
   },
 };
 
@@ -192,6 +193,14 @@ export function mergeGlobalSettings(saved: Partial<ISettings>, defaults: ISettin
     )
   ) {
     nextKeybinds.TOGGLE_SIDEBAR = [];
+  }
+  if (
+    saved.keybinds?.SHIFT_PAIRING === undefined &&
+    Object.entries(nextKeybinds).some(
+      ([action, keys]) => action !== 'SHIFT_PAIRING' && keys?.some(key => key === '/'),
+    )
+  ) {
+    nextKeybinds.SHIFT_PAIRING = [];
   }
   merged.keybinds = nextKeybinds;
   return merged;

@@ -108,7 +108,6 @@ export function imageLoaded(event: Event): void {
   queueImageChange(index, () => ({
     ...zoomPatch,
     status: 'loaded',
-    doublePage: naturalWidth > naturalHeight,
   }));
 
   const manga = getAppStateValue('manga');

@@ -12,6 +12,7 @@ import {
   getSettingsValue,
   isBookmarked,
 } from '../core/settings.ts';
+import { buildSpreadLayout, isWidePage } from '../core/spreads.ts';
 import type { Page } from '../types/index.ts';
 import sequence from '../utils/sequence.ts';
 import { buttonBookmark } from './events/bookmarks.ts';
@@ -21,6 +22,7 @@ import {
   imageLoadError,
   imageLoaded,
 } from './events/individual.ts';
+import { getCurrentSpreadLayout, setPendingLayoutAnchorPage } from './events/navigation.ts';
 import {
   buttonRestoreZoom,
   buttonZoomHeight,
@@ -44,7 +46,8 @@ import {
 
 function toggleDoublePage(event: Event) {
   const index = parseInt((event.currentTarget as HTMLButtonElement).value, 10);
-  changeImage(index, image => ({ doublePage: !image.doublePage }));
+  setPendingLayoutAnchorPage(index);
+  changeImage(index, image => ({ doublePage: !isWidePage(image) }));
 }
 
 /**
@@ -106,31 +109,45 @@ const listPages = (times: number, begin: number) => {
     end: getLocaleString('END'),
   };
 
-  // Single O(N) pass to compute Book/Manga left/right parity instead of O(N^2) backward scan
+  // Derive Book/Manga spread slots from the single shared spread model
   const pageIndices = sequence(times, begin);
-  let singlePageCount = 0;
+  const spreadLayout = isBookOrManga
+    ? manga && manga.pages === times && Math.max(1, manga.begin ?? 1) === effectiveBegin
+      ? getCurrentSpreadLayout()
+      : buildSpreadLayout({
+          begin: effectiveBegin,
+          pages: times,
+          images,
+          blankBefore: getAppStateValue('spreadShiftPages'),
+        })
+    : null;
+
   const pageMeta = pageIndices.map(index => {
     const page = images?.[index];
-    const isDblPage = page?.doublePage ?? false;
-    let isLeftPage = false;
-    let isRightPage = false;
-    if (isDblPage) {
-      singlePageCount = 0;
-    } else {
-      isLeftPage = isBookMode ? singlePageCount % 2 === 0 : singlePageCount % 2 === 1;
-      isRightPage = isBookMode ? singlePageCount % 2 === 1 : singlePageCount % 2 === 0;
-      singlePageCount += 1;
-    }
-    return { index, page, isDblPage, isLeftPage, isRightPage };
+    const placement = spreadLayout?.byPage.get(index);
+    const isDblPage = placement ? placement.isStandalone : isWidePage(page);
+    const spreadIndex = placement?.spreadIndex ?? 0;
+    const slotIndex = placement?.slotIndex ?? 0;
+    const isLeftPage =
+      isBookOrManga && !isDblPage && (isBookMode ? slotIndex === 0 : slotIndex === 1);
+    const isRightPage =
+      isBookOrManga && !isDblPage && (isBookMode ? slotIndex === 1 : slotIndex === 0);
+    return { index, page, isDblPage, isLeftPage, isRightPage, spreadIndex, slotIndex };
   });
 
   return repeat(
     pageMeta,
     item => item.index,
-    ({ index, page, isDblPage, isLeftPage, isRightPage }) => {
+    ({ index, page, isDblPage, isLeftPage, isRightPage, spreadIndex, slotIndex }) => {
       // Strictly defer only below-the-fold pages so initial above-the-fold LCP is never delayed
       const isDeferred = index > startPage + 1;
       const isPriorityPage = index === startPage;
+      const pageGridStyle: StyleInfo | null = isBookOrManga
+        ? {
+            'grid-row': String(spreadIndex + 1),
+            'grid-column': isDblPage ? '1 / -1' : String(slotIndex + 1),
+          }
+        : null;
 
       return guard(
         [
@@ -141,6 +158,8 @@ const listPages = (times: number, begin: number) => {
           isDblPage,
           isLeftPage,
           isRightPage,
+          spreadIndex,
+          slotIndex,
           isDeferred,
           isPriorityPage,
           viewportHeight,
@@ -150,6 +169,7 @@ const listPages = (times: number, begin: number) => {
         () => html`
           <div
             id="Page${index}"
+            style=${pageGridStyle ? styleMap(pageGridStyle) : nothing}
             class="${classMap({
               MangaPage: true,
               deferred: isDeferred,
@@ -215,6 +235,8 @@ const listPages = (times: number, begin: number) => {
                 <button
                   class="DoublePage PageButton"
                   title="${labels.doublePage}"
+                  ?selected=${isDblPage}
+                  aria-pressed=${isDblPage}
                   @click=${toggleDoublePage}
                   value="${index}"
                 >

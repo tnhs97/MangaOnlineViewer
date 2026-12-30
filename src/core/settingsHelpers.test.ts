@@ -70,9 +70,15 @@ describe('settingsHelpers', () => {
     const mergedExplicit = mergeGlobalSettings(explicitSaved, defaults);
     expect(mergedExplicit.keybinds.TOGGLE_SIDEBAR).toEqual(['B']);
 
-    // Fresh profile with no conflict gets default ['M']
+    // Fresh profile with no conflict gets default ['M'] and ['/']
     const mergedFresh = mergeGlobalSettings({}, defaults);
     expect(mergedFresh.keybinds.TOGGLE_SIDEBAR).toEqual(['M']);
+    expect(mergedFresh.keybinds.SHIFT_PAIRING).toEqual(['/']);
+
+    // Older profile with custom '/' bound elsewhere must not be hijacked by SHIFT_PAIRING
+    const customSlash = mergeGlobalSettings({ keybinds: { GO_TO_PAGE: ['/'] } }, defaults);
+    expect(customSlash.keybinds.GO_TO_PAGE).toEqual(['/']);
+    expect(customSlash.keybinds.SHIFT_PAIRING).toEqual([]);
   });
 });
 

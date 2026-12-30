@@ -46,7 +46,8 @@ export async function preparePage([site, manga]: [ISite | undefined, IManga]): P
     await manga.before(manga.begin ?? 0);
   }
   appendStyleSheet('externals', externalCSS);
-  waitWithTimeout(unsafeWindow.customElements.whenDefined('manga-online-viewer'), 10000)
+  const hostWindow = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
+  waitWithTimeout(hostWindow.customElements.whenDefined('manga-online-viewer'), 10000)
     .then(() => {
       const viewer = document.createElement('manga-online-viewer') as App;
       viewer.loadMode = site?.start ?? getSettingsValue('loadMode');

@@ -39,6 +39,7 @@ import {
   haveSettingsChanged,
   mergeGlobalSettings,
 } from './settingsHelpers.ts';
+import { buildSpreadLayout } from './spreads.ts';
 
 export { compareSettingsCustomizer, defaultSettings, haveSettingsChanged };
 
@@ -117,6 +118,7 @@ export const appState = map<IApp>({
   manga: undefined,
   panel: 'none',
   scrollToPage: undefined,
+  spreadShiftPages: [],
 });
 
 /**
@@ -131,17 +133,46 @@ export const navbarAppState = atom(0);
 export const imagesState = atom<Record<number, Page> | undefined>(undefined);
 export const loadProgress = atom(0);
 
+function computeSpreadSignature(state: Readonly<IApp>): string {
+  if (!state.manga) return '';
+  return buildSpreadLayout({
+    begin: state.manga.begin ?? 1,
+    pages: state.manga.pages,
+    images: state.images,
+    blankBefore: state.spreadShiftPages,
+  }).signature;
+}
+
+let lastSpreadSignature = '';
+
 appState.listen((value, _oldValue, changedKey) => {
   switch (changedKey) {
     case 'manga':
+      if (value.spreadShiftPages.length > 0) {
+        setAppStateValue('spreadShiftPages', []);
+      }
+      lastSpreadSignature = computeSpreadSignature(value);
       appRenderState.set(appRenderState.get() + 1);
       headerAppState.set(headerAppState.get() + 1);
       navbarAppState.set(navbarAppState.get() + 1);
       break;
-    case 'images':
+    case 'spreadShiftPages':
+      lastSpreadSignature = computeSpreadSignature(value);
+      appRenderState.set(appRenderState.get() + 1);
+      headerAppState.set(headerAppState.get() + 1);
+      navbarAppState.set(navbarAppState.get() + 1);
+      break;
+    case 'images': {
       imagesState.set(value.images);
       appRenderState.set(appRenderState.get() + 1);
+      const nextSignature = computeSpreadSignature(value);
+      if (nextSignature !== lastSpreadSignature) {
+        lastSpreadSignature = nextSignature;
+        headerAppState.set(headerAppState.get() + 1);
+        navbarAppState.set(navbarAppState.get() + 1);
+      }
       break;
+    }
     case 'device':
       appRenderState.set(appRenderState.get() + 1);
       headerAppState.set(headerAppState.get() + 1);

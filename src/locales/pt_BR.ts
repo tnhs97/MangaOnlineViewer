@@ -158,6 +158,7 @@ export default {
   VIEW_MENU: 'Menu de Visualizações',
   ZOOM_MENU: 'Menu de Zoom',
   DOUBLE_PAGE: 'Alternar Página Dupla',
+  SHIFT_PAIRING: 'Deslocar pareamento',
   CHOOSE_FILE: 'Escolher arquivo',
   NO_FILES_SELECTED: 'Nenhum arquivo selecionado',
 } satisfies ILocale;

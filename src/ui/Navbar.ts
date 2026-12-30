@@ -14,7 +14,7 @@ import {
 import type { NavbarMode } from '../types/index.ts';
 import sequence from '../utils/sequence.ts';
 import { transformScrollToHorizontal } from './events/common.ts';
-import { goToPage } from './events/navigation.ts';
+import { getNavigationStepState, goToPage, stepPage } from './events/navigation.ts';
 import { IconChevronLeft, IconChevronRight, IconPhoto, IconPhotoOff } from './icons/index.ts';
 import styles from './styles/navbar.css?inline';
 
@@ -200,9 +200,10 @@ export default class Navbar extends LitElement {
   render() {
     const manga = getAppStateValue('manga');
     if (!manga) return nothing;
-    const first = manga.begin ?? 1;
+    const first = Math.max(1, manga.begin ?? 1);
     const last = Math.max(first, manga.pages);
     const current = Math.max(first, Math.min(last, getAppStateValue('currentPage')));
+    const nav = getNavigationStepState(current);
     const thumbnailsEnabled = this.mode !== 'disabled';
     const thumbnailsVisible = thumbnailsEnabled && this.thumbnailsOpen;
     const previous = getLocaleString('PREVIOUS_PAGE');
@@ -212,12 +213,12 @@ export default class Navbar extends LitElement {
         ${
           this.showEdgeArrows
             ? html`
-          <button class="edge left" type="button" ?disabled=${current <= first}
-            aria-label=${previous} title=${previous} @click=${() => goToPage(current - 1)}>
+          <button class="edge left" type="button" ?disabled=${!nav.canPrev}
+            aria-label=${previous} title=${previous} @click=${() => stepPage(-1)}>
             ${IconChevronLeft}
           </button>
-          <button class="edge right" type="button" ?disabled=${current >= last}
-            aria-label=${next} title=${next} @click=${() => goToPage(current + 1)}>
+          <button class="edge right" type="button" ?disabled=${!nav.canNext}
+            aria-label=${next} title=${next} @click=${() => stepPage(1)}>
             ${IconChevronRight}
           </button>
         `

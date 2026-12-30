@@ -147,6 +147,7 @@ export type ILocale = {
   VIEW_MENU: string;
   ZOOM_MENU: string;
   DOUBLE_PAGE: string;
+  SHIFT_PAIRING: string;
   CHOOSE_FILE: string;
   NO_FILES_SELECTED: string;
 };

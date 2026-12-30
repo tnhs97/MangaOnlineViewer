@@ -114,6 +114,7 @@ export class StandaloneLanding extends LitElement {
   }
 
   private async onFileChange(e: Event) {
+    if (this.processing) return;
     this.processing = true;
     try {
       await handleUniversalUpload(e);

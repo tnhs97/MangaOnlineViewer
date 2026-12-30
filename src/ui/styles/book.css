@@ -6,6 +6,7 @@
   width: 100%;
   min-width: auto;
   gap: 0;
+  overflow-anchor: none;
 }
 
 #Chapter:where(.Book, .Manga) .MangaPage {
@@ -13,7 +14,7 @@
   display: block;
   position: relative;
   min-height: 22px;
-  overflow: hidden;
+  overflow: clip;
 }
 
 /* Default positioning for all controls in Book mode - top right */
@@ -34,7 +35,7 @@
 }
 
 #Chapter:where(.Book, .Manga) .MangaPage.DoublePage {
-  grid-column: span 2;
+  grid-column: 1 / -1;
 }
 
 #Chapter:where(.Book, .Manga) .MangaPage .PageContent {

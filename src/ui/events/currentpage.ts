@@ -6,9 +6,20 @@ import {
   getSettingsValue,
   setAppStateValue,
 } from '../../core/settings.ts';
+import { findSpreadForPage, isSpreadViewMode } from '../../core/spreads.ts';
 import type { Page } from '../../types/index.ts';
+import { getCurrentSpreadLayout } from './navigation.ts';
 
 let cachedShadowRoot: ShadowRoot | null = null;
+let suppressTrackingUntil = 0;
+
+/**
+ * Temporarily suppresses scroll-driven `currentPage` recalculation during programmatic
+ * layout-anchoring adjustments so the anchored source page stays active.
+ */
+export function suppressCurrentPageSync(durationMs = 150) {
+  suppressTrackingUntil = Math.max(suppressTrackingUntil, performance.now() + durationMs);
+}
 
 function getViewerShadowRoot(): ShadowRoot | null {
   if (cachedShadowRoot?.host.isConnected) return cachedShadowRoot;
@@ -19,10 +30,22 @@ function getViewerShadowRoot(): ShadowRoot | null {
 function getPageElement(
   index: number,
   pages: Record<number, Page> | undefined,
+  preferContainer = false,
 ): HTMLElement | null {
   const refImage = pages?.[index]?.ref?.value ?? getPageRef(index).value;
-  if (refImage?.isConnected) return refImage;
-  const fallback = getViewerShadowRoot()?.querySelector<HTMLElement>(`#PageImg${index}`) ?? null;
+  if (refImage?.isConnected) {
+    if (preferContainer) {
+      const container = refImage.closest<HTMLElement>('.MangaPage');
+      if (container?.isConnected) return container;
+    }
+    return refImage;
+  }
+  const shadow = getViewerShadowRoot();
+  if (preferContainer) {
+    const container = shadow?.querySelector<HTMLElement>(`#Page${index}`) ?? null;
+    if (container?.isConnected) return container;
+  }
+  const fallback = shadow?.querySelector<HTMLElement>(`#PageImg${index}`) ?? null;
   return fallback?.isConnected ? fallback : null;
 }
 
@@ -53,6 +76,21 @@ function computeCurrentPage(): number | null {
   const viewMode = getSettingsValue('viewMode');
   const isHorizontal = viewMode === 'FluidLTR' || viewMode === 'FluidRTL';
   const isRTL = viewMode === 'FluidRTL';
+  const isSpreadMode = isSpreadViewMode(viewMode);
+
+  // At the top of vertical/spread layouts, keep the first page/spread active even while early images are still decoding.
+  if (!isHorizontal && window.scrollY <= 1) {
+    if (isSpreadMode) {
+      const layout = getCurrentSpreadLayout();
+      const firstSpread = layout?.spreads[0];
+      if (firstSpread) {
+        const current = getAppStateValue('currentPage');
+        return firstSpread.pages.includes(current) ? current : firstSpread.anchorPage;
+      }
+    }
+    return begin;
+  }
+
   const viewportCenter = isHorizontal ? window.innerWidth / 2 : window.innerHeight / 2;
 
   // Monotonic layouts: O(log N) binary search (~8 layout reads for 256 pages instead of 256)
@@ -89,7 +127,7 @@ function computeCurrentPage(): number | null {
     let foundEdge = -Infinity;
     while (lo <= hi) {
       const mid = (lo + hi) >> 1;
-      const el = getPageElement(mid, pages);
+      const el = getPageElement(mid, pages, isSpreadMode);
       if (!el) {
         hi = mid - 1;
         continue;
@@ -106,10 +144,22 @@ function computeCurrentPage(): number | null {
 
     if (found === -1) return begin;
 
-    // In Book/Manga 2-column rows, two adjacent pages share the same top edge; match the first page of the row.
-    if (viewMode === 'Book' || viewMode === 'Manga') {
+    // In Book/Manga 2-column rows, map the visible row through the shared spread list.
+    // Preserve currentPage when it is already inside the visible spread (e.g., after jumping to page 7 of [6, 7]).
+    if (isSpreadMode) {
+      const layout = getCurrentSpreadLayout();
+      if (layout) {
+        const spread = findSpreadForPage(layout, found);
+        if (spread) {
+          const current = getAppStateValue('currentPage');
+          if (spread.pages.includes(current)) {
+            return current;
+          }
+          return spread.anchorPage;
+        }
+      }
       while (found > begin) {
-        const prevEl = getPageElement(found - 1, pages);
+        const prevEl = getPageElement(found - 1, pages, true);
         if (!prevEl) break;
         if (Math.abs(getLeadingEdge(prevEl, false, false) - foundEdge) <= 0.5) {
           found -= 1;
@@ -173,6 +223,7 @@ let rafScheduled = false;
 function updateCurrentPage() {
   rafScheduled = false;
   if (getAppStateValue('scrollToPage') !== undefined) return;
+  if (performance.now() < suppressTrackingUntil) return;
   const page = computeCurrentPage();
   if (page == null) return;
   if (getAppStateValue('currentPage') !== page) {

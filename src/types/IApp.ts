@@ -95,6 +95,8 @@ export type IApp = {
   chapter: Ref<HTMLDivElement>;
   /** A map of page numbers to their corresponding page data. */
   images?: Record<number, Page>;
+  /** Source page numbers preceded by a virtual blank slot in Book/Manga spread pairing. */
+  spreadShiftPages: number[];
   /** The currently active dialog's state, or null if no dialog is open. */
   dialog?: DialogState | null;
 };
