@@ -97,6 +97,8 @@ export type IApp = {
   images?: Record<number, Page>;
   /** Source page numbers preceded by a virtual blank slot in Book/Manga spread pairing. */
   spreadShiftPages: number[];
+  /** Whether Zen mode (distraction-free overlay hiding) is currently active. */
+  zenMode: boolean;
   /** The currently active dialog's state, or null if no dialog is open. */
   dialog?: DialogState | null;
 };

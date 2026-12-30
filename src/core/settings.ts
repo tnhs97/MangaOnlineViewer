@@ -119,6 +119,7 @@ export const appState = map<IApp>({
   panel: 'none',
   scrollToPage: undefined,
   spreadShiftPages: [],
+  zenMode: false,
 });
 
 /**
@@ -180,6 +181,10 @@ appState.listen((value, _oldValue, changedKey) => {
       break;
     case 'dialog':
       appRenderState.set(appRenderState.get() + 1);
+      break;
+    case 'zenMode':
+      appRenderState.set(appRenderState.get() + 1);
+      headerAppState.set(headerAppState.get() + 1);
       break;
     case 'autoScroll':
     case 'download':

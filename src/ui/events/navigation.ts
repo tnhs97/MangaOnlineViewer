@@ -246,6 +246,22 @@ export function scrollToPageElement(page: number, attempts = 12) {
     const ele = getLivePageElement(page);
     if (ele && ele.getBoundingClientRect().height > 0) {
       scrollToElement(ele);
+      // Re-align after paint if content-visibility:auto unlocks and resizes offscreen spreads above the target
+      if (isSpreadViewMode(getSettingsValue('viewMode'))) {
+        const realignIfDrifted = (remainingFrames: number) => {
+          requestAnimationFrame(() => {
+            if (getAppStateValue('scrollToPage') !== page) return;
+            const liveEle = getLivePageElement(page);
+            if (liveEle && Math.abs(liveEle.getBoundingClientRect().top) > 2) {
+              scrollToElement(liveEle);
+            }
+            if (remainingFrames > 1) {
+              realignIfDrifted(remainingFrames - 1);
+            }
+          });
+        };
+        realignIfDrifted(3);
+      }
     } else if (attempts > 0) {
       requestAnimationFrame(() => scrollToPageElement(page, attempts - 1));
       return;

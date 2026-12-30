@@ -3,7 +3,6 @@ import hotkeys from 'hotkeys-js';
 import _ from 'lodash';
 import {
   changeAppStateValue,
-  changeSettingsValue,
   getAppStateValue,
   getSettingsValue,
   setAppStateValue,
@@ -11,6 +10,7 @@ import {
 import { isSpreadViewMode } from '../../core/spreads.ts';
 import { isStandalone, logScript } from '../../utils/tampermonkey.ts';
 import { toggleAutoScroll } from './autoscroll.ts';
+import { buttonGlobalHideImageControls } from './globals.ts';
 import { stepPage, toggleShiftPairing } from './navigation.ts';
 import { changeAutoScrollSpeed } from './options.ts';
 import { updateViewMode } from './viewmode.ts';
@@ -139,7 +139,7 @@ const actions: Record<string, () => void> = {
     changeAutoScrollSpeed(-1);
   },
   TOGGLE_CONTROLS() {
-    changeSettingsValue('hidePageControls', b => !b);
+    buttonGlobalHideImageControls();
   },
   TOGGLE_SIDEBAR() {
     if (getAppStateValue('panel') === 'none') {

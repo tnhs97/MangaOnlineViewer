@@ -182,6 +182,53 @@ export function canStepSpread(
   return getSpreadStepTarget(layout, currentPage, direction) !== null;
 }
 
+export function formatSpreadLabel(spread: Pick<Spread, 'pages'>): string {
+  if (spread.pages.length === 0) return '';
+  if (spread.pages.length === 1) return String(spread.pages[0]);
+  return `${spread.pages[0]}-${spread.pages[spread.pages.length - 1]}`;
+}
+
+export type SpreadProgressMetrics = {
+  label: string;
+  anchorPage: number;
+  startIndex: number;
+  endIndex: number;
+  spanPages: number;
+  fillPercent: number;
+  widthPercent: number;
+  centerPercent: number;
+};
+
+/**
+ * Computes real-page-proportional progress bar geometry and formatted label (e.g. `17-18` or `5`)
+ * for the spread containing `page`.
+ */
+export function getSpreadProgressMetrics(
+  layout: SpreadLayout,
+  first: number,
+  last: number,
+  page: number,
+): SpreadProgressMetrics | null {
+  const spread = findSpreadForPage(layout, page);
+  if (!spread || spread.pages.length === 0) return null;
+  const count = Math.max(1, last - first + 1);
+  const startPage = spread.pages[0];
+  const endPage = spread.pages[spread.pages.length - 1];
+  const startIndex = Math.max(0, Math.min(count - 1, startPage - first));
+  const endIndex = Math.max(startIndex, Math.min(count - 1, endPage - first));
+  const spanPages = endIndex - startIndex + 1;
+  return {
+    label: formatSpreadLabel(spread),
+    anchorPage: spread.anchorPage,
+    startIndex,
+    endIndex,
+    spanPages,
+    fillPercent: ((endIndex + 1) / count) * 100,
+    widthPercent: (spanPages / count) * 100,
+    centerPercent: ((startIndex + endIndex + 1) / (2 * count)) * 100,
+  };
+}
+
 /**
  * Inserts or removes a virtual blank immediately before the current spread's first source page,
  * shifting subsequent portrait pairs until the next standalone spread.

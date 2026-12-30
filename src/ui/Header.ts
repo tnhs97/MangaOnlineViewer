@@ -267,7 +267,7 @@ export class Header extends LitElement {
         <section>
           <button class="row" aria-pressed=${!!playing} @click=${toggleAutoScroll}>
             ${playing ? IconPlayerPause : IconPlayerPlay}${t('SCROLL_START')}</button>
-          <button class="row" aria-pressed=${!getSettingsValue('hidePageControls')} @click=${buttonGlobalHideImageControls}>
+          <button class="row" aria-pressed=${!getSettingsValue('hidePageControls') && !this.zenMode} @click=${buttonGlobalHideImageControls}>
             ${IconListNumbers}${t('TOGGLE_CONTROLS')}</button>
           <button class="row" @click=${buttonBookmarksOpen}>${IconBookmarks}${t('BOOKMARKS')}</button>
           <button class="row" ?disabled=${download !== 'available'} @click=${buttonStartDownload}>

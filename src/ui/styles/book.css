@@ -17,21 +17,33 @@
   overflow: clip;
 }
 
-/* Default positioning for all controls in Book mode - top right */
+#Chapter:where(.Book, .Manga) .MangaPage.deferred {
+  contain-intrinsic-size: auto none auto 100vh;
+}
+
+/* Default positioning for right-side and wide-spread controls in Book/Manga mode, clear of #menu */
 #Chapter:where(.Book, .Manga) .MangaPage .PageFunctions {
-  top: 0;
-  right: 0;
+  top: 14px;
+  right: 64px;
   left: auto;
   flex-direction: row;
-  border-radius: 0 0 0 4px;
+  border-radius: 999px;
 }
 
 /* Left-side images - controls at top left with reversed order */
 #Chapter:where(.Book, .Manga) .MangaPage.LeftPage .PageFunctions {
+  top: 14px;
   right: auto;
-  left: 0;
+  left: 12px;
   flex-direction: row-reverse;
-  border-radius: 0 0 4px 0;
+  border-radius: 999px;
+}
+
+@media (max-width: 800px) {
+  #Chapter:where(.Book, .Manga) .MangaPage .PageFunctions {
+    top: 60px;
+    right: 12px;
+  }
 }
 
 #Chapter:where(.Book, .Manga) .MangaPage.DoublePage {

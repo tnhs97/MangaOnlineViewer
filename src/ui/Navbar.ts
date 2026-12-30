@@ -6,15 +6,22 @@ import { repeat } from 'lit/directives/repeat.js';
 import {
   getAppStateValue,
   getLocaleString,
+  getSettingsValue,
   imagesState,
   locale,
   navbarAppState,
   settings,
 } from '../core/settings.ts';
+import { getSpreadProgressMetrics, isSpreadViewMode, type SpreadLayout } from '../core/spreads.ts';
 import type { NavbarMode } from '../types/index.ts';
 import sequence from '../utils/sequence.ts';
 import { transformScrollToHorizontal } from './events/common.ts';
-import { getNavigationStepState, goToPage, stepPage } from './events/navigation.ts';
+import {
+  getCurrentSpreadLayout,
+  getNavigationStepState,
+  goToPage,
+  stepPage,
+} from './events/navigation.ts';
 import { IconChevronLeft, IconChevronRight, IconPhoto, IconPhotoOff } from './icons/index.ts';
 import styles from './styles/navbar.css?inline';
 
@@ -75,21 +82,70 @@ export default class Navbar extends LitElement {
     this.activeThumbnail = active;
   }
 
+  private buildSpreadTicksBackground(layout: SpreadLayout, first: number, count: number): string {
+    if (layout.spreads.length <= 1 || layout.spreads.length > 150) return 'none';
+    const stops: string[] = ['transparent 0%'];
+    for (let i = 0; i < layout.spreads.length - 1; i++) {
+      const spread = layout.spreads[i];
+      const endPage = spread.pages[spread.pages.length - 1];
+      const pct = ((endPage - first + 1) / count) * 100;
+      stops.push(
+        `transparent calc(${pct}% - 1px)`,
+        `var(--progress-divider) calc(${pct}% - 1px)`,
+        `var(--progress-divider) ${pct}%`,
+        `transparent ${pct}%`,
+      );
+    }
+    stops.push('transparent 100%');
+    return `linear-gradient(to right, ${stops.join(', ')})`;
+  }
+
   private renderProgress(first: number, last: number, current: number) {
     const count = last - first + 1;
+    const spreadMode = isSpreadViewMode(getSettingsValue('viewMode'));
+    const spreadLayout = spreadMode ? getCurrentSpreadLayout() : null;
+    const activeSpread = spreadLayout
+      ? getSpreadProgressMetrics(spreadLayout, first, last, current)
+      : null;
+
     const currentIndex = Math.max(0, Math.min(count - 1, current - first));
     const ratio = count > 1 ? currentIndex / (count - 1) : 0;
     const segmentWidth = 100 / count;
     const preview = this.previewPage ?? current;
+    const previewSpread = spreadLayout
+      ? getSpreadProgressMetrics(spreadLayout, first, last, preview)
+      : null;
+
+    const currentLabel = activeSpread?.label ?? String(current);
+    const previewLabel = previewSpread?.label ?? String(preview);
+    const fillWidth = activeSpread ? activeSpread.fillPercent : ((currentIndex + 1) / count) * 100;
+    const previewLeft = previewSpread
+      ? previewSpread.centerPercent
+      : ((preview - first + 0.5) / count) * 100;
+
+    const activeWidthExpr = activeSpread
+      ? `max(var(--slider-height), ${activeSpread.widthPercent}%)`
+      : `max(var(--slider-height), ${segmentWidth}%)`;
+    const activeLeftExpr = activeSpread
+      ? `clamp(0%, calc(${activeSpread.centerPercent}% - ${activeWidthExpr} / 2), calc(100% - ${activeWidthExpr}))`
+      : `calc(${ratio} * (100% - ${activeWidthExpr}))`;
+    const ticksStyle = spreadLayout
+      ? `background: ${this.buildSpreadTicksBackground(spreadLayout, first, count)}`
+      : nothing;
+
     const pageAt = (event: MouseEvent) => {
       const { left, width } = (event.currentTarget as HTMLElement).getBoundingClientRect();
       const index = Math.floor(((event.clientX - left) / width) * count);
-      return Math.max(first, Math.min(last, first + index));
+      const rawPage = Math.max(first, Math.min(last, first + index));
+      if (spreadLayout) {
+        return getSpreadProgressMetrics(spreadLayout, first, last, rawPage)?.anchorPage ?? rawPage;
+      }
+      return rawPage;
     };
 
     return html`
       <div class="reading-progress" style="--pages: ${count}">
-        <span>${current}</span>
+        <span>${currentLabel}</span>
         <div
           class="progress-track"
           role="slider"
@@ -98,6 +154,7 @@ export default class Navbar extends LitElement {
           aria-valuemin=${first}
           aria-valuemax=${last}
           aria-valuenow=${current}
+          aria-valuetext=${currentLabel}
           @pointermove=${(event: PointerEvent) => {
             this.previewPage = pageAt(event);
           }}
@@ -106,6 +163,37 @@ export default class Navbar extends LitElement {
           }}
           @click=${(event: MouseEvent) => goToPage(pageAt(event))}
           @keydown=${(event: KeyboardEvent) => {
+            if (spreadLayout) {
+              if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') {
+                event.preventDefault();
+                event.stopPropagation();
+                this.previewPage = undefined;
+                stepPage(-1);
+                return;
+              }
+              if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
+                event.preventDefault();
+                event.stopPropagation();
+                this.previewPage = undefined;
+                stepPage(1);
+                return;
+              }
+              if (event.key === 'Home') {
+                event.preventDefault();
+                event.stopPropagation();
+                this.previewPage = undefined;
+                goToPage(spreadLayout.spreads[0]?.anchorPage ?? first);
+                return;
+              }
+              if (event.key === 'End') {
+                event.preventDefault();
+                event.stopPropagation();
+                this.previewPage = undefined;
+                goToPage(spreadLayout.spreads[spreadLayout.spreads.length - 1]?.anchorPage ?? last);
+                return;
+              }
+              return;
+            }
             const targets: Record<string, number> = {
               ArrowLeft: current - 1,
               ArrowDown: current - 1,
@@ -125,19 +213,19 @@ export default class Navbar extends LitElement {
           <div class="progress-bar">
             <div
               class="progress-fill"
-              style="width: ${((currentIndex + 1) / count) * 100}%"
+              style="width: ${fillWidth}%"
             ></div>
-            <div class="progress-ticks" aria-hidden="true"></div>
+            <div class="progress-ticks" style=${ticksStyle} aria-hidden="true"></div>
             <div
               class="progress-current"
-              style="width: max(var(--slider-height), ${segmentWidth}%); left: calc(${ratio} * (100% - max(var(--slider-height), ${segmentWidth}%)))"
+              style="width: ${activeWidthExpr}; left: ${activeLeftExpr}"
             ></div>
           </div>
           <span
             class="progress-preview"
             aria-hidden="true"
-            style="left: ${((preview - first + 0.5) / count) * 100}%"
-          >${preview}</span>
+            style="left: ${previewLeft}%"
+          >${previewLabel}</span>
         </div>
         <span>${last}</span>
       </div>

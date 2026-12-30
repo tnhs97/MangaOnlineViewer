@@ -1,6 +1,11 @@
 import { sanitizeUrl } from '@braintree/sanitize-url';
 import generateZip from '../../core/download.ts';
-import { changeSettingsValue, getAppStateValue } from '../../core/settings.ts';
+import {
+  getAppStateValue,
+  getSettingsValue,
+  setAppStateValue,
+  setSettingsValue,
+} from '../../core/settings.ts';
 import { isStandalone, logScript } from '../../utils/tampermonkey.ts';
 
 /**
@@ -15,9 +20,21 @@ export function buttonStartDownload() {
 
 /**
  * Event handler to toggle the visibility of the individual page controls globally.
+ * If controls are hidden by Zen mode or `hidePageControls`, turns them back on immediately
+ * (exiting Zen mode if needed) instead of requiring extra presses.
  */
 export function buttonGlobalHideImageControls() {
-  changeSettingsValue('hidePageControls', b => !b);
+  const controlsVisible = !getSettingsValue('hidePageControls') && !getAppStateValue('zenMode');
+  if (controlsVisible) {
+    setSettingsValue('hidePageControls', true);
+  } else {
+    if (getAppStateValue('zenMode')) {
+      setAppStateValue('zenMode', false);
+    }
+    if (getSettingsValue('hidePageControls')) {
+      setSettingsValue('hidePageControls', false);
+    }
+  }
 }
 
 /**

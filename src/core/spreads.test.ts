@@ -3,6 +3,8 @@ import {
   buildSpreadLayout,
   canStepSpread,
   findSpreadForPage,
+  formatSpreadLabel,
+  getSpreadProgressMetrics,
   getSpreadStepTarget,
   isAutoWidePage,
   isWidePage,
@@ -198,5 +200,49 @@ describe('spreads', () => {
     expect(partial.spreads.map(s => s.slots)).toEqual([[3, 4], [5], [6, 7], [8, null]]);
     expect(getSpreadStepTarget(partial, 3, -1)).toBeNull();
     expect(getSpreadStepTarget(partial, 3, 1)).toBe(5);
+  });
+
+  it('formats spread labels and progress metrics for paired, standalone, and shifted spreads', () => {
+    const images = makeEightPageChapter();
+    const layout = buildSpreadLayout({ begin: 1, pages: 8, images });
+
+    expect(layout.spreads.map(formatSpreadLabel)).toEqual(['1-2', '3-4', '5', '6-7', '8']);
+
+    // Paired spread [6, 7] referenced via either page 6 or 7
+    const spread67 = getSpreadProgressMetrics(layout, 1, 8, 7);
+    expect(spread67).toEqual({
+      label: '6-7',
+      anchorPage: 6,
+      startIndex: 5,
+      endIndex: 6,
+      spanPages: 2,
+      fillPercent: 87.5,
+      widthPercent: 25,
+      centerPercent: 75,
+    });
+
+    // Standalone wide page [5]
+    const spread5 = getSpreadProgressMetrics(layout, 1, 8, 5);
+    expect(spread5).toEqual({
+      label: '5',
+      anchorPage: 5,
+      startIndex: 4,
+      endIndex: 4,
+      spanPages: 1,
+      fillPercent: 62.5,
+      widthPercent: 12.5,
+      centerPercent: 56.25,
+    });
+
+    // Shifted chapter: [blank, 1], [2, 3], [4, blank], [5], [6, 7], [8]
+    const shifted = buildSpreadLayout({ begin: 1, pages: 8, images, blankBefore: [1] });
+    expect(shifted.spreads.map(formatSpreadLabel)).toEqual(['1', '2-3', '4', '5', '6-7', '8']);
+    expect(getSpreadProgressMetrics(shifted, 1, 8, 1)?.label).toBe('1');
+    expect(getSpreadProgressMetrics(shifted, 1, 8, 2)?.label).toBe('2-3');
+
+    // Larger chapter pair like 17-18
+    const thirty = buildSpreadLayout({ begin: 1, pages: 30 });
+    expect(getSpreadProgressMetrics(thirty, 1, 30, 17)?.label).toBe('17-18');
+    expect(getSpreadProgressMetrics(thirty, 1, 30, 18)?.label).toBe('17-18');
   });
 });

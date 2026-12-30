@@ -51,9 +51,6 @@ export default class App extends LitElement {
   manga?: IManga;
 
   @state()
-  private zenMode = false;
-
-  @state()
   private thumbnailsOpen = false;
 
   private lastSpreadContext?: {
@@ -69,8 +66,9 @@ export default class App extends LitElement {
   };
 
   private readonly toggleZenMode = () => {
-    this.zenMode = !this.zenMode;
-    if (this.zenMode) this.thumbnailsOpen = false;
+    const nextZenMode = !getAppStateValue('zenMode');
+    setAppStateValue('zenMode', nextZenMode);
+    if (nextZenMode) this.thumbnailsOpen = false;
   };
 
   protected willUpdate() {
@@ -211,6 +209,7 @@ export default class App extends LitElement {
   render() {
     const manga = getAppStateValue('manga');
     const dialog = getAppStateValue('dialog');
+    const zenMode = getAppStateValue('zenMode');
     const { screenEdgeArrows } = getPageNavigation();
     return html`
       <style>
@@ -222,7 +221,7 @@ export default class App extends LitElement {
           [getSettingsValue('colorScheme')]: true,
           hideControls: getSettingsValue('hidePageControls'),
           bookmarked: !!isBookmarked(),
-          'zen-mode': this.zenMode,
+          'zen-mode': zenMode,
           [getAppStateValue('device')]: true,
         })}"
         style="${styleMap({
@@ -239,7 +238,7 @@ export default class App extends LitElement {
                 @toggle-thumbnails=${() => {
                   this.thumbnailsOpen = !this.thumbnailsOpen;
                 }}
-                ?zenMode=${this.zenMode}
+                ?zenMode=${zenMode}
               ></reader-header>
               ${Reader(manga, this.toggleZenMode)}
               <navbar-thumbnails
