@@ -9,7 +9,7 @@ on:
     paths-ignore:
       - 'readme.md'
       - 'AGENTS.md'
-      - 'todo.md'
+      - 'docs/**'
       - '.editorconfig'
       - '.gitattributes'
   pull_request:

@@ -1,25 +1,51 @@
 # Manga OnlineViewer (Fork)
 
-Personal fork of [TagoDR/MangaOnlineViewer](https://github.com/TagoDR/MangaOnlineViewer) with streamlined reader navigation, overlay right-sidebars, URL page sync, and automated CI/Releases.
+Open a manga chapter on a supported site and read all pages in one configurable viewer — with double-page spreads, pointer-centered zoom, a spread-aware Gallery overview, and a standalone HTML viewer for local ZIP/CBZ folders.
+
+Personal fork of [TagoDR/MangaOnlineViewer](https://github.com/TagoDR/MangaOnlineViewer).
 
 ## Install
 
-Requires [Tampermonkey](https://tampermonkey.net/) or [Violentmonkey](https://violentmonkey.github.io/).
+Requires [Tampermonkey](https://tampermonkey.net/) or [Violentmonkey](https://violentmonkey.github.io/) in Firefox or Chromium-based browsers. Updates are served automatically from GitHub Releases.
 
-- **Main Reader**: [Standard](https://github.com/tnhs97/MangaOnlineViewer/releases/latest/download/Manga_OnlineViewer.user.js) · [Bundled / Minified](https://github.com/tnhs97/MangaOnlineViewer/releases/latest/download/Manga_OnlineViewer.min.user.js)
-- **Adult Reader**: [Standard](https://github.com/tnhs97/MangaOnlineViewer/releases/latest/download/Manga_OnlineViewer_Adult.user.js) · [Bundled / Minified](https://github.com/tnhs97/MangaOnlineViewer/releases/latest/download/Manga_OnlineViewer_Adult.min.user.js)
-- **Local Standalone Reader**: [Manga_Local_Viewer.html](https://github.com/tnhs97/MangaOnlineViewer/releases/latest/download/Manga_Local_Viewer.html)
+| Target | Standard (`@require` externals) | Bundled / Minified |
+|---|---|---|
+| **Main Reader** | [Manga_OnlineViewer.user.js](https://github.com/tnhs97/MangaOnlineViewer/releases/latest/download/Manga_OnlineViewer.user.js) | [Manga_OnlineViewer.min.user.js](https://github.com/tnhs97/MangaOnlineViewer/releases/latest/download/Manga_OnlineViewer.min.user.js) |
+| **Adult Reader** | [Manga_OnlineViewer_Adult.user.js](https://github.com/tnhs97/MangaOnlineViewer/releases/latest/download/Manga_OnlineViewer_Adult.user.js) | [Manga_OnlineViewer_Adult.min.user.js](https://github.com/tnhs97/MangaOnlineViewer/releases/latest/download/Manga_OnlineViewer_Adult.min.user.js) |
+| **Local Standalone Reader** | [Manga_Local_Viewer.html](https://github.com/tnhs97/MangaOnlineViewer/releases/latest/download/Manga_Local_Viewer.html) (open directly in your browser to drop local ZIP/CBZ/image folders) | — |
 
-## What's Different in This Fork
+## Reader Highlights
 
-- **Overhauled Reader UI & Zen Mode**: Click-to-toggle Zen mode, tabbed Settings drawer, full-viewport **Fit Height** without scroll flicker, and screen-edge navigation arrows that stay accessible beside thumbnail rails.
-- **Unified Hover Right-Sidebars**: Reader controls, Settings, and Keybindings all slide in from the right with matching width and animation without pushing page content (`M` to toggle; `click` or `hover` mode).
-- **Navigation, Progress & URL Sync**: Themed segmented bottom progress bar with hover preview, quick **Go to Page** input (`P`), and site-aware URL page syncing (including Hitomi hash parsing and reliable start-page restoration across restarts).
-- **Fixed Shortcuts & Profile Migration**: Corrected swapped Fluid LTR/RTL shortcuts, removed obsolete header/chapter options, and added safe profile migration that preserves custom keybinds on upgrade.
-- **Performance & Leaner Runtime**: Fine-grained Nanostores reactivity, keyed per-page rendering (`repeat` + `guard`), zero-copy Object URL loading, bounded concurrent `STORE`-mode ZIP downloads, and native Shadow DOM loading progress/download helpers (removed `nprogress`, `file-saver`, and `blob-util`).
-- **CI, Testing & Releases**: GitHub Actions runs `tsc --noEmit`, Biome CI, and Vitest unit tests, and publishes all 7 build artifacts to GitHub Releases with fork auto-update URLs.
+- **Double-page spreads & Shift pairing:** Pick **Double** (`Right to Left` or `Left to Right`) in the sidebar to read facing spreads at Fit Height. Wide spreads automatically span both columns. If a cover throws off page pairing, press `/` or middle-click the artwork (or click **Shift pairing**) to insert a reversible virtual blank without altering page numbers or ZIP downloads.
+- **Pointer-centered zoom & drag-to-pan:** Double-click a speech bubble (250%) or hold `Alt` + scroll wheel (100%–500%) to zoom directly onto the cursor. Drag or scroll to pan within clamped bounds; double-click again, press `Esc`, click the floating zoom badge, or turn the page to return cleanly to fit.
+- **Spread-aware Gallery overview:** Press `G` or click **Gallery** in the sidebar to open a modal thumbnail grid preserving RTL/LTR spread pairing and blank slots. Navigate with arrow keys and click any spread to jump straight there.
+- **Overlay right-sidebars & Zen mode:** Click the artwork once to enter Zen mode; press `M` (or click the top-right `☰` button) to slide out the right sidebar, **Keybindings**, or **Settings** without shifting the page.
+- **Progress bar & URL page sync:** Scrub or preview spread ranges (`1-2`, `6-7`) along the bottom progress bar, press `P` to focus **Go to Page**, and sync the active page to site URLs where supported.
+- **Searchable shortcuts & usage log:** Open **Keybindings** to search or customize shortcuts with conflict detection and inspect local shortcut usage (`Copy report` / `Reset log`). Upgrading preserves custom bindings.
+
+## Default Controls & Shortcuts
+
+Customize any binding in the **Keybindings** drawer (`M` → **Keybindings**).
+
+| Action | Default binding | Notes |
+|---|---|---|
+| Toggle sidebar | `M` | `click` mode by default (`click` or `hover` in **Settings**) |
+| Go to Page | `P` | Focuses the sidebar page jump input |
+| Gallery overview | `G` | Opens/closes the spread-aware thumbnail modal |
+| Turn left / right | `←` / `A`, `→` / `D` | Direction-aware in `Right to Left` and `Left to Right` modes |
+| Scroll / turn up & down | `↑` / `W` / `PageUp`, `↓` / `S` / `PageDown` | Steps spreads in `Double` + Fit Height; scrolls otherwise |
+| First / last page | `Home` / `End` | Jumps to chapter boundaries |
+| Shift pairing | `/` or middle-click artwork | Active in **Double** (`Book` / `Manga`) modes |
+| Pointer zoom & pan | Double-click or `Alt` + wheel | Drag or wheel to pan; double-click / `Esc` / badge to reset |
+| Zoom fit / step | `F` (Fit Width), `H` (Fit Height), `R` (100%), `E`/`-` (+), `Q`/`=` (-) | Global page sizing |
+| View modes | `C` (`WebComic`), `V` (`Spaced`), `N` (`Horizontal LTR`), `B` (`Horizontal RTL`) | Default view mode is `WebComic` |
+| Toggle page controls | `L` | Also exits Zen mode when hidden |
+| Auto scroll | `Space` (toggle), `,` / `.` (speed) | — |
+| Settings / Return to chapter list | `X` / `Backspace` | — |
 
 ## Development
+
+Requires Node.js 24 (matches CI). Run commands from the repository root:
 
 ```bash
 npm ci
@@ -29,8 +55,20 @@ npm test
 npm run build:all
 ```
 
+Other useful commands:
+
+- `npm run storybook` — develop UI components and inspect full-reader stories locally on port 6006.
+- `npm run build:dev` — build the combined dev userscript (`dist/Manga_OnlineViewer_Dev.user.js`) with all main and adult sites.
+- `npm run build:standalone` — build only `dist/Manga_Local_Viewer.html`.
+
+> **Note:** Root `readme.md` is generated from [src/meta/readme.md](src/meta/readme.md) and [src/meta/readme.ts](src/meta/readme.ts) whenever `vite build --mode main` (`npm run build:release` or `npm run build:all`) runs. Edit `src/meta/readme.md`, not root `readme.md`, then rebuild.
+
+For architecture notes, module ownership, and the active milestone roadmap, see [AGENTS.md](AGENTS.md) and [docs/README.md](docs/README.md).
+
 <details>
-<summary>Original README (TagoDR/MangaOnlineViewer)</summary>
+<summary>Original README (TagoDR/MangaOnlineViewer) &amp; Supported Sites</summary>
+
+> The supported site lists below are generated from the current adapters in `src/main/` and `src/adult/`. The upstream HotKeys and Features sections below are kept for attribution; current fork defaults are documented above.
 
 # Manga OnlineViewer
 
