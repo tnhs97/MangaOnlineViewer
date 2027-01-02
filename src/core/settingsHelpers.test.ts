@@ -18,7 +18,6 @@ describe('settingsHelpers', () => {
     expect(globalDef.theme).toBe('#29487D');
     expect(localDef.theme).toBe('#004526');
     expect(mobileDef.lazyLoadImages).toBe(true);
-    expect(mobileDef.navbar).toBe('disabled');
     expect(standaloneDef.loadSpeed).toBe('All');
     expect(defaultSettings.lazyLoadImages).toBe(false);
   });
@@ -43,9 +42,11 @@ describe('settingsHelpers', () => {
   it('strips removed keybind actions and preserves custom M shortcuts on profile upgrade', () => {
     const defaults = buildDefaultSettings({ global: true });
 
-    // Older profile with removed actions, legacy header mode, and custom 'm' bound to SETTINGS
+    // Older profile with removed actions, legacy header mode, legacy Gallery viewMode, and custom 'm' bound to SETTINGS
     const legacySaved = {
       header: 'scroll',
+      navbar: 'left',
+      viewMode: 'Gallery',
       keybinds: {
         NEXT_CHAPTER: ['right'],
         PREVIOUS_CHAPTER: ['left'],
@@ -55,6 +56,8 @@ describe('settingsHelpers', () => {
 
     const migrated = mergeGlobalSettings(legacySaved, defaults);
     expect(migrated.header).toBe('click');
+    expect('navbar' in migrated).toBe(false);
+    expect(migrated.viewMode).toBe('WebComic');
     expect('NEXT_CHAPTER' in migrated.keybinds).toBe(false);
     expect('PREVIOUS_CHAPTER' in migrated.keybinds).toBe(false);
     expect(migrated.keybinds.SETTINGS).toEqual(['m']);

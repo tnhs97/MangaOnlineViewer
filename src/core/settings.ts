@@ -38,6 +38,7 @@ import {
   defaultSettings,
   haveSettingsChanged,
   mergeGlobalSettings,
+  normalizeViewMode,
 } from './settingsHelpers.ts';
 import { buildSpreadLayout } from './spreads.ts';
 
@@ -53,10 +54,12 @@ function loadGlobalSettings(saved: Partial<ISettings>): ISettings {
 
 // Raw settings objects, loaded from Tampermonkey's storage.
 let globalSettings: ISettings = loadGlobalSettings(getGlobalSettings(getDefault()));
-let localSettings: ISettings = _.defaultsDeep(
-  getLocalSettings(getDefault(false)),
-  getDefault(false),
-);
+let localSettings: ISettings = (() => {
+  const defaults = getDefault(false);
+  const merged = _.defaultsDeep(getLocalSettings(defaults), defaults);
+  merged.viewMode = normalizeViewMode(merged.viewMode, defaults.viewMode);
+  return merged;
+})();
 
 /**
  * Checks if site-specific (local) settings are currently enabled and active.
@@ -152,6 +155,9 @@ appState.listen((value, _oldValue, changedKey) => {
       if (value.spreadShiftPages.length > 0) {
         setAppStateValue('spreadShiftPages', []);
       }
+      if (value.panel === 'gallery') {
+        setAppStateValue('panel', 'none');
+      }
       lastSpreadSignature = computeSpreadSignature(value);
       appRenderState.set(appRenderState.get() + 1);
       headerAppState.set(headerAppState.get() + 1);
@@ -192,6 +198,7 @@ appState.listen((value, _oldValue, changedKey) => {
       break;
     case 'panel':
       panelAppState.set(panelAppState.get() + 1);
+      headerAppState.set(headerAppState.get() + 1);
       break;
     case 'currentPage':
       navbarAppState.set(navbarAppState.get() + 1);
@@ -297,7 +304,9 @@ settingsChangeListener(_.debounce(syncGlobalSettings, 300), 'settings');
  * @param {Partial<ISettings>} newValue - The new settings value from storage.
  */
 function syncLocalSettings(newValue: Partial<ISettings>): void {
-  const newSettings = _.defaultsDeep(newValue, getDefault(false));
+  const defaults = getDefault(false);
+  const newSettings = _.defaultsDeep(newValue, defaults);
+  newSettings.viewMode = normalizeViewMode(newSettings.viewMode, defaults.viewMode);
   const diff = localSettings ? diffObj(newSettings, localSettings) : newSettings;
   if (!isNothing(diff)) {
     logScript('Imported Local Settings', diff);

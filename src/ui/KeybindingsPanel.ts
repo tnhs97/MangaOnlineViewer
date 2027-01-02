@@ -56,6 +56,7 @@ export default class KeybindingsPanel extends LitElement {
   @state() private conflicts = new Set<string>();
 
   private group(action: string) {
+    if (action === 'VIEW_MODE_GALLERY') return 'READER_NAVIGATION';
     if (action.startsWith('VIEW_MODE_')) return 'SHORTCUT_VIEW';
     if (['ENLARGE', 'REDUCE', 'RESTORE', 'FIT_WIDTH', 'FIT_HEIGHT'].includes(action)) return 'ZOOM';
     if (['SCROLL_START', 'INCREASE_SPEED', 'DECREASE_SPEED'].includes(action))

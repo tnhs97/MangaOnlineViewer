@@ -37,7 +37,6 @@ export default class SettingsPanel extends LitElement {
     css`
       #SettingsPanel.mobile #SettingsPanelZoom,
       #SettingsPanel.mobile .fitIfOversize,
-      #SettingsPanel.mobile .showThumbnails,
       #SettingsPanel.mobile .lazyLoadImages,
       #SettingsPanel.mobile .downloadZip,
       #SettingsPanel.mobile .minZoom,

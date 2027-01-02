@@ -10,6 +10,15 @@ import {
   transformScrollToHorizontalReverse,
 } from './events/common.ts';
 import { toggleShiftPairing } from './events/navigation.ts';
+import {
+  handlePointerZoomDown,
+  handlePointerZoomEnd,
+  handlePointerZoomMove,
+  handlePointerZoomWheel,
+  isPointerZoomed,
+  scheduleZenToggleClick,
+  toggleDoubleClickZoom,
+} from './events/pointerZoom.ts';
 import { handleSpreadWheel } from './events/wheelTurn.ts';
 import listPages from './MangaPage.ts';
 
@@ -18,6 +27,16 @@ const INTERACTIVE_SELECTOR =
 
 let handledMiddleDown = false;
 let middleDownTargetPage: number | undefined;
+
+function isInteractiveTarget(target: EventTarget | null): boolean {
+  return target instanceof Element && Boolean(target.closest(INTERACTIVE_SELECTOR));
+}
+
+function isArtworkTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false;
+  if (target.closest(INTERACTIVE_SELECTOR)) return false;
+  return Boolean(target.closest('.PageImg, .PageContent, .MangaPage')) || target.id === 'Chapter';
+}
 
 function getArtworkMiddleClickTarget(target: EventTarget | null): {
   eligible: boolean;
@@ -43,7 +62,7 @@ function getArtworkMiddleClickTarget(target: EventTarget | null): {
 /**
  * Renders the main reader area where manga pages are displayed.
  * This component is responsible for laying out the pages according to the selected view mode
- * and applying appropriate scrolling behavior, such as transforming vertical scroll to horizontal for fluid modes.
+ * and applying appropriate scrolling, pointer-centered zooming, and drag-to-pan behavior.
  *
  * @param {IManga} manga - The manga object containing the page count and starting page number.
  * @returns A Lit `TemplateResult` representing the reader's main container.
@@ -56,7 +75,26 @@ const Reader = (manga: IManga, onToggleZen?: () => void) => html`
       fitWidthIfOversize: getSettingsValue('fitWidthIfOversize'),
       [getSettingsValue('viewMode')]: true,
       separator: getSettingsValue('viewMode') === 'Vertical',
+      'pointer-zoomed': isPointerZoomed(),
     })}"
+    @pointerdown=${(e: PointerEvent) => {
+      handlePointerZoomDown(e, isInteractiveTarget(e.target));
+    }}
+    @pointermove=${(e: PointerEvent) => {
+      handlePointerZoomMove(e);
+    }}
+    @pointerup=${(e: PointerEvent) => {
+      handlePointerZoomEnd(e);
+    }}
+    @pointercancel=${(e: PointerEvent) => {
+      handlePointerZoomEnd(e);
+    }}
+    @lostpointercapture=${(e: PointerEvent) => {
+      handlePointerZoomEnd(e);
+    }}
+    @dragstart=${(e: DragEvent) => {
+      if (isPointerZoomed()) e.preventDefault();
+    }}
     @mousedown=${(e: MouseEvent) => {
       if (e.button !== 1 || e.ctrlKey || e.shiftKey || e.altKey || e.metaKey) {
         handledMiddleDown = false;
@@ -88,17 +126,24 @@ const Reader = (manga: IManga, onToggleZen?: () => void) => html`
         recordActionUsage('SHIFT_PAIRING', 'ui', 'middle-click');
       }
     }}
+    @dblclick=${(e: MouseEvent) => {
+      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (getAppStateValue('panel') !== 'none' || getAppStateValue('dialog')) return;
+      if (!isArtworkTarget(e.target)) return;
+      e.preventDefault();
+      toggleDoubleClickZoom(e.clientX, e.clientY);
+    }}
     @click=${(e: MouseEvent) => {
       if (e.button !== 0 || !onToggleZen) return;
       const target = e.target as HTMLElement | null;
       if (!target) return;
       if (target.closest(INTERACTIVE_SELECTOR)) return;
-      if (window.getSelection()?.toString()) return;
       if (target.classList.contains('PageImg') || target.id === 'Chapter') {
-        onToggleZen();
+        scheduleZenToggleClick(e, onToggleZen);
       }
     }}
     @wheel=${(e: WheelEvent) => {
+      if (handlePointerZoomWheel(e)) return;
       const viewMode = getSettingsValue('viewMode');
       if (viewMode === 'FluidLTR') transformScrollToHorizontal(e);
       else if (viewMode === 'FluidRTL') transformScrollToHorizontalReverse(e);

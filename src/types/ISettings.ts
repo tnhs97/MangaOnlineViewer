@@ -9,14 +9,7 @@ import type { IBookmark } from './IBookmark.ts';
  * - `Book`: Pages are displayed side-by-side (like a spread), left to right (default).
  * - `Manga`: Pages are displayed side-by-side (like a spread), right to left (for traditional manga).
  */
-export type ViewMode =
-  | 'WebComic'
-  | 'FluidLTR'
-  | 'FluidRTL'
-  | 'Vertical'
-  | 'Book'
-  | 'Manga'
-  | 'Gallery';
+export type ViewMode = 'WebComic' | 'FluidLTR' | 'FluidRTL' | 'Vertical' | 'Book' | 'Manga';
 
 /**
  * Defines when the script should automatically start.
@@ -46,11 +39,6 @@ export type ColorScheme = 'dark' | 'light';
  * - `click`: Opens and closes only when toggled via button or shortcut.
  */
 export type HeaderMode = 'hover' | 'click';
-
-/**
- * Defines the position and behavior of the thumbnail navigation bar.
- */
-export type NavbarMode = 'disabled' | 'bottom' | 'left' | 'right';
 
 /**
  * Defines the zoom behavior.
@@ -108,8 +96,6 @@ export type ISettings = {
   maxReload: number;
   /** The minimum zoom level for an image, as a percentage of the screen width. */
   minZoom: number;
-  /** The position and behavior of the thumbnail navigation bar. */
-  navbar: NavbarMode;
   /** The type of pagination to use. */
   pagination: PaginationMode;
   /** The speed (in pixels) for automatic scrolling. */

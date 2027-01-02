@@ -15,6 +15,7 @@ import {
   toggleSpreadShiftForPage,
 } from '../../core/spreads.ts';
 import type { IManga, Page } from '../../types/index.ts';
+import { resetPointerZoom } from './pointerZoom.ts';
 
 let cachedSpreadLayout: {
   manga: IManga | undefined;
@@ -156,6 +157,7 @@ export function toggleShiftPairing(targetPage?: number): boolean {
     return false;
   }
 
+  resetPointerZoom({ animate: false });
   setPendingLayoutAnchorPage(anchorPage);
   setAppStateValue('spreadShiftPages', nextShiftPages);
   return true;
@@ -240,6 +242,7 @@ export function getLivePageElement(page: number): HTMLElement | null {
 }
 
 export function scrollToPageElement(page: number, attempts = 12) {
+  resetPointerZoom({ animate: false });
   if (page <= 0) {
     window.scrollTo(0, 0);
   } else {
@@ -360,6 +363,7 @@ appState.listen((value, _oldValue, changedKey) => {
 export function goToPage(target: number) {
   const manga = getAppStateValue('manga');
   if (!manga || !Number.isFinite(target)) return;
+  resetPointerZoom({ animate: false });
   const begin = Math.max(1, manga.begin ?? 1);
   const page = Math.max(begin, Math.min(manga.pages, Math.trunc(target)));
   setAppStateValue('currentPage', page);

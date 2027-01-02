@@ -29,7 +29,11 @@ import {
   stepPage,
   toggleShiftPairing,
 } from './events/navigation.ts';
-import { buttonKeybindingsOpen, buttonSettingsOpen } from './events/panels.ts';
+import {
+  buttonKeybindingsOpen,
+  buttonSettingsOpen,
+  toggleGalleryOverview,
+} from './events/panels.ts';
 import { updateViewMode } from './events/viewmode.ts';
 import { changeGlobalZoom, changeZoom, changeZoomByStep } from './events/zoom.ts';
 import {
@@ -42,7 +46,6 @@ import {
   IconBookArrowRight,
   IconBookmarks,
   IconBooksReturn,
-  IconCategory,
   IconChevronLeft,
   IconChevronRight,
   IconFileDownload,
@@ -62,12 +65,11 @@ import {
 } from './icons/index.ts';
 import styles from './styles/header.css?inline';
 
-type LayoutGroup = 'double' | 'vertical' | 'horizontal' | 'gallery';
+type LayoutGroup = 'double' | 'vertical' | 'horizontal';
 
 function getLayoutGroup(mode: ViewMode): LayoutGroup {
   if (mode === 'Book' || mode === 'Manga') return 'double';
   if (mode === 'FluidLTR' || mode === 'FluidRTL') return 'horizontal';
-  if (mode === 'Gallery') return 'gallery';
   return 'vertical';
 }
 
@@ -85,8 +87,6 @@ function getViewModeActionName(mode: ViewMode): string {
       return 'VIEW_MODE_BOOK';
     case 'Manga':
       return 'VIEW_MODE_MANGA';
-    case 'Gallery':
-      return 'VIEW_MODE_GALLERY';
   }
 }
 
@@ -97,7 +97,6 @@ export class Header extends LitElement {
 
   @property({ type: Object }) manga?: IManga;
   @property({ type: Boolean }) zenMode = false;
-  @property({ type: Boolean }) thumbnailsOpen = false;
   @property({ type: Boolean, reflect: true }) expanded = false;
 
   @state() private pageInputValue: string | null = null;
@@ -105,7 +104,6 @@ export class Header extends LitElement {
   private mode?: HeaderMode;
   private preferredDirection: 'rtl' | 'ltr' = 'rtl';
   private preferredVertical: 'WebComic' | 'Vertical' = 'WebComic';
-  private readonly narrow = window.matchMedia('(max-width: 800px)');
 
   connectedCallback() {
     super.connectedCallback();
@@ -147,11 +145,6 @@ export class Header extends LitElement {
     this.renderRoot.querySelector<HTMLButtonElement>('#menu')?.focus({ preventScroll: true });
   }
 
-  private toggleThumbnails() {
-    this.dispatchEvent(new CustomEvent('toggle-thumbnails'));
-    if (this.narrow.matches) this.expanded = false;
-  }
-
   private handlePageInput(event: InputEvent) {
     this.pageInputValue = (event.currentTarget as HTMLInputElement).value;
   }
@@ -182,6 +175,7 @@ export class Header extends LitElement {
     const current = Math.max(first, Math.min(last, getAppStateValue('currentPage')));
     const nav = getNavigationStepState(current);
     const shortcut = getSettingsValue('keybinds').GO_TO_PAGE?.join(' / ');
+    const galleryShortcut = getSettingsValue('keybinds').VIEW_MODE_GALLERY?.join(' / ');
     return html`
       <form class="stepper" @submit=${this.submitPage}>
         <button type="button" ?disabled=${!nav.canPrev} aria-label=${t('PREVIOUS_PAGE')}
@@ -197,14 +191,17 @@ export class Header extends LitElement {
         <button type="button" ?disabled=${!nav.canNext} aria-label=${t('NEXT_PAGE')}
           title=${t('NEXT_PAGE')} @click=${() => stepPage(1)}>${IconChevronRight}</button>
       </form>
-      ${
-        getSettingsValue('navbar') !== 'disabled'
-          ? html`
-        <button class="row" type="button" aria-expanded=${this.thumbnailsOpen} @click=${this.toggleThumbnails}>
-          ${IconCategory}${t('THUMBNAILS')}
-        </button>`
-          : nothing
-      }
+      <button
+        class="row"
+        type="button"
+        data-layout="gallery"
+        aria-haspopup="dialog"
+        aria-expanded=${getAppStateValue('panel') === 'gallery'}
+        title=${galleryShortcut ? `${t('VIEW_MODE_GALLERY')} (${galleryShortcut})` : t('VIEW_MODE_GALLERY')}
+        @click=${() => this.openGallery()}
+      >
+        ${IconLayoutDashboard}${t('VIEW_MODE_GALLERY')}
+      </button>
     `;
   }
 
@@ -218,11 +215,15 @@ export class Header extends LitElement {
       this.applySidebarViewMode(this.preferredDirection === 'rtl' ? 'Manga' : 'Book');
     } else if (group === 'horizontal') {
       this.applySidebarViewMode(this.preferredDirection === 'rtl' ? 'FluidRTL' : 'FluidLTR');
-    } else if (group === 'gallery') {
-      this.applySidebarViewMode('Gallery');
     } else {
       this.applySidebarViewMode(this.preferredVertical);
     }
+  }
+
+  private openGallery() {
+    this.expanded = false;
+    recordActionUsage('VIEW_MODE_GALLERY', 'ui', 'sidebar');
+    toggleGalleryOverview();
   }
 
   private selectDirection(direction: 'rtl' | 'ltr', layout: LayoutGroup) {
@@ -280,16 +281,6 @@ export class Header extends LitElement {
           >
             ${isRTL ? IconArrowAutofitLeft : IconArrowAutofitRight}
             <span>${t('VIEW_LAYOUT_HORIZONTAL')}</span>
-          </button>
-          <button
-            type="button"
-            data-layout="gallery"
-            aria-pressed=${layout === 'gallery'}
-            title=${t('VIEW_MODE_GALLERY')}
-            @click=${() => this.selectLayout('gallery')}
-          >
-            ${IconLayoutDashboard}
-            <span>${t('VIEW_MODE_GALLERY')}</span>
           </button>
         </div>
         ${

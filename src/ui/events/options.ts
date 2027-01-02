@@ -6,7 +6,7 @@ import {
   setAppStateValue,
   toggleLocalSettings,
 } from '../../core/settings.ts';
-import type { DeviceMode, HeaderMode, LoadMode, LoadSpeed, NavbarMode } from '../../types/index.ts';
+import type { DeviceMode, HeaderMode, LoadMode, LoadSpeed } from '../../types/index.ts';
 import { replaceStyleSheet } from '../../utils/css.ts';
 
 import { showInfoDialog } from '../components/Dialog.ts';
@@ -45,15 +45,6 @@ export function changeLoadMode(event: Event) {
 export function checkFitWidthOversize(event: CustomEvent) {
   const checked = event.detail.checked;
   saveSettingsValue('fitWidthIfOversize', checked);
-}
-
-/**
- * Event handler to change and save the navigation bar's type/position.
- * @param {Event} event - The change event from the navbar type selector.
- */
-export function changeNavbarType(event: Event) {
-  const navbarType = (event.currentTarget as HTMLInputElement).value as NavbarMode;
-  saveSettingsValue('navbar', navbarType);
 }
 
 /**

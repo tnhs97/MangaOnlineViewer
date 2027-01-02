@@ -15,6 +15,8 @@ import { toggleAutoScroll } from './autoscroll.ts';
 import { buttonGlobalHideImageControls } from './globals.ts';
 import { getCurrentSpreadLayout, goToPage, stepPage, toggleShiftPairing } from './navigation.ts';
 import { changeAutoScrollSpeed } from './options.ts';
+import { toggleGalleryOverview } from './panels.ts';
+import { resetPointerZoom } from './pointerZoom.ts';
 import { updateViewMode } from './viewmode.ts';
 import { changeGlobalZoom, changeZoomByStep } from './zoom.ts';
 
@@ -25,6 +27,7 @@ import { changeGlobalZoom, changeZoomByStep } from './zoom.ts';
  * @param {1 | -1} sign - The direction of the scroll (-1 for up, 1 for down).
  */
 function scrollFluid(sign: 1 | -1) {
+  resetPointerZoom({ animate: false });
   const viewMode = getSettingsValue('viewMode');
   const scrollDirection = viewMode === 'FluidRTL' ? -1 : 1;
   getAppStateValue('chapter').value?.scrollBy({
@@ -46,6 +49,7 @@ function scrollPage(sign: 1 | -1) {
 }
 
 function scrollVertical(sign: 1 | -1) {
+  resetPointerZoom({ animate: false });
   window.scrollBy({
     top: 0.8 * window.innerHeight * sign,
     behavior: 'smooth',
@@ -182,7 +186,7 @@ const actions: Record<string, () => void> = {
     updateViewMode('FluidRTL')();
   },
   VIEW_MODE_GALLERY() {
-    updateViewMode('Gallery')();
+    toggleGalleryOverview();
   },
   SCROLL_START() {
     toggleAutoScroll();
@@ -255,6 +259,7 @@ function keybindings() {
     hotkeys(keys, event => {
       if (getAppStateValue('panel') === 'keybindingsEditor') return;
       if (isEditableEventTarget(event)) return;
+      if (getAppStateValue('panel') === 'gallery' && key !== 'VIEW_MODE_GALLERY') return;
       if (key === 'SHIFT_PAIRING' && !isSpreadViewMode(getSettingsValue('viewMode'))) return;
       event.preventDefault();
       event.stopImmediatePropagation();

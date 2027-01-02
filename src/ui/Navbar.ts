@@ -1,28 +1,22 @@
 import { useStores } from '@nanostores/lit';
-import { html, LitElement, nothing, type PropertyValues, unsafeCSS } from 'lit';
-import { customElement, property, query, state } from 'lit/decorators.js';
-import { guard } from 'lit/directives/guard.js';
-import { repeat } from 'lit/directives/repeat.js';
+import { html, LitElement, nothing, unsafeCSS } from 'lit';
+import { customElement, property, state } from 'lit/decorators.js';
 import {
   getAppStateValue,
   getLocaleString,
   getSettingsValue,
-  imagesState,
   locale,
   navbarAppState,
   settings,
 } from '../core/settings.ts';
 import { getSpreadProgressMetrics, isSpreadViewMode, type SpreadLayout } from '../core/spreads.ts';
-import type { NavbarMode } from '../types/index.ts';
-import sequence from '../utils/sequence.ts';
-import { transformScrollToHorizontal } from './events/common.ts';
 import {
   getCurrentSpreadLayout,
   getNavigationStepState,
   goToPage,
   stepPage,
 } from './events/navigation.ts';
-import { IconChevronLeft, IconChevronRight, IconPhoto, IconPhotoOff } from './icons/index.ts';
+import { IconChevronLeft, IconChevronRight } from './icons/index.ts';
 import styles from './styles/navbar.css?inline';
 
 @customElement('navbar-thumbnails')
@@ -30,57 +24,11 @@ import styles from './styles/navbar.css?inline';
 export default class Navbar extends LitElement {
   static readonly styles = unsafeCSS(styles);
 
-  @property({ type: String })
-  mode: NavbarMode = 'bottom';
-
   @property({ type: Boolean })
   showEdgeArrows = false;
 
-  @property({ type: Boolean })
-  thumbnailsOpen = false;
-
   @state()
   private previewPage?: number;
-
-  @query('#Thumbnails')
-  private thumbnailStrip?: HTMLElement;
-
-  private activeThumbnail?: Element;
-  private unsubscribeImages?: () => void;
-
-  connectedCallback() {
-    super.connectedCallback();
-    // Only re-render Navbar on image updates when thumbnails are actually open
-    this.unsubscribeImages = imagesState.listen(() => {
-      if (this.thumbnailsOpen && this.mode !== 'disabled') {
-        this.requestUpdate();
-      }
-    });
-  }
-
-  disconnectedCallback() {
-    super.disconnectedCallback();
-    this.unsubscribeImages?.();
-    this.unsubscribeImages = undefined;
-  }
-
-  protected updated(changed: PropertyValues<this>) {
-    const strip = this.thumbnailStrip;
-    const active = strip?.querySelector('[aria-current="page"]') ?? undefined;
-    const positionChanged = changed.has('mode');
-    if (strip && active && (this.activeThumbnail !== active || positionChanged)) {
-      const stripRect = strip.getBoundingClientRect();
-      const thumbnailRect = active.getBoundingClientRect();
-      if (this.mode === 'bottom') {
-        strip.scrollLeft +=
-          (thumbnailRect.left + thumbnailRect.right - stripRect.left - stripRect.right) / 2;
-      } else {
-        strip.scrollTop +=
-          (thumbnailRect.top + thumbnailRect.bottom - stripRect.top - stripRect.bottom) / 2;
-      }
-    }
-    this.activeThumbnail = active;
-  }
 
   private buildSpreadTicksBackground(layout: SpreadLayout, first: number, count: number): string {
     if (layout.spreads.length <= 1 || layout.spreads.length > 150) return 'none';
@@ -232,59 +180,6 @@ export default class Navbar extends LitElement {
     `;
   }
 
-  private renderThumbnails(first: number, last: number, current: number) {
-    const images = getAppStateValue('images');
-    const goToPageLabel = getLocaleString('GO_TO_PAGE');
-    return html`
-      <div
-        id="Thumbnails"
-        class=${this.mode}
-        role="group"
-        aria-label=${getLocaleString('THUMBNAILS')}
-        @wheel=${this.mode === 'bottom' ? transformScrollToHorizontal : null}
-      >
-        ${repeat(
-          sequence(last, first),
-          page => page,
-          page => {
-            const image = images?.[page];
-            const isCurrent = page === current;
-            const src = image?.src;
-            const status = image?.status;
-            return guard([src, status, isCurrent, goToPageLabel], () => {
-              const label = `${goToPageLabel} ${page}`;
-              return html`
-                <button
-                  class="thumbnail"
-                  type="button"
-                  aria-label=${label}
-                  title=${label}
-                  aria-current=${isCurrent ? 'page' : nothing}
-                  @click=${() => goToPage(page)}
-                >
-                  ${
-                    src && status !== 'error'
-                      ? html`<img
-                          src=${src}
-                          alt=""
-                          loading="lazy"
-                          decoding="async"
-                          fetchpriority="low"
-                        />`
-                      : status === 'error'
-                        ? IconPhotoOff
-                        : IconPhoto
-                  }
-                  <span>${page}</span>
-                </button>
-              `;
-            });
-          },
-        )}
-      </div>
-    `;
-  }
-
   render() {
     const manga = getAppStateValue('manga');
     if (!manga) return nothing;
@@ -292,8 +187,6 @@ export default class Navbar extends LitElement {
     const last = Math.max(first, manga.pages);
     const current = Math.max(first, Math.min(last, getAppStateValue('currentPage')));
     const nav = getNavigationStepState(current);
-    const thumbnailsEnabled = this.mode !== 'disabled';
-    const thumbnailsVisible = thumbnailsEnabled && this.thumbnailsOpen;
     const previous = getLocaleString('PREVIOUS_PAGE');
     const next = getLocaleString('NEXT_PAGE');
     return html`
@@ -312,7 +205,6 @@ export default class Navbar extends LitElement {
         `
             : nothing
         }
-        ${thumbnailsVisible ? this.renderThumbnails(first, last, current) : nothing}
         ${this.renderProgress(first, last, current)}
       </nav>
     `;

@@ -1,8 +1,9 @@
 import type { Ref } from 'lit/directives/ref.js';
 import _ from 'lodash';
-import { saveSettingsValue, setAppStateValue } from '../../core/settings.ts';
+import { getAppStateValue, saveSettingsValue, setAppStateValue } from '../../core/settings.ts';
 import { parseShortcuts } from '../../core/settingsHelpers.ts';
 import keybindings from './keybindings.ts';
+import { resetPointerZoom } from './pointerZoom.ts';
 
 /**
  * Event handler to close any currently open panel by setting the application state.
@@ -48,4 +49,23 @@ export function saveKeybindings(keybindsRefs: Record<string, Ref<HTMLInputElemen
  */
 export function editKeybindings() {
   setAppStateValue('panel', 'keybindingsEditor');
+}
+
+/**
+ * Opens the spread-aware Gallery overview modal on top of the active reading mode.
+ */
+export function openGalleryOverview() {
+  resetPointerZoom({ animate: false });
+  setAppStateValue('panel', 'gallery');
+}
+
+/**
+ * Toggles the spread-aware Gallery overview modal open or closed.
+ */
+export function toggleGalleryOverview() {
+  if (getAppStateValue('panel') === 'gallery') {
+    setAppStateValue('panel', 'none');
+  } else {
+    openGalleryOverview();
+  }
 }

@@ -11,6 +11,7 @@ import {
 import type { Page, ZoomMode } from '../../types/index.ts';
 import { logScript } from '../../utils/tampermonkey.ts';
 import { scrollToPageElement } from './navigation.ts';
+import { resetPointerZoom } from './pointerZoom.ts';
 
 export function calculatePageZoom(
   page: Page,
@@ -45,6 +46,7 @@ export function applyZoom(
   mode: ZoomMode = getSettingsValue('zoomMode'),
   value = getSettingsValue('zoomValue'),
 ) {
+  resetPointerZoom({ animate: false });
   logScript('Zoom', mode, value);
   flushPendingImageChanges();
   setSettingsValue('zoomMode', mode);

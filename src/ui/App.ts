@@ -1,6 +1,6 @@
 import { useStores } from '@nanostores/lit';
 import { css, html, LitElement, unsafeCSS } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { customElement, property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import loadImages from '../core/Image.ts';
@@ -23,11 +23,14 @@ import {
   getLivePageElement,
   restoreStartPage,
 } from './events/navigation.ts';
+import { isPointerZoomed, resetPointerZoom } from './events/pointerZoom.ts';
 import events from './events.ts';
 import Reader from './Reader.ts';
 import cssStyles from './styles/index.ts';
 import { themesCSS } from './themes.ts';
 import './components/LoadingProgress.ts';
+import './GalleryOverview.ts';
+import './PointerZoomIndicator.ts';
 import './Startup.ts';
 import type { IManga, LoadMode, ViewMode, ZoomMode } from '../types/index.ts';
 import { cleanUpElement } from '../utils/cleanup.ts';
@@ -50,9 +53,6 @@ export default class App extends LitElement {
   @property({ type: Object })
   manga?: IManga;
 
-  @state()
-  private thumbnailsOpen = false;
-
   private lastSpreadContext?: {
     manga?: IManga;
     viewMode: ViewMode;
@@ -66,9 +66,7 @@ export default class App extends LitElement {
   };
 
   private readonly toggleZenMode = () => {
-    const nextZenMode = !getAppStateValue('zenMode');
-    setAppStateValue('zenMode', nextZenMode);
-    if (nextZenMode) this.thumbnailsOpen = false;
+    setAppStateValue('zenMode', !getAppStateValue('zenMode'));
   };
 
   protected willUpdate() {
@@ -86,6 +84,7 @@ export default class App extends LitElement {
         this.lastSpreadContext.viewMode === viewMode;
 
       if (sameChapterAndMode && this.lastSpreadContext?.signature !== signature) {
+        resetPointerZoom({ animate: false });
         const first = Math.max(1, manga.begin ?? 1);
         const last = Math.max(first, manga.pages);
         const activeScrollTarget = getAppStateValue('scrollToPage');
@@ -222,6 +221,7 @@ export default class App extends LitElement {
           hideControls: getSettingsValue('hidePageControls'),
           bookmarked: !!isBookmarked(),
           'zen-mode': zenMode,
+          'pointer-zoomed': isPointerZoomed(),
           [getAppStateValue('device')]: true,
         })}"
         style="${styleMap({
@@ -234,18 +234,12 @@ export default class App extends LitElement {
             ? html`<loading-progress></loading-progress>
                 <reader-header
                 .manga=${manga}
-                .thumbnailsOpen=${this.thumbnailsOpen}
-                @toggle-thumbnails=${() => {
-                  this.thumbnailsOpen = !this.thumbnailsOpen;
-                }}
                 ?zenMode=${zenMode}
               ></reader-header>
               ${Reader(manga, this.toggleZenMode)}
-              <navbar-thumbnails
-                .mode=${getSettingsValue('navbar')}
-                .showEdgeArrows=${screenEdgeArrows}
-                .thumbnailsOpen=${this.thumbnailsOpen}
-              ></navbar-thumbnails>
+              <navbar-thumbnails .showEdgeArrows=${screenEdgeArrows}></navbar-thumbnails>
+              <pointer-zoom-indicator></pointer-zoom-indicator>
+              <gallery-overview></gallery-overview>
               <keybindings-panel></keybindings-panel>
               <bookmark-panel></bookmark-panel>
               <settings-panel></settings-panel>

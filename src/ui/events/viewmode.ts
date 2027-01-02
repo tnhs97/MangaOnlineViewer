@@ -1,5 +1,6 @@
 import { refreshSettings, saveSettingsValue, setSettingsValue } from '../../core/settings.ts';
 import type { ViewMode } from '../../types/index.ts';
+import { resetPointerZoom } from './pointerZoom.ts';
 import { applyZoom } from './zoom.ts';
 
 /**
@@ -11,6 +12,7 @@ import { applyZoom } from './zoom.ts';
  */
 export function updateViewMode(mode: ViewMode) {
   return () => {
+    resetPointerZoom({ animate: false });
     setSettingsValue('viewMode', mode);
     if (['FluidLTR', 'FluidRTL', 'Book', 'Manga'].includes(mode)) {
       setSettingsValue('zoomMode', 'height');

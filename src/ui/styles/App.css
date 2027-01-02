@@ -39,6 +39,28 @@
   min-width: 0;
   box-sizing: border-box;
   overflow-anchor: auto;
+  transform-origin: 0 0;
+  translate: 0px 0px;
+  scale: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #Chapter.pointer-zoom-animate {
+    transition:
+      translate 170ms cubic-bezier(0.2, 0, 0, 1),
+      scale 170ms cubic-bezier(0.2, 0, 0, 1);
+  }
+}
+
+#Chapter.pointer-zoomed {
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#Chapter.pointer-zoomed.dragging {
+  cursor: grabbing;
 }
 
 #Chapter.Vertical .PageContent {
@@ -95,7 +117,15 @@ select:focus-visible {
 }
 
 #MangaOnlineViewer.zen-mode .PageFunctions,
-#MangaOnlineViewer.zen-mode .PageFunctions:hover {
+#MangaOnlineViewer.zen-mode .PageFunctions:hover,
+#MangaOnlineViewer.pointer-zoomed .PageFunctions,
+#MangaOnlineViewer.pointer-zoomed .PageFunctions:hover {
   opacity: 0;
   pointer-events: none;
+}
+
+#MangaOnlineViewer.pointer-zoomed {
+  overflow: clip;
+  --edge-pointer-events: none;
+  --edge-visibility: hidden;
 }

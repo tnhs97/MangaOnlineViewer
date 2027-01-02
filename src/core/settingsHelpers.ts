@@ -1,5 +1,20 @@
 import _ from 'lodash';
-import type { IBookmark, ISettings, ISettingsKey } from '../types/index.ts';
+import type { IBookmark, ISettings, ISettingsKey, ViewMode } from '../types/index.ts';
+
+const VALID_VIEW_MODES: ReadonlySet<ViewMode> = new Set([
+  'WebComic',
+  'FluidLTR',
+  'FluidRTL',
+  'Vertical',
+  'Book',
+  'Manga',
+]);
+
+export function normalizeViewMode(mode: unknown, fallback: ViewMode = 'WebComic'): ViewMode {
+  return typeof mode === 'string' && VALID_VIEW_MODES.has(mode as ViewMode)
+    ? (mode as ViewMode)
+    : fallback;
+}
 
 /**
  * Default settings for the script.
@@ -20,7 +35,6 @@ export const defaultSettings: ISettings = {
   locale: 'en_US',
   maxReload: 5,
   minZoom: 30,
-  navbar: 'bottom',
   pagination: 'disabled',
   scrollHeight: 25,
   theme: '#29487D',
@@ -61,7 +75,6 @@ export const defaultSettings: ISettings = {
 const mobileSettings: Partial<ISettings> = {
   lazyLoadImages: true,
   fitWidthIfOversize: true,
-  navbar: 'disabled',
   viewMode: 'WebComic',
   header: 'click',
   hidePageControls: true,
@@ -180,6 +193,8 @@ export function haveSettingsChanged(
  */
 export function mergeGlobalSettings(saved: Partial<ISettings>, defaults: ISettings): ISettings {
   const merged: ISettings = _.defaultsDeep({}, saved, defaults);
+  delete (merged as Partial<Record<string, unknown>>).navbar;
+  merged.viewMode = normalizeViewMode(merged.viewMode, defaults.viewMode);
   if (merged.header !== 'hover' && merged.header !== 'click') {
     merged.header = defaults.header;
   }

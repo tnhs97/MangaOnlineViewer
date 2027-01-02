@@ -56,7 +56,6 @@ function toggleDoublePage(event: Event) {
 function getImageStyle(
   image: Page | undefined,
   isBookOrManga: boolean,
-  isGallery: boolean,
   isFluid: boolean,
   minZoom: number,
   viewportHeight: number,
@@ -65,7 +64,7 @@ function getImageStyle(
     width: image?.width ? `${image.width}px` : 'auto',
     height: image?.height ? `${image.height}px` : 'auto',
     'max-height': isFluid ? `${viewportHeight}px` : undefined,
-    'min-width': !isBookOrManga && !isGallery ? `${minZoom}vw` : undefined,
+    'min-width': !isBookOrManga ? `${minZoom}vw` : undefined,
   };
 }
 
@@ -88,7 +87,6 @@ const listPages = (times: number, begin: number) => {
   const bookmarked = !!isBookmarked();
   const isBookMode = viewMode === 'Book';
   const isBookOrManga = isBookMode || viewMode === 'Manga';
-  const isGallery = viewMode === 'Gallery';
   const isFluid = viewMode.startsWith('Fluid');
   const viewportHeight = isFluid ? window.innerHeight : 0;
 
@@ -273,7 +271,7 @@ const listPages = (times: number, begin: number) => {
                 })}"
                 src=${page?.src ?? nothing}
                 style="${styleMap(
-                  getImageStyle(page, isBookOrManga, isGallery, isFluid, minZoom, viewportHeight),
+                  getImageStyle(page, isBookOrManga, isFluid, minZoom, viewportHeight),
                 )}"
                 @load=${imageLoaded}
                 @error=${imageLoadError}

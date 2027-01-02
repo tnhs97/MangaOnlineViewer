@@ -3,6 +3,7 @@ import { getEffectiveDevice, setAppStateValue, waitForManga } from '../core/sett
 import autoscroll from './events/autoscroll.ts';
 import trackCurrentPage from './events/currentpage.ts';
 import keybindings from './events/keybindings.ts';
+import { attachPointerZoomListeners } from './events/pointerZoom.ts';
 import { applyZoom } from './events/zoom.ts';
 
 /**
@@ -27,6 +28,7 @@ async function events() {
   if (eventsInitialized) return;
   eventsInitialized = true;
   keybindings();
+  attachPointerZoomListeners();
   window.addEventListener('resize', updateOnResize, { passive: true });
   window.addEventListener('orientationchange', updateOnResize, { passive: true });
   autoscroll();

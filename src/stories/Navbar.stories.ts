@@ -10,7 +10,7 @@ import { customElement, state } from 'lit/decorators.js';
 import _ from 'lodash';
 import { appState, getAppStateValue, setAppStateValue } from '../core/settings.ts';
 import localhost from '../main/localhost.ts';
-import type { IMangaImages, NavbarMode, Page } from '../types/index.ts';
+import type { IMangaImages, Page } from '../types/index.ts';
 import '../ui/Navbar.ts';
 
 // Mock manga data for the stories
@@ -57,16 +57,7 @@ const meta: Meta = {
   title: 'UI/Navbar',
   component: 'navbar-thumbnails',
   argTypes: {
-    mode: {
-      control: 'select',
-      options: ['bottom', 'left', 'right'],
-      description: 'The position and layout of the navbar.',
-    },
     showEdgeArrows: { control: 'boolean' },
-    thumbnailsOpen: {
-      control: 'boolean',
-      description: 'Start with the thumbnail strip expanded.',
-    },
   },
   render: args => {
     // Set up the mock manga data in the store
@@ -78,27 +69,12 @@ const meta: Meta = {
     setAppStateValue('images', images);
     setAppStateValue('scrollToPage', undefined); // Reset on each render
 
-    const isVertical = args.mode === 'left' || args.mode === 'right';
-
-    const containerStyle = isVertical
-      ? 'display: flex; height: 500px; border: 1px solid #ccc;'
-      : '';
-    const contentStyle = isVertical ? 'flex-grow: 1; padding: 1rem;' : '';
-
     return html`
-      <div style="${containerStyle}">
-        ${args.mode === 'right' ? html`<div style="${contentStyle}">Mock Content Area</div>` : ''}
-        <navbar-thumbnails
-          .mode=${args.mode}
-          .thumbnailsOpen=${args.thumbnailsOpen}
-          .showEdgeArrows=${args.showEdgeArrows}
-        ></navbar-thumbnails>
-        ${args.mode !== 'right' ? html`<div style="${contentStyle}">Mock Content Area</div>` : ''}
-      </div>
+      <navbar-thumbnails .showEdgeArrows=${args.showEdgeArrows}></navbar-thumbnails>
       <div style="padding: 1rem; border: 1px solid #ccc; border-radius: 4px; margin-top: 1rem;">
         <p><b>State from Store:</b></p>
         <navbar-thumbnails-state-display></navbar-thumbnails-state-display>
-        <p><i>(Click a thumbnail to see 'Scroll To Page' change)</i></p>
+        <p><i>(Click the progress bar or edge arrows to see 'Scroll To Page' change)</i></p>
       </div>
     `;
   },
@@ -107,38 +83,17 @@ const meta: Meta = {
 export default meta;
 
 type Story = StoryObj<{
-  mode: NavbarMode;
-  thumbnailsOpen?: boolean;
   showEdgeArrows?: boolean;
 }>;
 
-export const Bottom: Story = {
+export const Default: Story = {
   args: {
-    mode: 'bottom',
-    thumbnailsOpen: false,
+    showEdgeArrows: false,
   },
 };
 
-export const BottomExpanded: Story = {
-  name: 'Bottom (Expanded)',
+export const WithEdgeArrows: Story = {
   args: {
-    mode: 'bottom',
-    thumbnailsOpen: true,
-  },
-};
-
-export const Left: Story = {
-  args: {
-    mode: 'left',
-    thumbnailsOpen: true,
-    showEdgeArrows: true,
-  },
-};
-
-export const Right: Story = {
-  args: {
-    mode: 'right',
-    thumbnailsOpen: true,
     showEdgeArrows: true,
   },
 };

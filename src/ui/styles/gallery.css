@@ -1,26 +1,321 @@
-#Chapter.Gallery {
+:host {
+  display: contents;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+}
+
+dialog.gallery-dialog {
+  box-sizing: border-box;
+  margin: auto;
+  padding: 0;
+  width: min(1440px, calc(100vw - 24px));
+  height: min(92dvh, calc(100dvh - 24px));
+  max-width: none;
+  max-height: none;
+  border: 1px solid var(--theme-border-color, rgba(255, 255, 255, 0.14));
+  border-radius: 14px;
+  background: var(--theme-background-color, #171a21);
+  color: var(--theme-text-color, #e6e8ee);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+dialog.gallery-dialog[open] {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  flex-direction: column;
+}
+
+dialog.gallery-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.gallery-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.gallery-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--theme-border-color, rgba(255, 255, 255, 0.1));
+  background: color-mix(in srgb, var(--theme-background-color, #171a21) 92%, black);
+}
+
+.gallery-title-group {
+  display: flex;
+  align-items: center;
   gap: 10px;
-  padding: 10px;
+  min-width: 0;
 }
 
-.Gallery .MangaPage {
+.gallery-title-group h1 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.gallery-close svg {
+  width: 20px;
+  height: 20px;
+}
+
+.slot-placeholder svg {
+  width: 24px;
+  height: 24px;
+}
+
+.gallery-title-group h1 svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.gallery-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--theme-hightlight-color, #1f2430);
+  border: 1px solid var(--theme-border-color, rgba(255, 255, 255, 0.1));
+  color: var(--theme-muted-text-color, #9aa2b1);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.gallery-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--theme-text-color, #e6e8ee);
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.gallery-close:hover {
+  background: color-mix(in srgb, var(--theme-text-color, #e6e8ee) 14%, transparent);
+  border-color: var(--theme-border-color, rgba(255, 255, 255, 0.12));
+}
+
+.gallery-close:focus-visible {
+  outline: 2px solid var(--mov-color-fill-loud, #29487d);
+  outline-offset: 2px;
+}
+
+.gallery-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 16px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--theme-border-color, rgba(255, 255, 255, 0.16)) transparent;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+.gallery-grid.spread-mode {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+.gallery-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  width: 100%;
+  border: 1.5px solid var(--theme-border-color, rgba(255, 255, 255, 0.1));
+  border-radius: 10px;
+  background: var(--theme-hightlight-color, #1f2430);
+  color: var(--theme-text-color, #e6e8ee);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease,
+    transform 120ms ease;
+}
+
+.gallery-card:hover {
+  border-color: color-mix(in srgb, var(--mov-color-fill-loud, #4b79c7) 65%, white 15%);
+  background: color-mix(
+    in srgb,
+    var(--theme-hightlight-color, #1f2430) 88%,
+    var(--theme-text-color, #e6e8ee)
+  );
+}
+
+.gallery-card:focus-visible {
+  outline: 2px solid var(--mov-color-fill-loud, #4b79c7);
+  outline-offset: 2px;
+}
+
+.gallery-card[data-current="true"] {
+  border-color: var(--mov-color-fill-loud, #4b79c7);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--mov-color-fill-loud, #4b79c7) 65%, transparent);
+}
+
+.card-frame {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: 6px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--theme-body-background, #0f1115) 85%, black);
+}
+
+.gallery-grid.spread-mode .card-frame {
+  aspect-ratio: 4 / 3;
+}
+
+.card-frame.single,
+.card-frame.standalone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-frame.paired {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  align-items: stretch;
+}
+
+.card-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Facing pages pull together cleanly at the center spine */
+.card-frame.paired .card-slot:first-child {
+  justify-content: flex-end;
+}
+
+.card-frame.paired .card-slot:last-child {
+  justify-content: flex-start;
+}
+
+.card-slot img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
   width: auto;
-  min-width: unset;
-  flex: 0 1 auto;
+  height: auto;
+  object-fit: contain;
 }
 
-.Gallery .MangaPage.deferred {
-  contain-intrinsic-size: auto 320px auto 450px;
+.card-frame.single img,
+.card-frame.standalone img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
-.Gallery .MangaPage .PageContent .PageImg {
-  min-width: unset;
+.slot-blank {
+  box-sizing: border-box;
+  width: 90%;
+  height: 92%;
+  margin: 4% 0;
+  border: 1px dashed var(--theme-border-color, rgba(255, 255, 255, 0.22));
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--theme-text-color, #e6e8ee) 4%, transparent);
 }
 
-.Gallery .PageFunctions,
-.Gallery .separator {
-  display: none;
+.slot-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: var(--theme-muted-text-color, #9aa2b1);
+  opacity: 0.7;
+}
+
+.card-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 22px;
+}
+
+.card-label {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  color: var(--theme-text-color, #e6e8ee);
+}
+
+.gallery-card[data-current="true"] .card-label {
+  background: var(--mov-color-fill-loud, #4b79c7);
+  color: var(--mov-color-on-loud, #ffffff);
+}
+
+@media (max-width: 640px) {
+  dialog.gallery-dialog {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+    border: none;
+  }
+
+  .gallery-header {
+    padding: 10px 12px;
+  }
+
+  .gallery-body {
+    padding: 12px;
+  }
+
+  .gallery-grid {
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 10px;
+  }
+
+  .gallery-grid.spread-mode {
+    grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery-card,
+  .gallery-close {
+    transition: none;
+  }
 }

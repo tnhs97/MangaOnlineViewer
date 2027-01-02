@@ -59,8 +59,8 @@ function getLeadingEdge(el: HTMLElement, isHorizontal: boolean, isRTL: boolean):
 
 /**
  * Computes which page is currently considered "active" in the viewport.
- * Uses O(log N) binary search for monotonic layouts (WebComic, Vertical, Book, Manga, FluidLTR, FluidRTL)
- * instead of reading getBoundingClientRect() on every page, falling back to linear scan only for Gallery.
+ * Uses O(log N) binary search across monotonic layouts (WebComic, Vertical, Book, Manga, FluidLTR, FluidRTL)
+ * instead of reading getBoundingClientRect() on every page.
  * @internal
  * @returns {number | null} The current page number, or `null` if it cannot be determined.
  */
@@ -94,98 +94,81 @@ function computeCurrentPage(): number | null {
   const viewportCenter = isHorizontal ? window.innerWidth / 2 : window.innerHeight / 2;
 
   // Monotonic layouts: O(log N) binary search (~8 layout reads for 256 pages instead of 256)
-  if (viewMode !== 'Gallery') {
-    if (isRTL) {
-      // In FluidRTL, rect.right decreases monotonically as index increases.
-      // Find the smallest index whose edge <= viewportCenter (which has the largest edge <= center).
-      let lo = begin;
-      let hi = total;
-      let found = -1;
-      while (lo <= hi) {
-        const mid = (lo + hi) >> 1;
-        const el = getPageElement(mid, pages);
-        if (!el) {
-          lo = mid + 1;
-          continue;
-        }
-        const edge = getLeadingEdge(el, true, true);
-        if (edge <= viewportCenter) {
-          found = mid;
-          hi = mid - 1;
-        } else {
-          lo = mid + 1;
-        }
-      }
-      return found === -1 ? begin : found;
-    }
-
-    // In WebComic, Vertical, Book, Manga, FluidLTR: edge is non-decreasing with index.
-    // Find the largest index whose edge <= viewportCenter.
+  if (isRTL) {
+    // In FluidRTL, rect.right decreases monotonically as index increases.
+    // Find the smallest index whose edge <= viewportCenter (which has the largest edge <= center).
     let lo = begin;
     let hi = total;
     let found = -1;
-    let foundEdge = -Infinity;
     while (lo <= hi) {
       const mid = (lo + hi) >> 1;
-      const el = getPageElement(mid, pages, isSpreadMode);
+      const el = getPageElement(mid, pages);
       if (!el) {
-        hi = mid - 1;
+        lo = mid + 1;
         continue;
       }
-      const edge = getLeadingEdge(el, isHorizontal, false);
+      const edge = getLeadingEdge(el, true, true);
       if (edge <= viewportCenter) {
         found = mid;
-        foundEdge = edge;
-        lo = mid + 1;
-      } else {
         hi = mid - 1;
+      } else {
+        lo = mid + 1;
       }
     }
-
-    if (found === -1) return begin;
-
-    // In Book/Manga 2-column rows, map the visible row through the shared spread list.
-    // Preserve currentPage when it is already inside the visible spread (e.g., after jumping to page 7 of [6, 7]).
-    if (isSpreadMode) {
-      const layout = getCurrentSpreadLayout();
-      if (layout) {
-        const spread = findSpreadForPage(layout, found);
-        if (spread) {
-          const current = getAppStateValue('currentPage');
-          if (spread.pages.includes(current)) {
-            return current;
-          }
-          return spread.anchorPage;
-        }
-      }
-      while (found > begin) {
-        const prevEl = getPageElement(found - 1, pages, true);
-        if (!prevEl) break;
-        if (Math.abs(getLeadingEdge(prevEl, false, false) - foundEdge) <= 0.5) {
-          found -= 1;
-        } else {
-          break;
-        }
-      }
-    }
-
-    return found;
+    return found === -1 ? begin : found;
   }
 
-  // Gallery (wrapped multi-column flex): linear scan
-  let best: { index: number; edge: number } | null = null;
-  for (let index = begin; index <= total; index++) {
-    const image = getPageElement(index, pages);
-    if (!image) continue;
-    const edge = getLeadingEdge(image, false, false);
+  // In WebComic, Vertical, Book, Manga, FluidLTR: edge is non-decreasing with index.
+  // Find the largest index whose edge <= viewportCenter.
+  let lo = begin;
+  let hi = total;
+  let found = -1;
+  let foundEdge = -Infinity;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    const el = getPageElement(mid, pages, isSpreadMode);
+    if (!el) {
+      hi = mid - 1;
+      continue;
+    }
+    const edge = getLeadingEdge(el, isHorizontal, false);
     if (edge <= viewportCenter) {
-      if (!best || edge > best.edge) {
-        best = { index, edge };
+      found = mid;
+      foundEdge = edge;
+      lo = mid + 1;
+    } else {
+      hi = mid - 1;
+    }
+  }
+
+  if (found === -1) return begin;
+
+  // In Book/Manga 2-column rows, map the visible row through the shared spread list.
+  // Preserve currentPage when it is already inside the visible spread (e.g., after jumping to page 7 of [6, 7]).
+  if (isSpreadMode) {
+    const layout = getCurrentSpreadLayout();
+    if (layout) {
+      const spread = findSpreadForPage(layout, found);
+      if (spread) {
+        const current = getAppStateValue('currentPage');
+        if (spread.pages.includes(current)) {
+          return current;
+        }
+        return spread.anchorPage;
+      }
+    }
+    while (found > begin) {
+      const prevEl = getPageElement(found - 1, pages, true);
+      if (!prevEl) break;
+      if (Math.abs(getLeadingEdge(prevEl, false, false) - foundEdge) <= 0.5) {
+        found -= 1;
+      } else {
+        break;
       }
     }
   }
 
-  return best ? best.index : begin;
+  return found;
 }
 
 /**

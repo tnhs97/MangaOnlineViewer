@@ -1,5 +1,4 @@
 :host {
-  --side-rail-width: clamp(84px, calc(23vw + 14px), 102px);
   --raw-height: 3rem;
   display: block;
   height: var(--raw-height);
@@ -196,84 +195,6 @@ button svg {
   height: 19px;
 }
 
-#Thumbnails {
-  z-index: 940;
-  position: fixed;
-  display: flex;
-  gap: 8px;
-  padding: 8px;
-  bottom: var(--toolbar-height);
-  box-sizing: border-box;
-  overscroll-behavior: contain;
-  background: var(--theme-surface-glass, var(--theme-hightlight-color));
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  border: 1px solid var(--theme-border-color);
-  scrollbar-width: thin;
-}
-
-#Thumbnails.bottom {
-  left: 0;
-  right: 0;
-  justify-content: safe center;
-  overflow-x: auto;
-}
-
-#Thumbnails.left,
-#Thumbnails.right {
-  flex-direction: column;
-  width: var(--side-rail-width);
-  max-height: calc(100dvh - var(--toolbar-height) - 80px);
-  overflow-y: auto;
-  box-shadow: var(--theme-shadow-lg, 0 12px 32px rgba(0, 0, 0, 0.4));
-}
-
-#Thumbnails.left {
-  left: 0;
-  border-radius: 0 12px 0 0;
-}
-
-#Thumbnails.right {
-  right: 0;
-  border-radius: 12px 0 0 0;
-}
-
-.thumbnail {
-  flex: 0 0 auto;
-  width: 72px;
-  height: 96px;
-  padding: 4px;
-  border-radius: 8px;
-  border: 1px solid var(--theme-border-color);
-  background: var(--theme-body-background);
-  grid-template-rows: minmax(0, 1fr) auto;
-  gap: 4px;
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-}
-
-.thumbnail:hover {
-  transform: translateY(-2px);
-}
-
-#Thumbnails:not(.bottom) .thumbnail {
-  width: 100%;
-  height: clamp(92px, 30vw, 114px);
-}
-
-.thumbnail img {
-  width: 100%;
-  height: 100%;
-  border-radius: 4px;
-  object-fit: contain;
-}
-
-.thumbnail[aria-current="page"] {
-  border-color: var(--mov-color-fill-loud);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mov-color-fill-loud) 45%, transparent);
-  font-weight: 700;
-}
-
 .edge {
   position: fixed;
   z-index: 99;
@@ -284,6 +205,8 @@ button svg {
   border: 0;
   border-radius: 0;
   opacity: 0;
+  pointer-events: var(--edge-pointer-events, auto);
+  visibility: var(--edge-visibility, visible);
   transition:
     opacity 0.2s ease-in-out,
     background 0.2s ease;
@@ -307,14 +230,6 @@ button svg {
 
 .edge.right {
   right: 0;
-}
-
-nav:has(#Thumbnails.left) .edge.left {
-  left: var(--side-rail-width);
-}
-
-nav:has(#Thumbnails.right) .edge.right {
-  right: var(--side-rail-width);
 }
 
 .edge:disabled {
