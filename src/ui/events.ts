@@ -1,3 +1,8 @@
+/**
+ * One-time global reader event bootstrap (`eventsInitialized` guard after `waitForManga()`) wiring
+ * keybindings, pointer-zoom listeners, 200ms debounced resize zoom recalculation, autoscroll, and
+ * current-page tracking.
+ */
 import _ from 'lodash';
 import { getEffectiveDevice, setAppStateValue, waitForManga } from '../core/settings.ts';
 import autoscroll from './events/autoscroll.ts';

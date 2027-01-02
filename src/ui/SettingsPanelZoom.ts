@@ -1,3 +1,7 @@
+/**
+ * Stateless Settings tab fragment for `zoomMode` (`percent`/`width`/`height`), `zoomValue` (visible
+ * only in `percent` mode), `minZoom`, `zoomStep`, and the 6-mode `viewMode` segmented control.
+ */
 import { html } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
 import { getLocaleString, getSettingsValue } from '../core/settings.ts';

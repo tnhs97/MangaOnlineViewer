@@ -1,3 +1,7 @@
+/**
+ * Stateless Settings tab fragment for `fitWidthIfOversize`, `downloadZip`, `hidePageControls`,
+ * `lazyLoadImages`/`lazyStart`, sidebar `header` mode (`click`/`hover`), and `scrollHeight`.
+ */
 import { html } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
 import { getLocaleString, getSettingsValue } from '../core/settings.ts';

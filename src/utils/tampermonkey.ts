@@ -1,5 +1,10 @@
 /** biome-ignore-all lint/suspicious/noExplicitAny: the values truly does not matter */
 
+/**
+ * Userscript environment adapter providing safe `GM_*` storage/listener shims with `localStorage`
+ * fallbacks, Bowser device/browser detection, scoped script loggers, and `unsafeWindow` exposure.
+ */
+
 import Bowser from 'bowser';
 import type { Device, ISettings } from '../types/index.ts';
 

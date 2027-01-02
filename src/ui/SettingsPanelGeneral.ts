@@ -1,3 +1,7 @@
+/**
+ * Stateless Settings tab fragment for settings scope (global vs. current hostname), `deviceMode`, and
+ * `locale` selection.
+ */
 import { html } from 'lit';
 import { getLocaleString, getSettingsValue, isSettingsLocal } from '../core/settings.ts';
 import locales from '../locales/index.ts';

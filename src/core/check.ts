@@ -1,3 +1,8 @@
+/**
+ * Runs `ISite` readiness gates (`waitAttr`, `waitEle`, `waitVar`, `waitFunc`, `waitTime`)
+ * sequentially before chapter scraping. Only executes a waiter when its corresponding field
+ * is explicitly defined (`!== undefined`).
+ */
 import type { ISite } from '../types/index.ts';
 import { logScript } from '../utils/tampermonkey.ts';
 import { waitForAtb, waitForElm, waitForFunc, waitForVar } from '../utils/waitFor.ts';

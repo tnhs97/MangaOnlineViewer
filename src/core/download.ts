@@ -1,3 +1,8 @@
+/**
+ * Packages loaded chapter pages into a ZIP archive via JSZip and triggers browser download.
+ * Bounds extraction concurrency to 6, uses `STORE` for already-compressed formats, throttles
+ * progress updates (60ms), yields every 50ms, and aborts cleanly on `appState.download === 'cancelled'`.
+ */
 import JSZip from 'jszip';
 import { html } from 'lit';
 import type { Page } from '../types/index.ts';

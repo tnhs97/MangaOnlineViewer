@@ -1,3 +1,7 @@
+/**
+ * Renders a Lit template into an offscreen `DocumentFragment` and atomically swaps out `container`
+ * via `replaceWith`.
+ */
 import { render } from 'lit';
 
 /**

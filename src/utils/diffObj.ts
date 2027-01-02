@@ -1,4 +1,10 @@
 /** biome-ignore-all lint/suspicious/noExplicitAny: must be generic */
+
+/**
+ * Pure recursive object diffing (`diffObj`, `getDiff`) used to persist only non-default setting keys
+ * and detect cross-tab storage changes.
+ */
+
 import _ from 'lodash';
 
 /**

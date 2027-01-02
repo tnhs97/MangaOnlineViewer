@@ -1,3 +1,7 @@
+/**
+ * `<mov-toast>` and `toast()` singleton stack manager mounting `.mov-toast-stack-*` containers on
+ * `document.body` with auto-hide timers and post-transition self-removal.
+ */
 import { html, LitElement, unsafeCSS } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';

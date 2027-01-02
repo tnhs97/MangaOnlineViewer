@@ -1,3 +1,7 @@
+/**
+ * `<mov-color-picker>` inline or popup HSV color picker backed by `colorjs.io`, preserving non-hex
+ * input color spaces where possible and clamping popup alignment to container bounds.
+ */
 import Color from 'colorjs.io';
 import { css, html, LitElement, type PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';

@@ -1,3 +1,7 @@
+/**
+ * Userscript metadata header for the Dev build combining all `main` and `adult` site includes with
+ * a timestamped version and no auto-update URLs.
+ */
 import adult from '../adult/index.ts';
 import { requiredScripts } from '../core/externals.ts';
 import main from '../main/index.ts';

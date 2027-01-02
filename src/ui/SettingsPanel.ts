@@ -1,3 +1,7 @@
+/**
+ * `<settings-panel>` tabbed `mov-drawer` (`general`, `reader`, `navigation`, `all`) hiding desktop-only
+ * controls via `.mobile` CSS rules and rendering tab fieldsets lazily only while open.
+ */
 import { useStores } from '@nanostores/lit';
 import { css, html, LitElement, nothing, unsafeCSS } from 'lit';
 import { customElement, state } from 'lit/decorators.js';

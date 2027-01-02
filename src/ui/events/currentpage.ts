@@ -1,3 +1,8 @@
+/**
+ * Scroll/resize-throttled (100ms + rAF) `currentPage` tracker using O(log N) binary search over page
+ * and spread bounds. Preserves `currentPage` inside multi-page spreads, honors `suppressCurrentPageSync`,
+ * and debounces (150ms) same-origin `history.replaceState` URL sync via `manga.getPageUrl`.
+ */
 import _ from 'lodash';
 import {
   appState,

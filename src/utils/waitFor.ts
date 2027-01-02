@@ -1,3 +1,7 @@
+/**
+ * Async DOM/runtime readiness primitives (`waitForElm`, `waitForAtb`, `waitForVar` on `unsafeWindow`,
+ * `waitForFunc`, `waitForTimer`, `until`, `waitWithTimer`, `waitWithTimeout`).
+ */
 import { isNothing } from './checks.ts';
 
 /**

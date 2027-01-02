@@ -1,3 +1,7 @@
+/**
+ * `<toggle-button>` stateful button wrapping `<mov-button>` for `burger`, `chevron`, `theme`, `custom`,
+ * `play-pause`, and `expand` modes, firing `toggle` with `{ value, oldValue, mode }`.
+ */
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';

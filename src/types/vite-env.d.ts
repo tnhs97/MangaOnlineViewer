@@ -2,6 +2,11 @@
 /** biome-ignore-all lint/suspicious/noExplicitAny: global variables */
 
 /**
+ * Vite client type reference and ambient global declarations for `unsafeWindow`, extensible `Window`,
+ * and `CryptoJS`.
+ */
+
+/**
  * Declares the `unsafeWindow` global variable provided by userscript managers like Tampermonkey.
  * This provides a direct, un-sandboxed reference to the page's `window` object.
  * The index signature `[key: string]: any` allows accessing any property without TypeScript errors.

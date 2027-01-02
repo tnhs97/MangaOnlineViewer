@@ -1,3 +1,8 @@
+/**
+ * Drives chapter image scraping and loading (`listImages`, `listPages`, `bruteForce`) via `WorkerPool`
+ * and scroll-window lazy loading (`currentPage - 2`..`+ 5`). Guards double-initialization with a
+ * `WeakSet`, skips re-fetching `blob:`/`data:` URLs, and revokes created Object URLs on `pagehide`.
+ */
 import {
   type IManga,
   type IMangaImages,

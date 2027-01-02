@@ -1,3 +1,7 @@
+/**
+ * Volatile runtime state contracts (`IApp`, `Panel`, `Download`, `Redirect`, `Device`, `Headroom`,
+ * `PageStatus`, `Page`, `DialogState`) for `appState`.
+ */
 import type { TemplateResult } from 'lit';
 import type { Ref } from 'lit/directives/ref.js';
 import type { IManga } from './IManga.ts';

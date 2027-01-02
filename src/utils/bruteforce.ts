@@ -1,3 +1,7 @@
+/**
+ * Last-resort DOM chapter scrapers (`bruteforce`, `bruteforceScroll`, `blobUrlToDataUrl`) for sites
+ * without direct image lists. Mounts a progress overlay during capture and restores `scrollY` in `finally`.
+ */
 import { logScript } from './tampermonkey.ts';
 import { waitForAtb, waitWithTimer } from './waitFor.ts';
 

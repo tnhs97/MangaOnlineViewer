@@ -1,3 +1,7 @@
+/**
+ * Curated palette constants (`sample`, `colors`) and memoized (128-entry) `isDark` / `getTextColor`
+ * contrast helpers using `colorjs.io` Lstar lightness (defaulting to dark on unparseable inputs).
+ */
 import Color from 'colorjs.io';
 
 /**

@@ -1,3 +1,7 @@
+/**
+ * Placeholder SVG generators (`rectangle`, `rectangleRuler`, `placeholder`, `randomPlaceholder`) and
+ * `svgToUrl` UTF-8 data-URI encoder.
+ */
 import _ from 'lodash';
 import { html } from './code-tag.ts';
 import colors from './colors.ts';

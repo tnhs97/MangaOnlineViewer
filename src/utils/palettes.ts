@@ -1,3 +1,7 @@
+/**
+ * Generates 11-shade hex gradients (`steps`, `saturation`, `lightness`, `mantine`, `chakra`) with a
+ * 64-entry cache; invalid colors fall back to `sample.navy`.
+ */
 import Color from 'colorjs.io';
 import { sample } from './colors.ts';
 

@@ -1,3 +1,7 @@
+/**
+ * `<mov-drawer>` slide-over `<dialog>` (`top`/`end`/`bottom`/`start`) with window `Escape` handling
+ * while open, `light-dismiss`, and a 300ms close animation buffer.
+ */
 import { css, html, LitElement, type PropertyValueMap } from 'lit';
 import { customElement, property, query } from 'lit/decorators.js';
 import { IconX } from '../icons/index.ts';

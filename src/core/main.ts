@@ -1,3 +1,8 @@
+/**
+ * Matches `window.location.href` against registered `ISite[]` adapters, resolves initial chapter
+ * metadata (`begin` prefers saved bookmarks; `startPage` uses `getStartPage()` only when unbookmarked),
+ * injects external CSS, and mounts `<manga-online-viewer>` once defined (10s timeout).
+ */
 import type { IManga, ISite } from '../types/index.ts';
 import {
   getBrowser,

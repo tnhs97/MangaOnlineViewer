@@ -1,3 +1,8 @@
+/**
+ * Root `<manga-online-viewer>` Lit shell coordinating one-time host page cleanup, initial `startPage`
+ * restoration, and spread-reflow scroll anchoring across `willUpdate`/`updated` (with a 150ms
+ * `suppressCurrentPageSync` guard) while rendering the reader, panels, and dialogs.
+ */
 import { useStores } from '@nanostores/lit';
 import { css, html, LitElement, unsafeCSS } from 'lit';
 import { customElement, property } from 'lit/decorators.js';

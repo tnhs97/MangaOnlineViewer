@@ -1,3 +1,7 @@
+/**
+ * `<bookmark-panel>` modal (`mov-dialog`) listing saved bookmarks with jump/delete actions and
+ * current-page bookmarking. Renders `#BookmarksList` lazily only while `appState.panel === 'bookmarks'`.
+ */
 import { useStores } from '@nanostores/lit';
 import { html, LitElement, nothing, unsafeCSS } from 'lit';
 import { customElement } from 'lit/decorators.js';

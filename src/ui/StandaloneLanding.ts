@@ -1,3 +1,7 @@
+/**
+ * `<standalone-landing>` local-file/ZIP upload card for the standalone build (plus optional dev mock
+ * loader). Locks into a loading state once `processing` starts until an error occurs.
+ */
 import { css, html, LitElement, unsafeCSS } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import start from '../core/main.ts';

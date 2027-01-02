@@ -1,3 +1,7 @@
+/**
+ * Site adapter contracts (`ISite` = `ISiteSingle | ISiteGroup`, `Language`, `Category`, readiness wait
+ * conditions, `getStartPage`, `getPageUrl`, and `run`).
+ */
 import type { IManga } from './IManga.ts';
 
 /**

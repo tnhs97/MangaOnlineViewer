@@ -1,3 +1,7 @@
+/**
+ * Standalone `data-src` -> `src` scroll/touch/resize preloader (500ms throttled, 2000px lookahead)
+ * with optional `fetchOptions` blob loading; attaches window listeners once.
+ */
 import _ from 'lodash';
 import { logScript } from './tampermonkey.ts';
 import { isBase64ImageUrl, isObjectURL } from './urls.ts';

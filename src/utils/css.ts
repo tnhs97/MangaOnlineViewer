@@ -1,3 +1,7 @@
+/**
+ * Document `<head>` stylesheet helpers (`appendStyleSheet` deduped by `#id`, `removeStyleSheet`,
+ * `replaceStyleSheet`) and Lit `wrapStyle` wrapper.
+ */
 import { html } from './code-tag.ts';
 
 /**

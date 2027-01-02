@@ -1,3 +1,8 @@
+/**
+ * `#Chapter` `<main>` template wiring view-mode classes, pointer-zoom drag/wheel/double-click handlers,
+ * middle-click `toggleShiftPairing` (suppressing browser autoscroll), delayed single-click Zen toggle,
+ * and horizontal/spread wheel delegation.
+ */
 import { html } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
 import { ref } from 'lit/directives/ref.js';

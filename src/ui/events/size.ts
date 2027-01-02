@@ -1,3 +1,7 @@
+/**
+ * Per-page image zoom controls (`buttonZoomIn`, `buttonZoomOut`, `buttonRestoreZoom`, `buttonZoomWidth`,
+ * `buttonZoomHeight`) applying explicit dimensions to a single `Page` via `changeImage`.
+ */
 import { changeImage, getSettingsValue, readerToolbarHeight } from '../../core/settings.ts';
 
 /**

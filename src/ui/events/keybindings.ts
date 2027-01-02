@@ -1,3 +1,8 @@
+/**
+ * Clears conflicting host key/load handlers and registers throttled (100ms leading) `hotkeys-js` bindings.
+ * Ignores editable targets, `keybindingsEditor`, non-gallery actions while `gallery` is open, and
+ * `SHIFT_PAIRING` outside spread modes while recording shortcut usage.
+ */
 import { sanitizeUrl } from '@braintree/sanitize-url';
 import hotkeys from 'hotkeys-js';
 import _ from 'lodash';

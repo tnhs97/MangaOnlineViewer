@@ -1,3 +1,7 @@
+/**
+ * Stateless Settings tab fragment for `colorScheme` toggle, `<mov-color-picker>`, `<color-palette>`,
+ * recommended swatches, and expandable `<color-panel>`.
+ */
 import { html } from 'lit';
 import _ from 'lodash';
 import { getLocaleString, getSettingsValue } from '../core/settings.ts';

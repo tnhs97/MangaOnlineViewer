@@ -1,3 +1,8 @@
+/**
+ * Pure settings defaults, device/standalone overrides (`buildDefaultSettings`), order-insensitive
+ * equality (`haveSettingsChanged`), shortcut parsing (preserving lone `,`), and profile migration
+ * (`mergeGlobalSettings` strips removed `navbar`, normalizes modes, and protects custom bindings).
+ */
 import _ from 'lodash';
 import type { IBookmark, ISettings, ISettingsKey, ViewMode } from '../types/index.ts';
 

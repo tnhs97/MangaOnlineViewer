@@ -1,3 +1,7 @@
+/**
+ * Rate-limited async task queue enforcing `maxConcurrency` and `minDelay` per `LoadSpeed` (or custom
+ * `manga.timer`). Uses O(1) head-pointer compaction and catches task errors so queued work never stalls.
+ */
 import type { LoadSpeed } from '../types/index.ts';
 
 type Task = () => Promise<void>;

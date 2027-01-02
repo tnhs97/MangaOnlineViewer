@@ -1,3 +1,8 @@
+/**
+ * `<pointer-zoom-indicator>` floating pill showing the active pointer-zoom percentage (>100%) and
+ * click-to-reset button with an `aria-live="polite"` status region. Subscribes only to
+ * `pointerZoomPercent` and `locale` to avoid re-rendering during pan.
+ */
 import { useStores } from '@nanostores/lit';
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement } from 'lit/decorators.js';

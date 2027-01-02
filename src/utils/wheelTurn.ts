@@ -1,3 +1,7 @@
+/**
+ * Pure wheel normalization (`normalizeWheelDeltaY` across pixel/line/page modes) and `WheelTurnController`
+ * state machine filtering high-resolution wheel and trackpad inertia tails into single spread turns.
+ */
 export function normalizeWheelDeltaY(
   deltaY: number,
   deltaMode: number,

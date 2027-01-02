@@ -1,3 +1,7 @@
+/**
+ * `handleSpreadWheel` intercepts unmodified vertical wheel events in `Book`/`Manga` at Fit Height
+ * (when not panning an oversized spread) and routes normalized deltas through `WheelTurnController`.
+ */
 import { getAppStateValue, getSettingsValue } from '../../core/settings.ts';
 import { isSpreadViewMode } from '../../core/spreads.ts';
 import { recordActionUsage } from '../../core/usageLog.ts';

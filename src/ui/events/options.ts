@@ -1,3 +1,8 @@
+/**
+ * Persists Settings panel control updates (`locale`, `loadMode`, `loadSpeed`, `fitWidthIfOversize`,
+ * `downloadZip`, `lazyLoadImages`, `lazyStart`, `zoomStep`, `minZoom`, `hidePageControls`, `header`,
+ * `scrollHeight`, `deviceMode`) and synchronizes `#MinZoom`, `appState.device`, and info dialogs.
+ */
 import {
   changeSettingsValue,
   getEffectiveDevice,

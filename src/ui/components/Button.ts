@@ -1,3 +1,7 @@
+/**
+ * `<mov-button>` Web Awesome-compatible `<button>`/`<a>` control supporting `appearance`, `variant`,
+ * `size`, `loading`, `disabled`, and icon-only slot detection; suppresses clicks while disabled or loading.
+ */
 import { html, LitElement, unsafeCSS } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';

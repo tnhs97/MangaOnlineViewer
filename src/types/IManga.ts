@@ -1,3 +1,7 @@
+/**
+ * Chapter payload union (`IManga` = `IMangaPages | IMangaImages | IMangaForce`) and runtime type guards
+ * (`isImagesManga`, `isPagesManga`, `isBruteforceManga`).
+ */
 import { isNothing } from '../utils/checks.ts';
 
 /**

@@ -1,3 +1,7 @@
+/**
+ * Opens and closes reader panels/modals (`settings`, `keybindings`, `keybindingsEditor`, `gallery`,
+ * `none`), saves edited shortcuts + rebinds `keybindings()`, and resets pointer zoom before opening gallery.
+ */
 import type { Ref } from 'lit/directives/ref.js';
 import _ from 'lodash';
 import { getAppStateValue, saveSettingsValue, setAppStateValue } from '../../core/settings.ts';

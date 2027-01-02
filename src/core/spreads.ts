@@ -1,3 +1,8 @@
+/**
+ * Pure double-page spread layout engine pairing portrait pages and isolating landscape or manually
+ * flagged (`doublePage` overrides auto `naturalWidth > naturalHeight`) spreads. Virtual blanks
+ * (`blankBefore`) never alter source page numbers; `signature` changes trigger scroll re-anchoring.
+ */
 import type { Page, ViewMode } from '../types/index.ts';
 import sequence from '../utils/sequence.ts';
 

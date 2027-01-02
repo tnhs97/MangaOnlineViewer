@@ -1,3 +1,8 @@
+/**
+ * `<navbar-thumbnails>` bottom reading progress bar (with hover preview, spread tick dividers up to
+ * 150 spreads, and keyboard slider navigation) plus optional screen-edge prev/next arrows. Maps pointer
+ * scrubbing to spread `anchorPage` when in double-page modes.
+ */
 import { useStores } from '@nanostores/lit';
 import { html, LitElement, nothing, unsafeCSS } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';

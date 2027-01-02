@@ -1,3 +1,8 @@
+/**
+ * Keyed `repeat()` + `guard()` page list renderer placing pages explicitly by `grid-row`/`grid-column`
+ * in `Book`/`Manga` spread modes. Defers `src` assignment beyond `startPage + 1` and sets
+ * `fetchpriority="high"` on `startPage` for faster initial display.
+ */
 import { html, nothing } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
 import { guard } from 'lit/directives/guard.js';

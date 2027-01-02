@@ -1,3 +1,7 @@
+/**
+ * `updateViewMode(mode)` resets active pointer zoom, switches `viewMode`, forces `zoomMode: 'height'`
+ * and `header: 'click'` in Fluid/Book/Manga modes, and restores saved zoom/header settings in vertical modes.
+ */
 import { refreshSettings, saveSettingsValue, setSettingsValue } from '../../core/settings.ts';
 import type { ViewMode } from '../../types/index.ts';
 import { resetPointerZoom } from './pointerZoom.ts';

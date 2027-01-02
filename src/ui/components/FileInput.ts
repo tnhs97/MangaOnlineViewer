@@ -1,3 +1,7 @@
+/**
+ * `<mov-file-input>` drag-and-drop and file/directory picker emitting `change`/`wa-change` with
+ * `{ files }` and previewing up to 10 selected file names.
+ */
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';

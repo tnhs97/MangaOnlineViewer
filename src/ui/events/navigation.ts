@@ -1,3 +1,8 @@
+/**
+ * Owns memoized `getCurrentSpreadLayout()`, `getNavigationStepState()`, `goToPage()`, `stepPage()`,
+ * `toggleShiftPairing()`, `scrollToPageElement()`, and `restoreStartPage()`. Handles Fluid scrolling,
+ * spread row alignment with post-paint `content-visibility` realignment, and input-cancelled start restore.
+ */
 import {
   appState,
   getAppStateValue,

@@ -1,3 +1,7 @@
+/**
+ * `<keybindings-panel>` drawer (`mov-drawer`) providing searchable shortcut reference, inline binding
+ * editor with live conflict detection, and collapsible usage-log reporting. Resets search `query` on close.
+ */
 import { useStores } from '@nanostores/lit';
 import { html, LitElement, nothing, unsafeCSS } from 'lit';
 import { customElement, state } from 'lit/decorators.js';

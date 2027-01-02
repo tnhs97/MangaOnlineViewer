@@ -1,3 +1,7 @@
+/**
+ * Toggles `colorScheme` (`dark`/`light` on `document.documentElement` and settings) and persists selected
+ * theme hex/color values.
+ */
 import { getSettingsValue, saveSettingsValue } from '../../core/settings.ts';
 
 /**

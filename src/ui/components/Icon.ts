@@ -1,3 +1,7 @@
+/**
+ * `<mov-icon>` renders pre-styled inline SVGs from `StyledIcons` using memoized `toPascalCase` lookup
+ * and dispatches `load`/`error` (`wa-*`) events on `name` changes.
+ */
 import { css, html, LitElement, nothing, type PropertyValueMap } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';

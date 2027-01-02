@@ -1,3 +1,7 @@
+/**
+ * Builds Markdown site tables (`mangaSites`, `comicSites`, `hentaiSites`), unique `languages`, and the
+ * `bookmarklet` script list substituted into `src/meta/readme.md` during `vite build --mode main`.
+ */
 import adult from '../adult/index.ts';
 import { requiredScripts } from '../core/externals.ts';
 import main from '../main/index.ts';

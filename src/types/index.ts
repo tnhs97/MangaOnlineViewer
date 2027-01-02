@@ -1,3 +1,6 @@
+/**
+ * Barrel re-exporting all shared TypeScript contracts plus the `isKey` property-membership type guard.
+ */
 export * from './IApp.ts';
 export * from './IBookmark.ts';
 export * from './ILocale.ts';

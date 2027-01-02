@@ -1,3 +1,8 @@
+/**
+ * Memoized `themesCSS(selector, hex)` generator producing dark/light theme custom properties and
+ * `--mov-color-*` tokens from `generateColorGradient`. Caches up to 32 `CSSResult` entries to avoid
+ * redundant Lit Shadow DOM style recalculation.
+ */
 import { type CSSResult, css, unsafeCSS } from 'lit';
 import { getSettingsValue } from '../core/settings.ts';
 import { getTextColor } from '../utils/colors.ts';

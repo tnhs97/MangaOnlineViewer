@@ -1,3 +1,8 @@
+/**
+ * `<reader-header>` overlay right sidebar and floating `#menu` trigger supporting `click`/`hover`
+ * modes, layout/direction sub-pickers, `ShiftPairing`, zoom controls, and page jump input (`#PageNumber`).
+ * Collapses automatically on entering `zenMode` and holds hover open while `#PageNumber` is focused.
+ */
 import { sanitizeUrl } from '@braintree/sanitize-url';
 import { useStores } from '@nanostores/lit';
 import { html, LitElement, nothing, type PropertyValues, unsafeCSS } from 'lit';

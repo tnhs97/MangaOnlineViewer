@@ -1,4 +1,10 @@
 /** biome-ignore-all lint/suspicious/noExplicitAny: must be generic */
+
+/**
+ * Pure emptiness predicates (`isEmpty`, `isNothing`) covering nullish values, empty strings, arrays,
+ * and plain objects without own properties.
+ */
+
 import _ from 'lodash';
 
 /**

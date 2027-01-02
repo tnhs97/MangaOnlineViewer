@@ -1,3 +1,7 @@
+/**
+ * Userscript metadata header for the Main build; derives `@description` and `@include` patterns from
+ * `src/main/index.ts` while excluding `tsumino.com` and `pururin.io`.
+ */
 import { requiredScripts } from '../core/externals.ts';
 import sites from '../main/index.ts';
 

@@ -1,3 +1,7 @@
+/**
+ * `<mov-switch>` accessible `role="switch"` toggle supporting `graphical`/`textual` modes and emitting
+ * `input`/`change` with `{ checked }`.
+ */
 import { css, html, LitElement, nothing, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';

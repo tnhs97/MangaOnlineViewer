@@ -1,3 +1,7 @@
+/**
+ * `<segmented-control>` and `<segmented-control-option>` radio group animating an active `.thumb`
+ * indicator via `ResizeObserver` and `getBoundingClientRect`.
+ */
 import { css, html, LitElement, nothing, type PropertyValues } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';

@@ -1,3 +1,7 @@
+/**
+ * `<mov-button-group>` layout wrapper normalizing border radii across adjacent `<mov-button>` /
+ * `<mov-dropdown>` children and elevating z-index while a child dropdown is open.
+ */
 import { css, html, LitElement } from 'lit';
 import { customElement } from 'lit/decorators.js';
 

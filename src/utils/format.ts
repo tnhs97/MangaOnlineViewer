@@ -1,3 +1,6 @@
+/**
+ * Pure icon-name string converters: `toPascalCase` (adds `Icon` prefix) and `toKebabCase` (strips `Icon`).
+ */
 import _ from 'lodash';
 
 /**

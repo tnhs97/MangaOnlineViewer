@@ -1,3 +1,7 @@
+/**
+ * `<loading-progress>` fixed 4px top Shadow DOM progress bar subscribing exclusively to `loadProgress`
+ * (visible while `0 < progress < 1`).
+ */
 import { useStores } from '@nanostores/lit';
 import { css, html, LitElement } from 'lit';
 import { customElement } from 'lit/decorators.js';

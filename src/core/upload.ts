@@ -1,3 +1,8 @@
+/**
+ * Handles local ZIP/CBZ/folder/image uploads for the standalone viewer using natural collation and
+ * bounded concurrent blob extraction (8 workers, 50ms yield). `allowUpload()` activates only on
+ * `localhost` pages containing `#LocalTest` or `#file-input`.
+ */
 import JSZip from 'jszip';
 import localhost from '../main/localhost.ts';
 import { logScript } from '../utils/tampermonkey.ts';

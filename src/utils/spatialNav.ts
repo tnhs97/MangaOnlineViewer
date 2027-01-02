@@ -1,3 +1,7 @@
+/**
+ * Pure 2D directional focus selector (`findSpatialCandidateIndex`) using edge adjacency (`tolerance = 2`),
+ * preferring perpendicular-axis overlap and falling back to weighted distance (`gap + 2 * perpOffset`).
+ */
 export type SpatialDirection = 'up' | 'down' | 'left' | 'right';
 
 export type SpatialRect = {

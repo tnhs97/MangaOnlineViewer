@@ -1,3 +1,8 @@
+/**
+ * Records keyboard and UI action usage in `usageLogState` with 1.5s debounced persistence
+ * (`GM_setValue` or `localStorage`), `pagehide` flush, and `MOVShortcutUsage` / `MOVResetShortcutUsage`
+ * window helpers. Corrupt stored payloads fall back cleanly to an empty log.
+ */
 import { atom } from 'nanostores';
 import { getJsonGM, giveToWindow, setValueGM } from '../utils/tampermonkey.ts';
 

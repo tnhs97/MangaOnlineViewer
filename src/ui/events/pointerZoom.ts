@@ -1,3 +1,8 @@
+/**
+ * DOM controller for GPU-composited `#Chapter` pointer zoom (`translate`/`scale` via Alt+wheel or
+ * double-click 2.5x), pointer-capture drag pan (4px threshold), zoomed wheel pan, and delayed single-click
+ * Zen toggle cancellation. Updates `pointerZoomPercent` only when the rounded percentage changes.
+ */
 import { atom } from 'nanostores';
 import { appState, getAppStateValue } from '../../core/settings.ts';
 import { recordActionUsage } from '../../core/usageLog.ts';

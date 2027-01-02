@@ -1,3 +1,8 @@
+/**
+ * `<gallery-overview>` spread-aware `<dialog>` thumbnail modal with 2D spatial keyboard navigation
+ * (`findSpatialCandidateIndex`) and click-to-jump. Subscribes to `imagesState` only while open and
+ * closes the modal before calling `goToPage()` so dialog focus restoration cannot snap scroll back.
+ */
 import { useStores } from '@nanostores/lit';
 import { html, LitElement, nothing, type PropertyValues, unsafeCSS } from 'lit';
 import { customElement, query, state } from 'lit/decorators.js';

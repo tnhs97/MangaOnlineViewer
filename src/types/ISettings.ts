@@ -1,3 +1,7 @@
+/**
+ * Persisted reader configuration contracts (`ISettings`, `ISettingsKey`, `ViewMode`, `LoadMode`,
+ * `DeviceMode`, `ColorScheme`, `HeaderMode`, `ZoomMode`, `PaginationMode`, `LoadSpeed`).
+ */
 import type { IBookmark } from './IBookmark.ts';
 
 /**

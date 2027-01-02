@@ -1,3 +1,7 @@
+/**
+ * `<mov-slider>` single- or dual-thumb range slider with pointer-capture dragging, step clamping,
+ * optional marks/tooltips, and live `input` vs. pointer-up `change` events.
+ */
 import { html, LitElement, unsafeCSS } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
 import styles from '../styles/slider.css?inline';

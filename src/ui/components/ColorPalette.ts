@@ -1,3 +1,7 @@
+/**
+ * `<color-palette>` renders 11-shade swatches generated from `baseColor` and `mode` via
+ * `generateColorGradient`, emitting `input`/`change` events with `{ value }`.
+ */
 import { css, html, LitElement, type PropertyValueMap } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { getTextColor } from '../../utils/colors.ts';

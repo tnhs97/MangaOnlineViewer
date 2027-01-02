@@ -1,3 +1,7 @@
+/**
+ * `<color-panel>` renders Tailwind-style color family grids (shades 200–950, excluding grays) with
+ * contrast-checked selection marks and `input`/`change` events.
+ */
 import { css, html, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';

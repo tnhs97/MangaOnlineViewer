@@ -1,3 +1,7 @@
+/**
+ * Global reader action handlers: re-entrancy-guarded ZIP download start, `buttonGlobalHideImageControls`
+ * (exits `zenMode` when needed to reveal controls), and sanitized redirect / history-back navigation.
+ */
 import { sanitizeUrl } from '@braintree/sanitize-url';
 import generateZip from '../../core/download.ts';
 import {

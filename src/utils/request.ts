@@ -1,3 +1,7 @@
+/**
+ * Network and parsing helpers (`fetchText`, `fetchHtml`, `fetchXml`, `fetchBlob` preferring
+ * `GM_xmlhttpRequest` for CORS, `getElementAttribute`, `fetchJsonFromUrls`).
+ */
 import { logScript } from './tampermonkey.ts';
 
 /**

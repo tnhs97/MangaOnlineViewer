@@ -1,3 +1,7 @@
+/**
+ * Cooperative main-thread yield helper preferring `window.scheduler.yield()` with `setTimeout(..., 0)`
+ * fallback.
+ */
 type SchedulerWithYield = {
   yield: () => Promise<void>;
 };

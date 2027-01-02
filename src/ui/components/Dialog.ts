@@ -1,3 +1,7 @@
+/**
+ * `<mov-dialog>` `<dialog>` wrapper with `light-dismiss`, status icon slot, `wa-show`/`wa-hide`
+ * lifecycle (300ms close transition), and `showInfoDialog` helper (`unsafeHTML` — trusted strings only).
+ */
 import { css, html, LitElement, type PropertyValueMap } from 'lit';
 import { customElement, property, query } from 'lit/decorators.js';
 import { IconX } from '../icons/index.ts';

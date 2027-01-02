@@ -1,3 +1,6 @@
+/**
+ * Stateless Settings tab fragment for the `screenEdgeArrows` toggle persisted via `savePageNavigation`.
+ */
 import { html } from 'lit';
 import { getLocaleString, getPageNavigation, savePageNavigation } from '../core/settings.ts';
 

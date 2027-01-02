@@ -1,3 +1,6 @@
+/**
+ * Stateless Settings tab fragment for chapter `loadMode` and image `loadSpeed` controls.
+ */
 import { html } from 'lit';
 import { getLocaleString, getSettingsValue } from '../core/settings.ts';
 import { changeLoadMode, changeLoadSpeed } from './events/options.ts';

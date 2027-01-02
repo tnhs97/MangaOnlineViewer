@@ -1,3 +1,8 @@
+/**
+ * Global zoom engine (`calculatePageZoom`, `applyZoom`, `changeGlobalZoom`, `changeZoomByStep`, and
+ * rAF-coalesced `changeZoom`). Flushes pending image patches before bulk dimension writes and re-aligns
+ * `currentPage` in Fit Height mode.
+ */
 import {
   flushPendingImageChanges,
   getAppStateValue,

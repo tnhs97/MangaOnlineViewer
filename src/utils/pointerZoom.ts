@@ -1,3 +1,8 @@
+/**
+ * Pure pointer-centered zoom and pan math (`zoomAtPointer`, `panPointerZoom`, `clampPointerPan`,
+ * `computeWheelZoomScale`) anchoring viewport pointer coordinates across scroll offsets and snapping
+ * scales below `1.04` cleanly back to `1`.
+ */
 export type PointerZoomState = {
   scale: number;
   tx: number;

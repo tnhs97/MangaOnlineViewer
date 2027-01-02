@@ -1,3 +1,7 @@
+/**
+ * Bookmark add, toggle, delete, and `removeURLBookmark` handlers mutating `settings.bookmarks` and
+ * showing confirmation toasts.
+ */
 import {
   changeSettingsValue,
   getAppStateValue,

@@ -1,3 +1,8 @@
+/**
+ * Per-page image load, error, hide, and reload handlers. Tracks loaded pages per `IManga` in a `WeakMap`
+ * for O(1) progress updates (`document.title`, `loadProgress`), enables/auto-triggers ZIP download on
+ * completion, and caps retries at `maxReload` with cache-busting (except `blob:`/`data:` URLs).
+ */
 import {
   changeImage,
   getAppStateValue,

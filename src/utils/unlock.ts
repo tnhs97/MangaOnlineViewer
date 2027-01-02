@@ -1,3 +1,7 @@
+/**
+ * Monkey-patches `Element.prototype.attachShadow` to force `mode: 'open'` before host scripts run;
+ * must execute early to intercept closed Shadow DOM roots.
+ */
 import { logScript } from './tampermonkey.ts';
 import { awaitElement } from './userscript.ts';
 

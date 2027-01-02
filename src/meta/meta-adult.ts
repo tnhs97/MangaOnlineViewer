@@ -1,3 +1,7 @@
+/**
+ * Userscript metadata header for the Adult build; derives `@description` and `@include` patterns
+ * dynamically from `src/adult/index.ts`.
+ */
 import sites from '../adult/index.ts';
 import { requiredScripts } from '../core/externals.ts';
 

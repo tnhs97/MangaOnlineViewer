@@ -1,3 +1,7 @@
+/**
+ * `<color-swatch>` clickable swatch button computing contrasting checkmark color via `getTextColor`
+ * and dispatching `input`/`change` with `{ value }`.
+ */
 import { css, html, LitElement, type PropertyValues } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { styleMap } from 'lit-html/directives/style-map.js';

@@ -1,3 +1,7 @@
+/**
+ * DOM query helpers matching trimmed `textContent` (`eq`, `starts`, `ends`) and returning matching
+ * element lists, first match, or `.closest(ancestor)`.
+ */
 import _ from 'lodash';
 
 /**

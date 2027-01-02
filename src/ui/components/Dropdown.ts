@@ -1,3 +1,7 @@
+/**
+ * `<mov-dropdown>`, `<mov-dropdown-item>`, and `<mov-divider>` menu primitives supporting document
+ * outside-click dismissal and `wa-show`/`wa-hide`/`wa-select` events.
+ */
 import { css, html, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import './Icon.ts';

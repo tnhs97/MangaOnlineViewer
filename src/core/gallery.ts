@@ -1,3 +1,8 @@
+/**
+ * Pure projection of chapter pages and spreads into `GalleryItem[]` cards for `<gallery-overview>`.
+ * Orders `visualSlots` left-to-right for on-screen rendering (`[slot1, slot0]` in RTL `Manga`,
+ * `[slot0, slot1]` in LTR `Book`) without mutating source page numbers.
+ */
 import type { ViewMode } from '../types/index.ts';
 import sequence from '../utils/sequence.ts';
 import { formatSpreadLabel, isSpreadViewMode, type SpreadLayout } from './spreads.ts';
