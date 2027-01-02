@@ -1,51 +1,84 @@
 # Manga OnlineViewer (Fork)
 
-Open a manga chapter on a supported site and read all pages in one configurable viewer — with double-page spreads, pointer-centered zoom, a spread-aware Gallery overview, and a standalone HTML viewer for local ZIP/CBZ folders.
+Open a chapter on a supported manga site, click **Start Now** (or wait 3 seconds), and the page turns into a full-window reader with every page loaded in one view. Switch to **Double** (`Right to Left`) to read facing spreads, double-click a speech bubble to zoom straight onto it, or open `Manga_Local_Viewer.html` offline to read local ZIP/CBZ archives and image folders.
 
 Personal fork of [TagoDR/MangaOnlineViewer](https://github.com/TagoDR/MangaOnlineViewer).
 
-## Install
+## Try it in 2 minutes
 
-Requires [Tampermonkey](https://tampermonkey.net/) or [Violentmonkey](https://violentmonkey.github.io/) in Firefox or Chromium-based browsers. Updates are served automatically from GitHub Releases.
+### Option A: Browser userscript (online manga sites)
 
-| Target | Standard (`@require` externals) | Bundled / Minified |
+1. Install [Tampermonkey](https://tampermonkey.net/) or [Violentmonkey](https://violentmonkey.github.io/) in Firefox or a Chromium-based browser.
+2. Pick a release below and confirm install in your userscript manager:
+
+| Target | Standard (`@require` CDN libs) | Bundled / Minified (no external CDN requests) |
 |---|---|---|
 | **Main Reader** | [Manga_OnlineViewer.user.js](https://github.com/tnhs97/MangaOnlineViewer/releases/latest/download/Manga_OnlineViewer.user.js) | [Manga_OnlineViewer.min.user.js](https://github.com/tnhs97/MangaOnlineViewer/releases/latest/download/Manga_OnlineViewer.min.user.js) |
 | **Adult Reader** | [Manga_OnlineViewer_Adult.user.js](https://github.com/tnhs97/MangaOnlineViewer/releases/latest/download/Manga_OnlineViewer_Adult.user.js) | [Manga_OnlineViewer_Adult.min.user.js](https://github.com/tnhs97/MangaOnlineViewer/releases/latest/download/Manga_OnlineViewer_Adult.min.user.js) |
-| **Local Standalone Reader** | [Manga_Local_Viewer.html](https://github.com/tnhs97/MangaOnlineViewer/releases/latest/download/Manga_Local_Viewer.html) (open directly in your browser to drop local ZIP/CBZ/image folders) | — |
 
-## Reader Highlights
+3. Open any chapter on a supported site (expand **Original README & Supported Sites** at the bottom for the full list).
+4. When the **Starting Manga OnlineViewer** dialog appears, click **Start Now** (or let the 3-second countdown finish). The reader replaces the site UI and loads all pages in `WebComic` mode.
+5. Press `M` or click the top-right `☰` button to slide out the right sidebar.
 
-- **Double-page spreads & Shift pairing:** Pick **Double** (`Right to Left` or `Left to Right`) in the sidebar to read facing spreads at Fit Height. Wide spreads automatically span both columns. If a cover throws off page pairing, press `/` or middle-click the artwork (or click **Shift pairing**) to insert a reversible virtual blank without altering page numbers or ZIP downloads.
-- **Pointer-centered zoom & drag-to-pan:** Double-click a speech bubble (250%) or hold `Alt` + scroll wheel (100%–500%) to zoom directly onto the cursor. Drag or scroll to pan within clamped bounds; double-click again, press `Esc`, click the floating zoom badge, or turn the page to return cleanly to fit.
-- **Spread-aware Gallery overview:** Press `G` or click **Gallery** in the sidebar to open a modal thumbnail grid preserving RTL/LTR spread pairing and blank slots. Navigate with arrow keys and click any spread to jump straight there.
-- **Overlay right-sidebars & Zen mode:** Click the artwork once to enter Zen mode; press `M` (or click the top-right `☰` button) to slide out the right sidebar, **Keybindings**, or **Settings** without shifting the page.
-- **Progress bar & URL page sync:** Scrub or preview spread ranges (`1-2`, `6-7`) along the bottom progress bar, press `P` to focus **Go to Page**, and sync the active page to site URLs where supported.
-- **Searchable shortcuts & usage log:** Open **Keybindings** to search or customize shortcuts with conflict detection and inspect local shortcut usage (`Copy report` / `Reset log`). Upgrading preserves custom bindings.
+### Option B: Local files (no userscript manager needed)
 
-## Default Controls & Shortcuts
+1. Download [Manga_Local_Viewer.html](https://github.com/tnhs97/MangaOnlineViewer/releases/latest/download/Manga_Local_Viewer.html) and open it directly in your browser.
+2. Click **Select Content** (or drop a `.zip`, `.cbz`, image folder, or multiple images onto the card). The reader opens automatically once extraction finishes.
 
-Customize any binding in the **Keybindings** drawer (`M` → **Keybindings**).
+> **Published release vs. this checkout:** The download links above come from the latest GitHub Release built from `master`. If you are testing unreleased commits in a local clone, build from source under [Develop locally](#develop-locally).
 
-| Action | Default binding | Notes |
+### Updating
+
+Tampermonkey and Violentmonkey check GitHub Releases automatically via `@updateURL`. To update right away, click the install link again. Existing preferences and custom keybindings carry over automatically.
+
+## Everyday reading & controls
+
+- **Read facing spreads:** Open the sidebar (`M`) and select **Double** → **Right to Left** (`Manga`) or **Left to Right** (`Book`). Wide illustrations span both columns automatically, and mouse-wheel scrolling or arrow keys advance one spread at a time at Fit Height.
+- **Fix misaligned spreads:** If a cover page throws off left/right pairing, press `/`, middle-click the artwork, or click **Shift pairing** in the sidebar. This inserts a reversible blank half-slot without altering page numbers or adding blank files to ZIP downloads.
+- **Zoom into small text:** Double-click a speech bubble (`250%`) or hold `Alt` + scroll wheel (`100%`–`500%`). Drag or scroll to pan; double-click again, press `Esc`, click the bottom-right zoom pill, or turn the page to snap back to fit.
+- **Jump across the chapter:** Press `G` or click **Gallery** in the sidebar to open a spread-aware thumbnail overview (arrow keys navigate in 2D; `Enter` or click jumps straight there). You can also scrub spread ranges (`1-2`, `6-7`) on the bottom progress bar or press `P` to type a page number in **Go to Page**.
+- **Read distraction-free:** Click the artwork once to toggle Zen mode. Press `M` to open the overlay sidebar without shifting page width, or press `L` to bring back page controls and exit Zen mode.
+- **Save a chapter as ZIP:** Click **Download Zip file** in the sidebar once loading finishes. *(Limitation: ZIP download is disabled while **Enable Lazy Load Images** is on.)*
+
+## Default shortcuts
+
+Open **Keybindings** (`M` → **Keybindings**) to search, remap keys with conflict warnings, or inspect your local **Usage log** (`Copy report` / `Reset log`).
+
+| Action | Default keys | Notes |
 |---|---|---|
-| Toggle sidebar | `M` | `click` mode by default (`click` or `hover` in **Settings**) |
+| Toggle sidebar | `M` | `Click` mode by default (`Click` or `Hover` in **Settings**) |
 | Go to Page | `P` | Focuses the sidebar page jump input |
 | Gallery overview | `G` | Opens/closes the spread-aware thumbnail modal |
 | Turn left / right | `←` / `A`, `→` / `D` | Direction-aware in `Right to Left` and `Left to Right` modes |
-| Scroll / turn up & down | `↑` / `W` / `PageUp`, `↓` / `S` / `PageDown` | Steps spreads in `Double` + Fit Height; scrolls otherwise |
-| First / last page | `Home` / `End` | Jumps to chapter boundaries |
-| Shift pairing | `/` or middle-click artwork | Active in **Double** (`Book` / `Manga`) modes |
+| Scroll / turn up & down | `↑` / `W` / `PageUp`, `↓` / `S` / `PageDown` | Steps spreads in **Double** + Fit Height; scrolls otherwise |
+| First / last page | `Home` / `End` | Jumps to chapter start/end |
+| Shift pairing | `/` or middle-click artwork | Available in **Double** (`Book` / `Manga`) modes |
 | Pointer zoom & pan | Double-click or `Alt` + wheel | Drag or wheel to pan; double-click / `Esc` / badge to reset |
-| Zoom fit / step | `F` (Fit Width), `H` (Fit Height), `R` (100%), `E`/`-` (+), `Q`/`=` (-) | Global page sizing |
-| View modes | `C` (`WebComic`), `V` (`Spaced`), `N` (`Horizontal LTR`), `B` (`Horizontal RTL`) | Default view mode is `WebComic` |
-| Toggle page controls | `L` | Also exits Zen mode when hidden |
-| Auto scroll | `Space` (toggle), `,` / `.` (speed) | — |
-| Settings / Return to chapter list | `X` / `Backspace` | — |
+| Global zoom | `F` (Fit Width), `H` (Fit Height), `R` (100%), `E`/`-` (+), `Q`/`=` (-) | Also available in the sidebar |
+| Switch view mode | `C` (`WebComic`), `V` (`Spaced`), `N` (`Horizontal LTR`), `B` (`Horizontal RTL`) | Default view mode is `WebComic` |
+| Toggle page controls | `L` | Exits Zen mode if controls are hidden |
+| Auto scroll | `Space` (toggle), `,` / `.` (slower / faster) | — |
+| Settings / Chapter list | `X` / `Backspace` | — |
 
-## Development
+## Common snags & fixes
 
-Requires Node.js 24 (matches CI). Run commands from the repository root:
+- **The viewer didn't start on a chapter:** Many manga sites switch chapters via client-side routing without a full page load. Press `F5` or open the chapter in a new tab. Also check whether the site is in the **Adult Reader** list rather than **Main Reader**.
+- **Pages are paired backwards or shifted in Double mode:** Press `/`, middle-click the artwork, or click **Shift pairing** in the sidebar. To manually force a single page to span full width (or undo auto-detection), click **Toggle Double Page** in that page's hover controls.
+- **Controls disappeared (Zen mode):** Click the artwork once, press `M` to open the sidebar, or press `L` to restore controls and exit Zen mode.
+- **Pages stall or a site rate-limits you:** Open **Settings** (`X`) → **Loading** and lower **Load Speed** from `Extreme` to `Normal` or `Slowly`. Avoid `All Pages` on rate-limited hosts.
+- **Want different settings on just one site:** Open **Settings** (`X`) → **General** and switch **Scope** from `Global` to the current site. `Language`, `Bookmarks`, and `Keybindings` remain shared globally.
+
+## Privacy & local storage
+
+- Preferences, bookmarks, and the **Usage log** are stored locally in your browser (`GM_setValue` under a userscript manager, or `localStorage` in standalone mode) and are never sent to any server.
+- Local files opened in `Manga_Local_Viewer.html` are extracted and rendered completely in browser memory.
+- Standard userscripts load five runtime libraries (`colorjs.io`, `jszip`, `lodash`, `hotkeys-js`, `bowser`) from jsDelivr/cdnjs via `@require`. Use the **Bundled / Minified** build if you want zero third-party CDN requests.
+
+## Develop locally
+
+**Prerequisites:** Node.js 24 (matches CI). Run all commands from the repository root.
+
+> **Before building:** `npm run build:all` and `npm run build:release` write generated bundles to `dist/` and overwrite root `readme.md` from [src/meta/readme.md](src/meta/readme.md) and [src/meta/readme.ts](src/meta/readme.ts). Always edit `src/meta/readme.md` instead of `readme.md`, and keep any local changes committed or stashed before running `npm ci` or a release build.
 
 ```bash
 npm ci
@@ -55,20 +88,23 @@ npm test
 npm run build:all
 ```
 
-Other useful commands:
+When `npm run build:all` succeeds, `dist/` contains all 7 release artifacts (`.meta.js`, `.user.js`, and `.min.user.js` for Main and Adult, plus `dist/Manga_Local_Viewer.html`, which you can open directly in a browser to test your local build).
 
-- `npm run storybook` — develop UI components and inspect full-reader stories locally on port 6006.
-- `npm run build:dev` — build the combined dev userscript (`dist/Manga_OnlineViewer_Dev.user.js`) with all main and adult sites.
-- `npm run build:standalone` — build only `dist/Manga_Local_Viewer.html`.
+### Optional local tools
 
-> **Note:** Root `readme.md` is generated from [src/meta/readme.md](src/meta/readme.md) and [src/meta/readme.ts](src/meta/readme.ts) whenever `vite build --mode main` (`npm run build:release` or `npm run build:all`) runs. Edit `src/meta/readme.md`, not root `readme.md`, then rebuild.
+| Command | Purpose |
+|---|---|
+| `npm run storybook` | Launch Storybook on `http://localhost:6006` to inspect UI components and full-reader stories |
+| `npm run start` | Start the Vite dev server with the **Run Mock Viewer** test button on the landing card |
+| `npm run build:dev` | Build `dist/Manga_OnlineViewer_Dev.user.js` combining both Main and Adult sites |
+| `npm run build:standalone` | Build only `dist/Manga_Local_Viewer.html` |
 
-For architecture notes, module ownership, and the active milestone roadmap, see [AGENTS.md](AGENTS.md) and [docs/README.md](docs/README.md).
+For architecture, module ownership, verification checklists, and the upcoming milestone roadmap, see [AGENTS.md](AGENTS.md) and [docs/README.md](docs/README.md).
 
 <details>
 <summary>Original README (TagoDR/MangaOnlineViewer) &amp; Supported Sites</summary>
 
-> The supported site lists below are generated from the current adapters in `src/main/` and `src/adult/`. The upstream HotKeys and Features sections below are kept for attribution; current fork defaults are documented above.
+> The supported site lists below are generated from the current adapters in `src/main/` and `src/adult/`. The upstream HotKeys and Features sections below are preserved for attribution; current fork defaults are documented above.
 
 # Manga OnlineViewer
 
